@@ -78,9 +78,9 @@ test('display helpers', () => {
   assert.equal(formatOneIn(12.5), '316');
   const t = difficultyTip(4.37);
   assert.equal(t.band, 'Tough');
-  assert.equal(t.teams, 'About 1 in 7.5 teams would get it right');
-  assert.equal(difficultyTip(0).teams, 'Nearly every team would get it right');
-  assert.match(difficultyTip(2.5, { what: 'set' }).teams, /^Typical question: about 1 in 3\.2 teams/);
+  assert.equal(t.teams, '1 in 7.5 teams');
+  assert.equal(difficultyTip(0).teams, 'Nearly every team');
+  assert.match(difficultyTip(2.5, { what: 'set' }).teams, /^1 in 3\.2 teams \(typical question\)$/);
 });
 
 // The Science Bowl bank, rated as the site rates it: the stored ratings (data/difficulty.csv).

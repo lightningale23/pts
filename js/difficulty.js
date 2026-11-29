@@ -392,15 +392,14 @@ export function formatOneIn(d) {
   return n < 100 ? n.toFixed(1) : Math.round(n).toLocaleString('en-US');
 }
 
-const SET_NOTE = 'The average of its questions, allowing for its mix of subjects, toss-ups and bonuses.';
+const SET_NOTE = 'Average of its questions, adjusted for their mix.';
 
-// The hover card's lines for a number: { head, band, teams, note }.
+// The hover card's lines for a number: { head, band, teams, note }, kept short.
 export function difficultyTip(d, { what = 'question', extra = '' } = {}) {
   const band = difficultyBand(d);
   const n = 10 ** (d / 5);
-  const who = n < 1.05 ? 'Nearly every team' : `About 1 in ${formatOneIn(d)} teams`;
-  const teams = what === 'question' ? `${who} would get it right` : `Typical question: ${who.charAt(0).toLowerCase()}${who.slice(1)} would get it`;
-  const head = what === 'question' ? 'Difficulty' : `${what === 'set' ? 'Set' : 'Round'} difficulty`;
+  const teams = `${n < 1.05 ? 'Nearly every team' : `1 in ${formatOneIn(d)} teams`}${what === 'question' ? '' : ' (typical question)'}`;
+  const head = what === 'question' ? '' : what === 'set' ? 'Set' : 'Round';
   return { head, band: band.charAt(0).toUpperCase() + band.slice(1), teams, note: [what === 'question' ? '' : SET_NOTE, extra].filter(Boolean).join(' ') };
 }
 
@@ -409,7 +408,7 @@ export function difficultyTip(d, { what = 'question', extra = '' } = {}) {
 export function difficultyBadge(d, { what = 'question', extra = '' } = {}) {
   if (typeof d !== 'number') return null;
   const t = difficultyTip(d, { what, extra });
-  const text = `${t.head} ${formatDifficulty(d)}: ${t.band.toLowerCase()}. ${t.teams}.${t.note ? ` ${t.note}` : ''}`;
+  const text = `${t.head ? `${t.head} difficulty` : 'Difficulty'} ${formatDifficulty(d)}: ${t.band.toLowerCase()}, ${t.teams} get it right.${t.note ? ` ${t.note}` : ''}`;
   return el('span', { class: 'diff', 'aria-label': text, dataset: { d: String(d), what, extra } }, formatDifficulty(d));
 }
 
@@ -424,7 +423,7 @@ export function installDifficultyTips(doc = document) {
     const d = +badge.dataset.d;
     const t = difficultyTip(d, { what: badge.dataset.what, extra: badge.dataset.extra });
     tip.replaceChildren(
-      el('div', { class: 'diff-tip-head' }, el('b', { class: 'diff' }, formatDifficulty(d)), el('span', {}, t.band), el('small', {}, t.head)),
+      el('div', { class: 'diff-tip-head' }, el('b', { class: 'diff' }, formatDifficulty(d)), el('span', {}, t.band), t.head ? el('small', {}, t.head) : ''),
       el('div', { class: 'diff-tip-teams' }, t.teams),
       t.note ? el('div', { class: 'diff-tip-note' }, t.note) : '');
     current = badge;
