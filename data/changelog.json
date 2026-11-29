@@ -2,6 +2,7 @@
   {
     "date": "2026-11-29",
     "items": [
+      "Hover over a difficulty number (tap it on a phone) to see how hard it is in words and about how many teams it takes for one to get it right, like “about 1 in 7.5 teams”.",
       "Set and round difficulty numbers now allow for each set's mix of subjects, toss-ups and bonuses, so a set no longer looks harder just for having more bonuses or more Earth and Space (or easier for being all Biology).",
       "Added MIT 2026: 950 questions in 19 rounds, including 34 visual bonuses with their pictures."
     ]

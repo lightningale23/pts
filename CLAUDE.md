@@ -196,7 +196,10 @@ question counts as its rating minus the bank's mean for its subject × toss-up/b
 harder for having more bonuses (+0.63 on average, bonus share 30–50% by set) or more Earth and Space (`{raw: true}` also
 gives the plain means). Plain, median, trimmed and share-of-teams averages rank sets almost the same (Spearman ≥ 0.99);
 a round mean of ~46 questions is ±0.17, so close rounds are ties. Shown as **just the number in gold**, two decimals (`--gold`, `.diff`; no "Difficulty"
-label; the word stays in the tooltip/aria-label only).
+label). Hovering a number (tapping on touch) shows a custom card, not a `title` (owner, 2026-11-29):
+band, "About 1 in N teams would get it right" with N = 10^(d/5) to one decimal (`formatOneIn`, `difficultyTip`), and for
+sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page, from `boot`) reads the badge's `data-d`/
+`data-what`/`data-extra`; the word stays in the card and the aria-label.
 - **Every question's rating is stored** in `data/difficulty.csv` (`id,d`, two decimals). **v3 (owner, 2026-11-22):
   Haiku alone**, 3 passes (`importer/difficulty/v2/batch_api.mjs`: `rate --all` → `status` → `collect` → `v2/api-v3/`
   → `export`); no raters, calibration, model or `combine.py` (v2 leftovers). A Haiku rating lands on ~0.5 steps, so

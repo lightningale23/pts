@@ -13,7 +13,7 @@ import { setVocabulary, buildVocabulary } from './checker.js';
 import { richText, plainText, setPronunciations, useRespellings } from './text.js';
 import { setupChangelog } from './changelog.js';
 import { startPresence } from './presence.js';
-import { difficultyJob, difficultyBadge, formatDifficulty, roundKey, englishRanks, usesAi, parseAiCsv, parseIdNumbers, applyStored } from './difficulty.js';
+import { difficultyJob, difficultyBadge, formatDifficulty, roundKey, englishRanks, usesAi, parseAiCsv, parseIdNumbers, applyStored, installDifficultyTips } from './difficulty.js';
 
 // Science Bowl or Ocean Science Bowl: picked with the SB / OSB switch, remembered per browser.
 const COMPS = CONFIG.competitions || { sb: { name: 'Science Bowl', short: 'SB', bankFiles: CONFIG.bankFiles, useSheet: true } };
@@ -1257,6 +1257,7 @@ function boot() {
   $('#site-name').textContent = CONFIG.siteName;
   renderCompSwitch();
   initTheme();
+  installDifficultyTips();
   wireLobby();
   wireDb();
   $('#reload-questions').addEventListener('click', async e => {

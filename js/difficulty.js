@@ -385,10 +385,75 @@ export function difficultyBand(d) {
 
 export const DIFFICULTY_NOTE = 'About how many teams would get it: 0 every team, 5 about 1 in 10, 10 about 1 in 100.';
 
-// The gold difficulty number. what: 'question' | 'round' | 'set'.
+// How many teams it takes for one to get it: d = 5·log10(1/f), so 1/f = 10^(d/5).
+// "7.5" (one decimal under 100, whole numbers above).
+export function formatOneIn(d) {
+  const n = 10 ** (d / 5);
+  return n < 100 ? n.toFixed(1) : Math.round(n).toLocaleString('en-US');
+}
+
+const SET_NOTE = 'The average of its questions, allowing for its mix of subjects, toss-ups and bonuses.';
+
+// The hover card's lines for a number: { head, band, teams, note }.
+export function difficultyTip(d, { what = 'question', extra = '' } = {}) {
+  const band = difficultyBand(d);
+  const n = 10 ** (d / 5);
+  const who = n < 1.05 ? 'Nearly every team' : `About 1 in ${formatOneIn(d)} teams`;
+  const teams = what === 'question' ? `${who} would get it right` : `Typical question: ${who.charAt(0).toLowerCase()}${who.slice(1)} would get it`;
+  const head = what === 'question' ? 'Difficulty' : `${what === 'set' ? 'Set' : 'Round'} difficulty`;
+  return { head, band: band.charAt(0).toUpperCase() + band.slice(1), teams, note: [what === 'question' ? '' : SET_NOTE, extra].filter(Boolean).join(' ') };
+}
+
+// The gold difficulty number. what: 'question' | 'round' | 'set'. Hovering it (tapping on a touch
+// screen) shows a card with the band and the share of teams (installDifficultyTips).
 export function difficultyBadge(d, { what = 'question', extra = '' } = {}) {
   if (typeof d !== 'number') return null;
-  const label = what === 'question' ? 'Difficulty' : `${what === 'set' ? 'Set' : 'Round'} difficulty`;
-  const text = `${label} ${formatDifficulty(d)}: ${difficultyBand(d)}${what === 'question' ? '' : ' (the average of its questions, allowing for its mix of subjects, toss-ups and bonuses)'}.`;
-  return el('span', { class: 'diff', title: `${text} ${DIFFICULTY_NOTE}${extra ? ` ${extra}` : ''}`, 'aria-label': text }, formatDifficulty(d));
+  const t = difficultyTip(d, { what, extra });
+  const text = `${t.head} ${formatDifficulty(d)}: ${t.band.toLowerCase()}. ${t.teams}.${t.note ? ` ${t.note}` : ''}`;
+  return el('span', { class: 'diff', 'aria-label': text, dataset: { d: String(d), what, extra } }, formatDifficulty(d));
+}
+
+// One hover card for every difficulty badge on the page (instead of the browser's title tooltip).
+export function installDifficultyTips(doc = document) {
+  const tip = el('div', { class: 'diff-tip', role: 'tooltip', 'aria-hidden': 'true', hidden: true });
+  doc.body.append(tip);
+  let current = null, lastPointer = 'mouse';
+  const badgeOf = t => (t instanceof Element ? t.closest('.diff[data-d]') : null);
+  const hide = () => { current = null; tip.hidden = true; };
+  const show = badge => {
+    const d = +badge.dataset.d;
+    const t = difficultyTip(d, { what: badge.dataset.what, extra: badge.dataset.extra });
+    tip.replaceChildren(
+      el('div', { class: 'diff-tip-head' }, el('b', { class: 'diff' }, formatDifficulty(d)), el('span', {}, t.band), el('small', {}, t.head)),
+      el('div', { class: 'diff-tip-teams' }, t.teams),
+      t.note ? el('div', { class: 'diff-tip-note' }, t.note) : '');
+    current = badge;
+    tip.hidden = false;
+    const r = badge.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const vw = doc.documentElement.clientWidth;
+    const below = r.top - h - 10 < 8;
+    const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${below ? r.bottom + 10 : r.top - h - 10}px`;
+    tip.style.setProperty('--arrow-x', `${Math.max(12, Math.min(r.left + r.width / 2 - left, w - 12))}px`);
+    tip.classList.toggle('below', below);
+  };
+  doc.addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'mouse'; }, true);
+  doc.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const b = badgeOf(e.target);
+    if (b && b !== current) show(b);
+  });
+  doc.addEventListener('pointerout', e => {
+    if (e.pointerType !== 'mouse' || !current) return;
+    if (badgeOf(e.target) === current && !current.contains(e.relatedTarget)) hide();
+  });
+  doc.addEventListener('click', e => {   // touch: tap a number to see its card, tap anywhere to close it
+    if (lastPointer === 'mouse') return;
+    const b = badgeOf(e.target);
+    if (b && b !== current) show(b); else if (current) hide();
+  });
+  doc.addEventListener('keydown', e => { if (e.key === 'Escape' && current) hide(); });
+  addEventListener('scroll', () => { if (current) hide(); }, true);
+  addEventListener('resize', () => { if (current) hide(); });
 }

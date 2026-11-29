@@ -5,7 +5,7 @@ import { normalizeRow, parseQuestions } from '../js/questions.js';
 import { assignStages } from '../js/rounds.js';
 import {
   rateDifficulty, difficultyJob, contentWords, keyParts, isCalculation, answerCore, answerNumbers, hardForm,
-  roundKey, difficultyBand, formatDifficulty, englishRanks, technical, MODEL, FEATURES, parseIdNumbers, applyStored, averages,
+  roundKey, difficultyBand, formatDifficulty, englishRanks, technical, MODEL, FEATURES, parseIdNumbers, applyStored, averages, formatOneIn, difficultyTip,
 } from '../js/difficulty.js';
 import englishList from '../js/english-words.js';
 
@@ -71,6 +71,16 @@ test('display helpers', () => {
   assert.equal(formatDifficulty(5.4), '5.40');
   assert.equal(difficultyBand(1.2), 'easy');
   assert.equal(difficultyBand(10.2), 'extreme');
+  // 1 in 10^(d/5) teams
+  assert.equal(formatOneIn(5), '10.0');
+  assert.equal(formatOneIn(4.37), '7.5');
+  assert.equal(formatOneIn(10), '100');
+  assert.equal(formatOneIn(12.5), '316');
+  const t = difficultyTip(4.37);
+  assert.equal(t.band, 'Tough');
+  assert.equal(t.teams, 'About 1 in 7.5 teams would get it right');
+  assert.equal(difficultyTip(0).teams, 'Nearly every team would get it right');
+  assert.match(difficultyTip(2.5, { what: 'set' }).teams, /^Typical question: about 1 in 3\.2 teams/);
 });
 
 // The Science Bowl bank, rated as the site rates it: the stored ratings (data/difficulty.csv).
