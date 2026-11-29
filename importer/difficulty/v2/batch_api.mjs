@@ -596,4 +596,4 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
 }
 
 // Used by rate_cc.mjs (the same prompt through Claude Code).
-export { ALL, byId, render, system, loadAll, loadRatings, shuffle, strongDir, strongRated, RAW5, ROOT };
+export { ALL, byId, render, system, loadAll, loadRatings, shuffle, strongDir, strongRated, RAW3, RAW5, ROOT };

@@ -214,7 +214,9 @@ label; the word stays in the tooltip/aria-label only).
   cc-<model>/`; `batch_api.mjs export` mixes it in at `STRONG_WEIGHT` 0.75 (Opus's rating over Sonnet's). Sonnet rated
   all 44,910, Opus 251. Against the 7,231 v2 rater ratings: Spearman 0.805 → 0.860, mean error 0.79 → 0.64 (weights
   0.6–0.8 all ~0.858). SB median 2.21, 99th percentile 6.7, max 10.05; OSB median 1.8. RUBRIC.md → v4. The API route
-  is also there (`rate --strong`, `validate --model`). New imports: Haiku 3 passes as before, then rate_cc for them.
+  is also there (`rate --strong`, `validate --model`). New imports (owner, 2026-11-29: all on the subscription, no API):
+  `rate_cc.mjs --model haiku` (the 3 Haiku passes through `claude -p`, into `api-v3/` as `cc-haiku-*.txt`), then
+  `rate_cc.mjs --model sonnet`, then `batch_api.mjs export`.
 - **Difficulty grid (owner, 2026-11-24; replaced the 80-question blind rating page of 2026-11-22):** `rate.html`
   (unlinked, no password, noindex; not in sw.js) loads both banks and `data/difficulty.csv` and shows a grid: rows every
   0.25 of stored rating (`STEP`, 0.00 up to the highest bin), columns the subjects (SB 6, OSB 7; SB/OSB toggle), one random
@@ -225,8 +227,8 @@ label; the word stays in the tooltip/aria-label only).
   `pts-difficulty-grid-<name>.json` (`marks`: id → v, d, subject, comp, note), sent to the owner. Ratings left in
   `pts.rate.v1` by the old page can still be downloaded from it.
 - **New imports have no stored rating**: the site falls back to the model for them (`difficultyJob(..., stored)`,
-  a stored rating always wins). Rate them for real with `importer/difficulty/v2/batch_api.mjs` (Claude API,
-  owner's key, cents; RUBRIC.md → v3) and `rate_cc.mjs --model sonnet` (subscription), then `export`. Never with
+  a stored rating always wins). Rate them for real with `rate_cc.mjs --model haiku`, then `--model sonnet` (both on
+  the owner's subscription), then `batch_api.mjs export` (v4 above; the API route `batch_api.mjs rate --all` also works). Never with
   parallel Claude Code raters again (owner: that used up a week's usage for 16% of the bank).
 - Fallback model: `js/difficulty.js` features (`FEATURES`, `featuresOf`): niche = words rare in everyday English
   (`js/english-words.js`) AND rare in the bank; answer niche, calculation size, MC/bonus/MS/stage, lists, parts,
