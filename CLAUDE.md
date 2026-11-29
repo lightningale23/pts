@@ -143,7 +143,7 @@ Questions that come with a picture. They live apart from the bank in `data/visua
 competition's `bankFiles` in `js/config.js`, so they load with the bank (`normalizeRow` keeps
 `image`). Built 2026-11-11: 294 SB bonuses from 22 sets (160 from slide decks); 2026-11-16: 65 more
 moved in from the bank with `--from-bank` (below), 359 in all; 2026-11-21: 27 added by hand (SMH 2026,
-BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); OSB has none yet
+BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; OSB has none yet
 (`data/osb-visual-bonuses.csv` would be its file).
 - Site: the picture shows above the question from the moment it starts (also in listen mode) and
   stays after the answer; click to zoom (`zoomImage`/`visualFigure` in `js/game-view.js`).
@@ -695,6 +695,11 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   to the review queue, then `importer/visual_bonuses.py --sb ROOT --only "FOLDER"` adds its
   visual bonuses with pictures (commit `review/` and `data/`).
 - `pip install --break-system-packages python-pptx` too for the slide decks.
+- Many zips are just "Packets" (BASH, Texas 2026, TJSBT 2025, Packets 2026, MIT 2026...). IMPORTED.md rows for them must be
+  `Packets (<tournament>)` so the name `Packets` carries every such set; a row under another name left MIT 2026's visual
+  bonuses filed as BASH and replaced BASH's. Running review_queue / visual_bonuses on one such folder also replaces the
+  queue items and visual rows of the other "Packets" folders (it dropped Texas 2026 Finals 1 #3 from the queue): diff
+  `review/queue.json` and `data/visual-bonuses.csv` against HEAD afterwards and put back what isn't the new set's.
 - Joke rounds are never read: `JOKE_FILES` in `packet_reader.py` (`read_tournament`, so also the review queue
   and visual bonuses) skips packet files matching it. Owner, 2026-11-22: Roundshare 2024's Princess Anne rounds
   ("Princess Anne Round 2", "david (princess anne) meme round") are joke questions; their 45 bank rows and 50
