@@ -344,17 +344,35 @@ export function difficultyJob(questions, english, model = MODEL, ai = null, stor
 
 export const roundKey = (set, round) => `${set}\u0001${round}`;
 
-// Average difficulty of each set and each round of a set.
-export function averages(questions) {
-  const sets = new Map(), rounds = new Map();
-  const add = (m, k, d) => { const a = m.get(k) || [0, 0]; a[0] += d; a[1]++; m.set(k, a); };
-  for (const q of questions) {
-    if (typeof q.difficulty !== 'number') continue;
-    add(sets, q.set, q.difficulty);
-    add(rounds, roundKey(q.set, q.round), q.difficulty);
+// Difficulty of each set and each round of a set: the average of its questions, adjusted for its
+// mix. Bonuses rate harder than toss-ups and some subjects harder than others, and sets differ in
+// how many of each they have (missing visual bonuses, a set with no Energy), so each question
+// counts by how far it is from the bank's average for its subject and type, and the bank's
+// average is added back. A set of ordinary questions in any mix comes out at the bank's average.
+// raw: the plain averages as well ({ raw: { sets, rounds } }).
+export function averages(questions, { raw = false } = {}) {
+  const rated = questions.filter(q => typeof q.difficulty === 'number');
+  const cellOf = q => `${q.subject}\u0001${q.type}`;
+  const cells = new Map();
+  let all = 0;
+  for (const q of rated) {
+    const c = cells.get(cellOf(q)) || [0, 0]; c[0] += q.difficulty; c[1]++; cells.set(cellOf(q), c);
+    all += q.difficulty;
   }
-  const mean = m => new Map([...m].map(([k, [s, n]]) => [k, round2(s / n)]));
-  return { sets: mean(sets), rounds: mean(rounds) };
+  const bank = rated.length ? all / rated.length : 0;
+  const sets = new Map(), rounds = new Map(), rawSets = new Map(), rawRounds = new Map();
+  const add = (m, k, d) => { const a = m.get(k) || [0, 0]; a[0] += d; a[1]++; m.set(k, a); };
+  for (const q of rated) {
+    const [cs, cn] = cells.get(cellOf(q));
+    const off = q.difficulty - cs / cn;
+    add(sets, q.set, off);
+    add(rounds, roundKey(q.set, q.round), off);
+    if (raw) { add(rawSets, q.set, q.difficulty); add(rawRounds, roundKey(q.set, q.round), q.difficulty); }
+  }
+  const mean = (m, base) => new Map([...m].map(([k, [s, n]]) => [k, round2(base + s / n)]));
+  const out = { sets: mean(sets, bank), rounds: mean(rounds, bank) };
+  if (raw) out.raw = { sets: mean(rawSets, 0), rounds: mean(rawRounds, 0) };
+  return out;
 }
 
 // "5.46" for display.
@@ -371,6 +389,6 @@ export const DIFFICULTY_NOTE = 'About how many teams would get it: 0 every team,
 export function difficultyBadge(d, { what = 'question', extra = '' } = {}) {
   if (typeof d !== 'number') return null;
   const label = what === 'question' ? 'Difficulty' : `${what === 'set' ? 'Set' : 'Round'} difficulty`;
-  const text = `${label} ${formatDifficulty(d)}: ${difficultyBand(d)}${what === 'question' ? '' : ' (the average of its questions)'}.`;
+  const text = `${label} ${formatDifficulty(d)}: ${difficultyBand(d)}${what === 'question' ? '' : ' (the average of its questions, allowing for its mix of subjects, toss-ups and bonuses)'}.`;
   return el('span', { class: 'diff', title: `${text} ${DIFFICULTY_NOTE}${extra ? ` ${extra}` : ''}`, 'aria-label': text }, formatDifficulty(d));
 }

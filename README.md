@@ -36,7 +36,7 @@ tap buttons.
 **Difficulty.** Every question has a number (gold, like 4.37): roughly how many teams at an average
 online invitational would get it right, d = 5·log10(1/share), so 0 is every team, 5 is 1 in 10, 10 is
 1 in 100. Rated by AI against a rubric (`importer/difficulty/RUBRIC.md`); sets and rounds show their
-average. The Questions page filters and sorts by it.
+average, adjusted for their mix of subjects, toss-ups and bonuses. The Questions page filters and sorts by it.
 
 **Other pages**
 - **Questions:** search and filter the whole bank (subject, subcategory, type, set, round, difficulty),

@@ -5,7 +5,7 @@ import { normalizeRow, parseQuestions } from '../js/questions.js';
 import { assignStages } from '../js/rounds.js';
 import {
   rateDifficulty, difficultyJob, contentWords, keyParts, isCalculation, answerCore, answerNumbers, hardForm,
-  roundKey, difficultyBand, formatDifficulty, englishRanks, technical, MODEL, FEATURES, parseIdNumbers, applyStored,
+  roundKey, difficultyBand, formatDifficulty, englishRanks, technical, MODEL, FEATURES, parseIdNumbers, applyStored, averages,
 } from '../js/difficulty.js';
 import englishList from '../js/english-words.js';
 
@@ -80,6 +80,26 @@ const osb = parseQuestions(readFileSync('data/osb-questions.csv', 'utf8'));
 assignStages(sb);
 assignStages(osb);
 const stored = parseIdNumbers(readFileSync('data/difficulty.csv', 'utf8'));
+
+test('set and round numbers allow for the mix of subjects and toss-ups / bonuses', () => {
+  const q = (set, subject, type, difficulty, round = '1') => ({ set, round, subject, type, difficulty });
+  // Bonuses rate 1 harder than toss-ups, Physics 2 harder than Biology. Set A is all Biology
+  // toss-ups, B all Physics bonuses, C a mix, each question ordinary for its kind: all three
+  // come out the same, while their plain averages differ by 3.
+  const qs = [
+    q('A', 'Biology', 'tossup', 1), q('A', 'Biology', 'tossup', 1),
+    q('B', 'Physics', 'bonus', 4), q('B', 'Physics', 'bonus', 4),
+    q('C', 'Biology', 'tossup', 1), q('C', 'Biology', 'bonus', 2), q('C', 'Physics', 'tossup', 3), q('C', 'Physics', 'bonus', 4),
+    q('D', 'Biology', 'tossup', 2, '2'), q('D', 'Biology', 'tossup', 0, '1'),   // a harder and an easier round
+  ];
+  const r = averages(qs, { raw: true });
+  assert.equal(r.raw.sets.get('B') - r.raw.sets.get('A'), 3);
+  assert.equal(r.sets.get('A'), r.sets.get('B'));
+  assert.equal(r.sets.get('A'), r.sets.get('C'));
+  assert.ok(r.rounds.get(roundKey('D', '2')) > r.rounds.get(roundKey('D', '1')));
+  assert.equal(r.rounds.get(roundKey('D', '2')) - r.rounds.get(roundKey('D', '1')), 2);
+  assert.equal(averages([]).sets.size, 0);
+});
 
 test('stored ratings: (nearly) every question has one; the site uses them as they are', () => {
   for (const qs of [sb, osb]) {

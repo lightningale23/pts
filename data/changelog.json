@@ -2,6 +2,7 @@
   {
     "date": "2026-11-29",
     "items": [
+      "Set and round difficulty numbers now allow for each set's mix of subjects, toss-ups and bonuses, so a set no longer looks harder just for having more bonuses or more Earth and Space (or easier for being all Biology).",
       "Added MIT 2026: 950 questions in 19 rounds, including 34 visual bonuses with their pictures."
     ]
   },

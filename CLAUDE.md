@@ -191,8 +191,11 @@ nobody else buzzing: **d = 5·log10(1/f)** (0 every team, 5 ≈ 1 in 10, 10 ≈ 
 points, the first draft's 20× tapered too fast; no cap, over 10 only for a handful). Routine calculations
 (every number's job obvious) rate low; no subject has a floor (owner removed the friend's "physics ≥ 1").
 Rubric, anchors and the whole rating story: `importer/difficulty/RUBRIC.md`. SB mean ~2.7, median 2.5, 99th
-percentile 6.7 (v4); MS ~1–1.5, OSB ~1.8. Rounds and sets get the plain average of their questions (`averages`,
-`roundKey(set, round)`). Shown as **just the number in gold**, two decimals (`--gold`, `.diff`; no "Difficulty"
+percentile 6.7 (v4); MS ~1–1.5, OSB ~1.8. Rounds and sets get a mix-adjusted average (`averages`, `roundKey(set, round)`; owner, 2026-11-29): each
+question counts as its rating minus the bank's mean for its subject × toss-up/bonus, plus the bank mean, so a set isn't
+harder for having more bonuses (+0.63 on average, bonus share 30–50% by set) or more Earth and Space (`{raw: true}` also
+gives the plain means). Plain, median, trimmed and share-of-teams averages rank sets almost the same (Spearman ≥ 0.99);
+a round mean of ~46 questions is ±0.17, so close rounds are ties. Shown as **just the number in gold**, two decimals (`--gold`, `.diff`; no "Difficulty"
 label; the word stays in the tooltip/aria-label only).
 - **Every question's rating is stored** in `data/difficulty.csv` (`id,d`, two decimals). **v3 (owner, 2026-11-22):
   Haiku alone**, 3 passes (`importer/difficulty/v2/batch_api.mjs`: `rate --all` → `status` → `collect` → `v2/api-v3/`
