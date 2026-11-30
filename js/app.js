@@ -4,7 +4,7 @@ import { loadQuestions, facets as computeFacets, QuestionSource, SUBJECT_SHORT, 
 import { GameEngine } from './engine.js';
 import { GameView, starButton, visualFigure, reportButton, packetAnswerLine } from './game-view.js';
 import { Bookmarks } from './bookmarks.js';
-import { STAGE_LABEL } from './rounds.js';
+import { STAGE_LABEL, comparePacketOrder } from './rounds.js';
 import { SettingsPanel, loadSettings, saveSettings, loadRoomSettings, saveRoomSettings, DEFAULTS, useCompetition } from './settings.js';
 import { Stats, renderStats } from './stats.js';
 import { RoomHost, RoomClient } from './net.js';
@@ -558,11 +558,10 @@ function renderDb() {
   // The slider's columns show the difficulties of what the other filters leave; then its range applies.
   drawDiffHist(byId ? [] : matching);
   const hits = diff ? matching.filter(q => q.difficulty >= diff[0] && q.difficulty <= diff[1]) : matching;
-  // One round of one set reads in packet order: by number, the toss-up before its bonus
-  // (visual bonuses live in their own file, so they'd otherwise come last).
+  // Packet order: each set's rounds in the tournament's order (semifinals before finals), each round by number,
+  // the toss-up before its bonus (visual bonuses live in their own file, so they'd otherwise come last).
   const sort = $('#db-sort').value;
-  if (sort && !byId) sortQuestions(hits, sort);
-  else if (set && round && !byId) hits.sort((a, b) => numOrder(a.num, b.num) || (a.type === b.type ? 0 : a.type === 'tossup' ? -1 : 1));
+  if (!byId) sortQuestions(hits, sort);
   // Opened from a question's set/round: go to the page that holds that question.
   const focus = db.focus;
   db.focus = null;
@@ -622,8 +621,23 @@ function renderDb() {
   if (focusAt >= 0) $(`#db-results [data-qid="${CSS.escape(focus)}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
 }
 
-// Sort by (the Sort dropdown, or ⇅ to step through it). Ties keep the bank's order.
+// Packet order of the whole bank: sets as the bank lists them, each in its own order (comparePacketOrder).
+// Worked out once per bank, then sorting is a lookup.
+let packetRanks = { of: null, rank: null };
+function packetRank() {
+  if (packetRanks.of !== state.questions) {
+    const setAt = new Map();
+    for (const q of state.questions) if (!setAt.has(q.set)) setAt.set(q.set, setAt.size);
+    const order = state.questions.slice().sort((a, b) => setAt.get(a.set) - setAt.get(b.set) || comparePacketOrder(a, b));
+    packetRanks = { of: state.questions, rank: new Map(order.map((q, i) => [q, i])) };
+  }
+  return packetRanks.rank;
+}
+
+// Sort by (the Sort dropdown, or ⇅ to step through it; '' is packet order). Ties keep packet order.
 function sortQuestions(qs, sort) {
+  const rank = packetRank();
+  qs.sort((a, b) => rank.get(a) - rank.get(b));
   const year = q => +q.year || 0;
   const subj = new Map(state.facets.subjects.map(([s], i) => [s, i]));
   const by = {
@@ -634,7 +648,7 @@ function sortQuestions(qs, sort) {
     set: (a, b) => numOrder(a.set, b.set),
     subject: (a, b) => (subj.get(a.subject) ?? 99) - (subj.get(b.subject) ?? 99),
   }[sort];
-  if (by) qs.sort(by);
+  if (by) qs.sort(by);   // stable: ties stay in packet order
 }
 
 // Difficulty range slider (two thumbs on one track). Off until the bank has been rated; the

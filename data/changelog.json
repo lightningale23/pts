@@ -2,6 +2,7 @@
   {
     "date": "2026-11-30",
     "items": [
+      "Rounds are listed in the order they're played (semifinals before finals, playoffs before finals, MIT's wildcard rounds before its elimination rounds), and picking a set on the Questions page shows it in packet order, round by round, with visual bonuses in their place.",
       "Added NASTI 2026: 556 questions in 12 rounds, including 6 visual bonuses with their pictures.",
       "Fixed 23 NSBA4 2026 and Packets 2026 questions that showed formatting codes like \\ce{C4H8} or \\readas{...} instead of the formula or pronunciation guide.",
       "Fixed Deadbird Round 1 #10 (it said 4 numbers but lists 3; now one per line) and the answer to SBSTWO Round 3 #13 (ammonia, hydrogen fluoride, water: 1, 3, 2; the packet's 1, 2, 3 is still accepted).",

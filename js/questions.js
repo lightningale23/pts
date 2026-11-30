@@ -1,6 +1,6 @@
 import { csvToObjects } from './csv.js';
 import { hash, shuffle, store } from './util.js';
-import { assignStages, STAGES } from './rounds.js';
+import { assignStages, STAGES, compareRounds, comparePacketOrder } from './rounds.js';
 
 // Current DOE categories first; legacy ones (pre-2011 packets) are kept as-is.
 // The six current National Science Bowl subjects, and the Ocean Science Bowl (NOSB) ones;
@@ -379,10 +379,9 @@ export function looksLikeId(term) {
 }
 
 // The rounds one set has, for the Round filter once a set is picked: the stages it
-// covers and every round label it prints, in stage order (RR, then DE...) and then
-// numerically (RR2 before RR10).
+// covers and every round label it prints, in the tournament's order (compareRounds: RR, then DE..., semifinals
+// before finals, RR2 before RR10).
 export function setRounds(questions, set) {
-  const order = Object.fromEntries(STAGES.map(([k], i) => [k, i]));
   const stageN = new Map(), rounds = new Map();
   for (const q of questions) {
     if (q.set !== set) continue;
@@ -393,7 +392,7 @@ export function setRounds(questions, set) {
   }
   return {
     stages: STAGES.filter(([k]) => stageN.has(k)).map(([k, label]) => [k, label, stageN.get(k)]),
-    rounds: [...rounds].sort((a, b) => (order[a[1].stage] ?? 99) - (order[b[1].stage] ?? 99) || numericCompare(a[0], b[0]))
+    rounds: [...rounds].sort((a, b) => compareRounds(a[0], b[0], a[1].stage, b[1].stage))
       .map(([r, v]) => [r, v.n]),
   };
 }
@@ -425,10 +424,7 @@ export class QuestionSource {
     const pf = mode === 'visual' ? { ...f, visuals: true } : f;
     this.pool = this.all.filter(q => wantType(q) && matchesFilters(q, pf, ctx));
     this.order = settings.order === 'packet'
-      ? this.pool.slice().sort((a, b) =>
-          numericCompare(a.set, b.set) ||
-          numericCompare(String(a.round), String(b.round)) ||
-          (+a.num || 0) - (+b.num || 0) || (a.type === 'tossup' ? -1 : 1))
+      ? this.pool.slice().sort((a, b) => numericCompare(a.set, b.set) || comparePacketOrder(a, b))
       : [];
     this.cursor = 0;
     this.buildSubjectDecks(f);

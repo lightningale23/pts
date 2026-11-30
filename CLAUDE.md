@@ -59,7 +59,7 @@ entry and once as a reworded commit line):
 | `js/config.js` | Site settings: banks, competitions (SB/OSB), PeerJS prefix, relay servers, presence URL, `repo`, `respellings` |
 | `js/app.js` | Pages, routing, keyboard, wiring |
 | `js/questions.js` | Loading banks, `normalizeRow` (IDs), subcategory list, filters, ordering, bonus pairing |
-| `js/rounds.js` | Round stages (RR / early, mid, late DE) |
+| `js/rounds.js` | Round stages (RR / early, mid, late DE) and the order of rounds (`compareRounds`, `comparePacketOrder`) |
 | `js/engine.js` | `GameEngine`: reading, buzzing, timers, scoring, negs, overrides |
 | `js/game-view.js` | Reading stage, buzzer lamp/timer ring, after-question view, Search Google button (`searchText`: the whole question and choices, brackets and guides kept, no length cap) |
 | `js/checker.js`, `js/mathval.js` | Answer checking; math answers evaluated and compared by value |
@@ -410,9 +410,13 @@ Finding a question by ID: cards on the Questions and Saved pages and session-his
 ID-looking search with no match (`looksLikeId`) says so and points to the other competition.
 `#questions?id=<id>` (with `?comp=osb` before the `#` for OSB) opens the page searched for it.
 Clicking a card's "Set, Round, #num" on the Questions page (`sourceLink`/`showInRound` in `js/app.js`) clears the
-filters, picks that set and round, and opens the page holding that question (outlined, `.focused`); a set+round view is
-sorted by number, toss-up before bonus, so visual bonuses sit in their place. **Sort by** (`#db-sort`, `sortQuestions` in
-`js/app.js`: packet order, easiest/hardest, newest/oldest set, set A–Z, subject; ties keep bank order) with a ⇅ button
+filters, picks that set and round, and opens the page holding that question (outlined, `.focused`). **Sort by** (`#db-sort`,
+`sortQuestions` in `js/app.js`: packet order, easiest/hardest, newest/oldest set, set A–Z, subject; ties keep packet order).
+Packet order (`packetRank`, worked out once per bank) = sets as the bank lists them, each by `comparePacketOrder`
+(`js/rounds.js`): rounds by `compareRounds` (stage, then RR / numbered / elimination with wildcards first / quarterfinals,
+semifinals, finals, championship, tiebreakers / other, then the label's numbers; a seeding round after the RR rounds),
+then number, toss-up before bonus, so visual bonuses sit in their place. The Round dropdown (`setRounds`) and practice's
+packet order use the same comparator (owner, 2026-11-30: "Finals" sorted as text came before "Semifinals") with a ⇅ button
 (`#db-sort-next`) that steps to the next option (Shift: previous). Owner removed the Questions page's "Saved only" box
 (saved questions are on the Saved page).
 

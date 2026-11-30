@@ -65,3 +65,18 @@ test('Swiss rounds count as round robin; quarter- and semifinals as late DE', ()
   assert.equal(st['Quarterfinals'], 'late');
   assert.equal(st['Semifinals'], 'late');
 });
+
+test('rounds in the tournament\'s order: semifinals before finals, wildcards before DE (NASTI 2026)', async () => {
+  const { compareRounds, comparePacketOrder } = await import('../js/rounds.js');
+  const { setRounds } = await import('../js/questions.js');
+  const labels = ['Finals', 'DE1', 'RR9', 'Semifinals', 'RR1', 'Quarterfinals', 'Finals 2', 'Finals 1', 'Wildcard Round 1', 'DE10', 'DE2'];
+  const st = stagesFor('X', labels);
+  assert.deepEqual(labels.slice().sort((a, b) => compareRounds(a, b, st[a], st[b])),
+    ['RR1', 'RR9', 'Wildcard Round 1', 'DE1', 'DE2', 'DE10', 'Quarterfinals', 'Semifinals', 'Finals', 'Finals 1', 'Finals 2']);
+  const qs = ['Finals', 'Semifinals', 'RR1'].flatMap(r => [{ set: 'N', round: r, stage: r === 'RR1' ? 'rr' : 'late', num: '2', type: 'bonus' },
+    { set: 'N', round: r, stage: r === 'RR1' ? 'rr' : 'late', num: '10', type: 'tossup' },
+    { set: 'N', round: r, stage: r === 'RR1' ? 'rr' : 'late', num: '2', type: 'tossup' }]);
+  assert.deepEqual(setRounds(qs, 'N').rounds.map(r => r[0]), ['RR1', 'Semifinals', 'Finals']);
+  assert.deepEqual(qs.sort(comparePacketOrder).slice(0, 4).map(q => `${q.round} ${q.num} ${q.type}`),
+    ['RR1 2 tossup', 'RR1 2 bonus', 'RR1 10 tossup', 'Semifinals 2 tossup']);
+});

@@ -62,3 +62,41 @@ export function assignStages(questions, overrides = {}, defaultRR = 5) {
   for (const q of questions) q.stage = bySet.get(q.set)?.get(q.round) || 'other';
   return questions;
 }
+
+// The order rounds come in at a tournament, for lists of rounds and "packet order": stage (RR, early / mid / late
+// DE, other), then by kind (round robin, numbered rounds, elimination rounds with wildcards first, then
+// quarterfinals, semifinals, finals, championship, tiebreakers), then the label's numbers (RR2 before RR10).
+// "Finals" sorted as text came before "Semifinals" (NASTI 2026).
+const STAGE_ORDER = Object.fromEntries(STAGES.map(([k], i) => [k, i]));
+const KIND_ORDER = { rr: 0, numbered: 1, elim: 2, final: 3, other: 4 };
+const labelOrder = new Intl.Collator(undefined, { numeric: true }).compare;
+const ranks = new Map();
+export function roundRank(label) {
+  const key = String(label ?? '');
+  let r = ranks.get(key);
+  if (!r) {
+    const c = classifyRound(key), l = key.toLowerCase();
+    const tier = c.kind !== 'final' ? 0 : /quarter/.test(l) ? 0 : /semi/.test(l) ? 1 : /tiebreak/.test(l) ? 4 : /championship/.test(l) ? 3 : 2;
+    // a seeding round comes after the numbered round-robin rounds
+    const n = c.kind === 'rr' && /^seeding/.test(l) && !c.n ? 1e6 : c.kind === 'elim' && c.early ? -1000 + c.n : c.kind === 'other' ? 0 : c.n;
+    r = [KIND_ORDER[c.kind] ?? 4, tier, n];
+    ranks.set(key, r);
+  }
+  return r;
+}
+
+// Two rounds of one set; stage is the round's stage (q.stage) when known.
+export function compareRounds(a, b, stageA, stageB) {
+  const s = (STAGE_ORDER[stageA] ?? 99) - (STAGE_ORDER[stageB] ?? 99);
+  if (s) return s;
+  const ra = roundRank(a), rb = roundRank(b);
+  // "Round 6" in an elimination stage is an elimination round (assignStages), ordered with the playoffs
+  const kind = (r, st) => (r[0] === KIND_ORDER.numbered && st && st !== 'rr' ? KIND_ORDER.elim : r[0]);
+  return kind(ra, stageA) - kind(rb, stageB) || ra[1] - rb[1] || ra[2] - rb[2] || labelOrder(String(a ?? ''), String(b ?? ''));
+}
+
+// Two questions of one set in packet order: round, then number, the toss-up before its bonus.
+export function comparePacketOrder(a, b) {
+  return compareRounds(a.round, b.round, a.stage, b.stage) || labelOrder(String(a.num ?? ''), String(b.num ?? ''))
+    || (a.type === b.type ? 0 : a.type === 'tossup' ? -1 : b.type === 'tossup' ? 1 : 0);
+}
