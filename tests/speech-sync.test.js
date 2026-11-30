@@ -35,6 +35,12 @@ async function device(uri, opts) {
   return { synth, mod, uri, lag: 0, learn(lag) { for (let k = 0; k < 40; k++) mod.recordLag(voice, lag); } };
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// Timers fire on the system's timer tick: ~1 ms on Linux and macOS, 15.6 ms by default on Windows. The fake
+// voices run on timers, so each device's sentence starts can be a tick late, and two devices can differ by
+// two ticks. Drift is allowed 25 ms, or two ticks and a little where ticks are coarse.
+let tick = 0;
+for (let k = 0; k < 10; k++) { const t = performance.now(); await wait(1); tick = Math.max(tick, performance.now() - t - 1); }
+const TOL = Math.max(25, Math.ceil(2 * tick) + 5);
 const sentence = (k, n = 10) => Array.from({ length: n }, (_, j) => (j === n - 1 ? `w${k}x${j}.` : `w${k}x${j}`));
 const QUESTION = Array.from({ length: 8 }, (_, k) => sentence(k)).flat();
 
@@ -64,12 +70,12 @@ async function readTogether(host, player, { net = 60, lead = 400, late = net, ra
   return { speakAt, drift: h.map((x, k) => Math.round(p[k].at - x.at)), rates: p.map(x => x.rate), host: h };
 }
 
-test('rooms: same voice, the player hears every sentence start with the host (within 25 ms)', async () => {
+test('rooms: same voice, the player hears every sentence start with the host (within 25 ms, more on coarse timers)', async () => {
   const host = await device('host-a', { lag: 30, perWord: 45 });
   const player = await device('player-a', { lag: 35, perWord: 45 });
   const { drift, host: h, speakAt } = await readTogether(host, player);
-  assert.ok(Math.abs(h[0].at - speakAt) < 25, `host starts on time (${Math.round(h[0].at - speakAt)} ms)`);
-  assert.ok(drift.every(d => Math.abs(d) <= 25), `drift ${drift}`);
+  assert.ok(Math.abs(h[0].at - speakAt) < TOL, `host starts on time (${Math.round(h[0].at - speakAt)} ms)`);
+  assert.ok(drift.every(d => Math.abs(d) <= TOL), `drift ${drift}`);
 });
 
 test('rooms: a player whose voice is slower to start: the host leaves it room between sentences', async () => {
@@ -77,14 +83,16 @@ test('rooms: a player whose voice is slower to start: the host leaves it room be
   const player = await device('player-b', { lag: 250, perWord: 45 });
   player.lag = 250;   // (reported to the host on an earlier question)
   const { drift, host: h } = await readTogether(host, player);
-  assert.ok(drift.every(d => Math.abs(d) <= 25), `drift ${drift}`);
+  assert.ok(drift.every(d => Math.abs(d) <= TOL), `drift ${drift}`);
   const gap = h[2].at - h[1].at - (10 * 45) / 1.2 - 40;
   assert.ok(gap > 180 && gap < 260, `host waits ${Math.round(gap)} ms more between sentences`);
 });
 
 test('rooms: a player that gets the question late catches up, and one that is early waits', async () => {
-  const host = await device('host-c', { lag: 30, perWord: 60 });
-  const player = await device('player-c', { lag: 30, perWord: 60 });
+  // Sentences long enough (750 ms) that 6% faster saves ~40 ms each: with Windows' 15.6 ms timer ticks
+  // the fake voices' times are rounded to ticks, and at 500 ms a sentence saved one tick, too little.
+  const host = await device('host-c', { lag: 30, perWord: 90 });
+  const player = await device('player-c', { lag: 30, perWord: 90 });
   // the question arrives 300 ms after it should have started
   const late = await readTogether(host, player, { lead: 100, late: 400 });
   assert.ok(late.drift[0] > 250, `starts late (${late.drift[0]} ms)`);
@@ -94,7 +102,7 @@ test('rooms: a player that gets the question late catches up, and one that is ea
   host.synth.opts.lag = 200;
   host.learn(200);   // (as the host's device would over a question or two)
   const early = await readTogether(host, player);
-  assert.ok(early.drift.every(d => Math.abs(d) <= 25), `drift ${early.drift}`);
+  assert.ok(early.drift.every(d => Math.abs(d) <= TOL), `drift ${early.drift}`);
 });
 
 test('rooms: a host that says nothing (voice off) holds a player up once at most, briefly', async () => {

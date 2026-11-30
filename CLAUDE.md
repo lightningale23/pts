@@ -352,7 +352,8 @@ so old settings below 250 load as 250.
   voice's lag (`{t:'lag'}`); the host leaves at least the slowest one between sentences (`minGap`, ≤ `MAX_GAP` 400 ms),
   else a slow starter could never catch the next sentence. Sentences are cut at the host's rate (`baseRate`) so both
   sides have the same ones. A buzz sends the player's own position (`at`); the engine uses it (within 12 words back /
-  3 ahead of the host's) for neg / frac. Simulated in `tests/speech-sync.test.js` (two speech.js instances); a
+  3 ahead of the host's) for neg / frac. Simulated in `tests/speech-sync.test.js` (two speech.js instances; its fake voices
+  run on timers, so limits allow for Windows' 15.6 ms timer ticks: two ticks of drift, sentences long enough to catch up); a
   `?net=local` room with a fake voice in Playwright measured 6–15 ms between host and player sentence starts.
 
 ## Rooms
