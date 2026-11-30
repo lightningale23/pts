@@ -2,6 +2,7 @@
   {
     "date": "2026-11-30",
     "items": [
+      "Phone keyboards no longer autocorrect or capitalize what you type in the answer box, chat, room name and code, and search boxes.",
       "Settings → Packets can read all packets, only the ones you tick, or all except the ones you tick (with Tick all / Untick all); Rounds → Specific rounds picks single rounds of a packet; and packet order with toss-ups then bonuses now reads every bonus (one nobody earned is for practice, no points).",
       "Rounds are listed in the order they're played (semifinals before finals, playoffs before finals, MIT's wildcard rounds before its elimination rounds), and picking a set on the Questions page shows it in packet order, round by round, with visual bonuses in their place.",
       "Added NASTI 2026: 556 questions in 12 rounds, including 6 visual bonuses with their pictures.",

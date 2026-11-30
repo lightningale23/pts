@@ -2,7 +2,7 @@
 // (label `question-report`), sent through the Worker at CONFIG.reportApi so players need no
 // GitHub account. If the Worker can't be reached, the player can open the same issue on GitHub.
 // Reports for a question that already has an open issue are added to it as a comment.
-import { $, el, store } from './util.js';
+import { $, el, store, NO_AUTOCORRECT } from './util.js';
 import { CONFIG } from './config.js';
 import { plainText } from './text.js';
 
@@ -102,7 +102,7 @@ export function openReport(q, { given = '', ruled = '', where = 'practice', onDo
   const reasons = REASONS.filter(([k]) => (k !== 'ruling' || given) && (k !== 'choices' || q.format === 'mc'));
   const form = el('form', { class: 'report-form', method: 'dialog' });
   const comment = el('textarea', {
-    id: 'report-comment', rows: 3, maxlength: 1000,
+    ...NO_AUTOCORRECT, autocapitalize: 'sentences', id: 'report-comment', rows: 3, maxlength: 1000,
     placeholder: 'What’s wrong? For example: “should also accept ATP” or “choice Y is cut off”.',
   });
   const status = el('p', { class: 'report-status', role: 'status' });

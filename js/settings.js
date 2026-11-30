@@ -1,4 +1,4 @@
-import { el, store, grabSlider } from './util.js';
+import { el, store, grabSlider, NO_AUTOCORRECT } from './util.js';
 import { SUBJECT_SHORT, SUBCATEGORY_SHORT, subcatKey, packetMode, roundPickKey } from './questions.js';
 import { ttsSupported, englishVoices, speechRate } from './speech.js';
 import { CONFIG } from './config.js';
@@ -293,7 +293,7 @@ export class SettingsPanel {
       el('summary', {}, roundTitle),
       el('div', { style: 'padding-top:8px' },
         el('p', { class: 'readonly-note' }, 'Pick rounds to read just those rounds of a packet. Packets ticked under Packets → "Only these" still play whole.'),
-        el('input', { class: 'set-search', type: 'search', placeholder: 'Filter packets', 'aria-label': 'Filter packets for rounds', oninput: e => { roundNeedle = e.target.value; drawRounds(); } }),
+        el('input', { ...NO_AUTOCORRECT, class: 'set-search', type: 'search', placeholder: 'Filter packets', 'aria-label': 'Filter packets for rounds', oninput: e => { roundNeedle = e.target.value; drawRounds(); } }),
         roundGroups,
         el('button', { class: 'link-btn', type: 'button', onclick: () => { f.rounds = []; drawRounds(); change(); } }, 'Clear rounds'))) : null;
 
@@ -359,7 +359,7 @@ export class SettingsPanel {
     const setsTitle = el('span', {}, setsLabel());
     const tickNote = el('p', { class: 'readonly-note', style: 'margin:8px 0 6px' });
     const setsBody = el('div', {}, tickNote,
-      el('input', { class: 'set-search', type: 'search', placeholder: 'Filter packets', 'aria-label': 'Filter packets', oninput: e => { setNeedle = e.target.value; drawSets(); } }),
+      el('input', { ...NO_AUTOCORRECT, class: 'set-search', type: 'search', placeholder: 'Filter packets', 'aria-label': 'Filter packets', oninput: e => { setNeedle = e.target.value; drawSets(); } }),
       setList,
       el('div', { class: 'set-actions' },
         el('button', { class: 'link-btn', type: 'button', title: 'Tick every packet in the list (only those the filter shows)', onclick: () => tickShown(true) }, 'Tick all'),

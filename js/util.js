@@ -11,6 +11,9 @@ export class Emitter {
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+// Text boxes get no autocorrect, suggestions or auto-capitals (phone keyboards "fix" science terms).
+export const NO_AUTOCORRECT = { autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false' };
+
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {

@@ -96,7 +96,7 @@
                 <div class="answer-wrap">
                   <form id="answer-form" autocomplete="off">
                     <label class="sr-only" for="answer">Your answer</label>
-                    <input id="answer" class="answer-input" placeholder="Press space to buzz" disabled spellcheck="false">
+                    <input id="answer" class="answer-input" placeholder="Press space to buzz" disabled autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                     <button type="button" class="answer-tap" id="answer-tap" tabindex="-1" aria-hidden="true"></button>
                   </form>
                   <div class="mc-buttons" id="mc-buttons" role="group" aria-label="Answer choices" hidden></div>
@@ -140,7 +140,7 @@
             <ol class="chat-log" id="chat-log"></ol>
             <form id="chat-form" class="chat-form" autocomplete="off">
               <label class="sr-only" for="chat-input">Message</label>
-              <input id="chat-input" placeholder="Message the room (Enter)" maxlength="300">
+              <input id="chat-input" placeholder="Message the room (Enter)" maxlength="300" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
             </form>
           </section>
           <section class="panel settings" id="settings-panel"></section>
@@ -155,7 +155,7 @@
         <p class="lede">Play live with friends or your team. One person creates a room and shares the code; everyone hears the same question and races to buzz.</p>
         <div class="lobby">
           <label class="field">Your name
-            <input id="lobby-name" maxlength="24" placeholder="e.g. Toby">
+            <input id="lobby-name" maxlength="24" placeholder="e.g. Toby" autocomplete="off" autocorrect="off" spellcheck="false">
           </label>
           <div class="lobby-cards">
             <div class="lobby-card">
@@ -166,7 +166,7 @@
             <div class="lobby-card">
               <h2>Join a room</h2>
               <label class="field">Room code
-                <input id="lobby-code" maxlength="8" placeholder="ABCDE" autocapitalize="characters">
+                <input id="lobby-code" maxlength="8" placeholder="ABCDE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
               </label>
               <button class="btn primary" id="lobby-join" type="button">Join room</button>
             </div>
@@ -185,7 +185,7 @@
         </div>
         <form class="db-filters" id="db-filters" autocomplete="off">
           <label class="field grow">Search
-            <input id="db-q" type="search" placeholder="Words or a question ID">
+            <input id="db-q" type="search" placeholder="Words or a question ID" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
           </label>
           <label class="field">Subject <select id="db-subject"><option value="">All</option></select></label>
           <label class="field">Subcategory <select id="db-subcat"><option value="">All</option></select></label>
