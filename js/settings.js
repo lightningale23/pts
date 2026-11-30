@@ -1,5 +1,5 @@
 import { el, store, grabSlider } from './util.js';
-import { SUBJECT_SHORT, SUBCATEGORY_SHORT, subcatKey } from './questions.js';
+import { SUBJECT_SHORT, SUBCATEGORY_SHORT, subcatKey, packetMode, roundPickKey } from './questions.js';
 import { ttsSupported, englishVoices, speechRate } from './speech.js';
 import { CONFIG } from './config.js';
 import { difficultyBadge } from './difficulty.js';
@@ -11,7 +11,9 @@ export const DEFAULTS = {
   instant: false,
   typeMode: 'mixed',       // mixed | tb | tossup | bonus | visual (visual bonuses only)
   order: 'random',         // random | packet
-  filters: { subjects: [], subcats: [], formats: [], sets: [], stages: [], level: '', yearMin: '', yearMax: '', missedOnly: false, unseenOnly: false, savedOnly: false,
+  // Packets: setMode all | only (f.sets) | except (f.notSets); unset = 'only' when sets lists any (packetMode).
+  // rounds: specific rounds, "Set|Round" keys (packetAllowed in questions.js).
+  filters: { subjects: [], subcats: [], formats: [], sets: [], notSets: [], rounds: [], stages: [], level: '', yearMin: '', yearMax: '', missedOnly: false, unseenOnly: false, savedOnly: false,
     visuals: true },        // visual bonuses: questions with a picture (data/visual-bonuses.csv)
   buzzWindow: 5,
   answerTime: 7,
@@ -225,15 +227,79 @@ export class SettingsPanel {
       subjectChips, subcats);
 
     f.stages ||= [];
-    const stages = facets.stages?.length > 1 ? el('div', { class: 'group' },
+    f.rounds ||= [];
+    f.notSets ||= [];
+    const stageChips = facets.stages?.length > 1 ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Stages' },
+      facets.stages.map(([key, label, n]) => el('label', { class: 'chip plain', title: STAGE_HELP[key] },
+        el('input', {
+          type: 'checkbox', checked: f.stages.includes(key),
+          onchange: e => { f.stages = e.target.checked ? [...f.stages, key] : f.stages.filter(x => x !== key); change(); },
+        }),
+        label, el('span', { class: 'n' }, n)))) : null;
+
+    // Specific rounds (Round 3, RR2, DE5...): grouped by packet, like subcategories under Subjects. The groups
+    // are the packets the Packets choice reads (plus any with rounds picked); each opens to its rounds.
+    const roundTitle = el('span', {});
+    const roundLabel = () => `Specific rounds${f.rounds.length ? ` (${f.rounds.length} picked)` : ''}`;
+    const roundGroups = el('div', { class: 'round-groups' });
+    let roundNeedle = '';
+    const roundGroup = (set, open) => {
+      const list = facets.rounds.get(set) || [];
+      const count = el('span', { class: 'n' });
+      const drawCount = () => {
+        const k = f.rounds.filter(x => x.startsWith(`${set}|`)).length;
+        count.textContent = k ? ` · ${k} picked` : ` · ${list.length} round${list.length === 1 ? '' : 's'}`;
+      };
+      drawCount();
+      const chips = el('div', { class: 'chips', role: 'group', 'aria-label': `${set} rounds` });
+      const fill = () => {
+        if (chips.childElementCount) return;
+        chips.replaceChildren(...list.map(([round, n]) => {
+          const key = roundPickKey(set, round);
+          return el('label', { class: 'chip small plain' },
+            el('input', {
+              type: 'checkbox', checked: f.rounds.includes(key),
+              onchange: e => {
+                f.rounds = e.target.checked ? [...f.rounds, key] : f.rounds.filter(x => x !== key);
+                drawCount();
+                roundTitle.textContent = roundLabel();
+                change();
+              },
+            }),
+            /^\d+$/.test(round) ? `Round ${round}` : round, el('span', { class: 'n' }, n));
+        }));
+      };
+      if (open) fill();
+      return el('details', { class: 'round-set', open, ontoggle: e => { if (e.target.open) fill(); } },
+        el('summary', {}, set, count), chips);
+    };
+    const drawRounds = () => {
+      roundTitle.textContent = roundLabel();
+      if (!facets.rounds) return;
+      const picked = new Set(f.rounds.map(k => k.slice(0, k.indexOf('|'))));
+      const mode = packetMode(f);
+      const only = mode === 'only' && f.sets.length ? new Set(f.sets) : null;
+      const except = mode === 'except' ? new Set(f.notSets) : null;
+      const needle = roundNeedle.toLowerCase();
+      const names = facets.sets.map(([name]) => name).filter(name => facets.rounds.has(name) &&
+        (picked.has(name) || ((!only || only.has(name)) && !except?.has(name))) &&
+        (!needle || name.toLowerCase().includes(needle)));
+      const openAll = names.length <= 3;
+      roundGroups.replaceChildren(...names.map(name => roundGroup(name, openAll || picked.has(name))));
+      if (!names.length) roundGroups.append(el('p', { class: 'readonly-note' }, 'No packets match.'));
+    };
+    drawRounds();
+    const rounds = facets.rounds?.size ? el('details', { class: 'subcats', open: f.rounds.length > 0 },
+      el('summary', {}, roundTitle),
+      el('div', { style: 'padding-top:8px' },
+        el('p', { class: 'readonly-note' }, 'Pick rounds to read just those rounds of a packet. Packets ticked under Packets → "Only these" still play whole.'),
+        el('input', { class: 'set-search', type: 'search', placeholder: 'Filter packets', 'aria-label': 'Filter packets for rounds', oninput: e => { roundNeedle = e.target.value; drawRounds(); } }),
+        roundGroups,
+        el('button', { class: 'link-btn', type: 'button', onclick: () => { f.rounds = []; drawRounds(); change(); } }, 'Clear rounds'))) : null;
+
+    const stages = stageChips || rounds ? el('div', { class: 'group' },
       el('p', { class: 'group-title' }, 'Rounds', el('span', { class: 'val' }, 'none picked = all')),
-      el('div', { class: 'chips', role: 'group', 'aria-label': 'Rounds' },
-        facets.stages.map(([key, label, n]) => el('label', { class: 'chip plain', title: STAGE_HELP[key] },
-          el('input', {
-            type: 'checkbox', checked: f.stages.includes(key),
-            onchange: e => { f.stages = e.target.checked ? [...f.stages, key] : f.stages.filter(x => x !== key); change(); },
-          }),
-          label, el('span', { class: 'n' }, n))))) : null;
+      stageChips, rounds) : null;
 
     const fmtChip = (code, label) => el('label', { class: 'chip plain' },
       el('input', {
@@ -268,29 +334,61 @@ export class SettingsPanel {
       this.roomMode ? null : check('Only my saved questions', () => f.savedOnly, v => { f.savedOnly = v; if (v) f.missedOnly = false; }),
     );
 
-    // Packet / set picker
+    // Packets: all of them, only the ticked ones, or all but the ticked ones (packetMode in questions.js).
+    // 'only' ticks are f.sets and 'except' ticks f.notSets, kept apart so switching back keeps them.
+    const tickList = () => (packetMode(f) === 'except' ? f.notSets : f.sets);
+    const setTicks = list => { if (packetMode(f) === 'except') f.notSets = list; else f.sets = list; };
+    let setNeedle = '';
+    const shownSets = () => facets.sets.filter(([name]) => name.toLowerCase().includes(setNeedle.toLowerCase()));
     const setList = el('div', { class: 'set-list' });
-    const drawSets = (needle = '') => {
-      setList.replaceChildren(...facets.sets
-        .filter(([name]) => name.toLowerCase().includes(needle.toLowerCase()))
-        .map(([name, n]) => el('label', {},
+    const drawSets = () => {
+      const ticks = tickList();
+      setList.replaceChildren(...shownSets().map(([name, n]) => el('label', {},
           el('input', {
-            type: 'checkbox', checked: f.sets.includes(name),
-            onchange: e => { f.sets = e.target.checked ? [...f.sets, name] : f.sets.filter(x => x !== name); setsTitle.textContent = setsLabel(); change(); },
+            type: 'checkbox', checked: ticks.includes(name),
+            onchange: e => { setTicks(e.target.checked ? [...tickList(), name] : tickList().filter(x => x !== name)); setsChanged(); },
           }),
           el('span', {}, name, ' ', el('span', { class: 'n', style: 'color:var(--muted)' }, `(${n})`),
             // the set's difficulty; app.js fills the slot once the bank has been rated
             difficultyBadge(facets.difficulty?.sets.get(name), { what: 'set' }) || el('span', { class: 'diff-slot', dataset: { set: name } })))));
     };
-    const setsLabel = () => `Packets${f.sets.length ? ` (${f.sets.length} picked)` : ''}`;
+    const setsLabel = () => {
+      const mode = packetMode(f), n = tickList().length;
+      return mode === 'only' && n ? `Packets (only ${n})` : mode === 'except' && n ? `Packets (all but ${n})` : 'Packets (all)';
+    };
     const setsTitle = el('span', {}, setsLabel());
+    const tickNote = el('p', { class: 'readonly-note', style: 'margin:8px 0 6px' });
+    const setsBody = el('div', {}, tickNote,
+      el('input', { class: 'set-search', type: 'search', placeholder: 'Filter packets', 'aria-label': 'Filter packets', oninput: e => { setNeedle = e.target.value; drawSets(); } }),
+      setList,
+      el('div', { class: 'set-actions' },
+        el('button', { class: 'link-btn', type: 'button', title: 'Tick every packet in the list (only those the filter shows)', onclick: () => tickShown(true) }, 'Tick all'),
+        el('button', { class: 'link-btn', type: 'button', title: 'Untick every packet in the list (only those the filter shows)', onclick: () => tickShown(false) }, 'Untick all')));
+    const drawSetMode = () => {
+      const mode = packetMode(f);
+      setsBody.hidden = mode === 'all';
+      tickNote.textContent = mode === 'except' ? 'Tick the packets to leave out.' : 'Tick the packets to read (none ticked = all).';
+    };
+    const setsChanged = () => { setsTitle.textContent = setsLabel(); drawRounds(); change(); };
+    const tickShown = on => {
+      const shown = new Set(shownSets().map(([name]) => name));
+      setTicks(on ? [...new Set([...tickList(), ...shown])] : tickList().filter(x => !shown.has(x)));
+      drawSets();
+      setsChanged();
+    };
     drawSets();
-    const sets = facets.sets.length ? el('details', { open: f.sets.length > 0 },
+    drawSetMode();
+    const sets = facets.sets.length ? el('details', { open: packetMode(f) !== 'all' },
       el('summary', {}, setsTitle),
       el('div', { style: 'padding-top:8px' },
-        el('input', { class: 'set-search', type: 'search', placeholder: 'Filter packets', 'aria-label': 'Filter packets', oninput: e => drawSets(e.target.value) }),
-        setList,
-        el('button', { class: 'link-btn', type: 'button', onclick: () => { f.sets = []; drawSets(); setsTitle.textContent = setsLabel(); change(); } }, 'Clear packets'))) : null;
+        el('select', {
+          id: 'set-packets', 'aria-label': 'Which packets',
+          onchange: e => { f.setMode = e.target.value; drawSetMode(); drawSets(); setsChanged(); },
+        },
+          el('option', { value: 'all', selected: packetMode(f) === 'all' }, 'All packets'),
+          el('option', { value: 'only', selected: packetMode(f) === 'only' }, 'Only these packets'),
+          el('option', { value: 'except', selected: packetMode(f) === 'except' }, 'All packets except these')),
+        setsBody)) : null;
 
     const timing = el('details', {},
       el('summary', {}, 'Timing and scoring'),

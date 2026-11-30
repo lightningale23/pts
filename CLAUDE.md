@@ -465,6 +465,22 @@ When the owner says "check the reports" / "fix the issues":
   at the end of answers, `\d{4}-\d\d-\d\d 00:00:00` in xlsx-read sets, `*` at the end of choices. Also raw `\ce{`, `\readas{`, `\pron{` (2026-11-30: 23 NSBA4 / Packets 2026 rows; formulas →
   `$\text{...}$`, guides → `[READ: ...]`).
 
+## Packets, rounds and packet order
+
+- Settings → **Packets**: a select (`filters.setMode` all | only | except) and a tick list; "Only these" ticks are
+  `filters.sets`, "All except these" ticks `filters.notSets`, kept apart so switching keeps both. Settings saved before
+  the choice (no `setMode`) mean "only" when `sets` lists any (`packetMode` in `js/questions.js`); "only" with nothing
+  ticked = all. Tick all / Untick all act on the packets the filter box shows.
+- Rounds → **Specific rounds** (collapsible, like subcategories): groups per packet (those the Packets choice reads, plus
+  any with picks; facets `rounds`: Map set → [[round, n]] in `compareRounds` order), chips filled when a group opens.
+  `filters.rounds` holds `"Set|Round"` keys (`roundPickKey`). `packetAllowed`: a packet with rounds picked gives only
+  those (whatever the stage chips or Packets say); other packets stay whole (within the stage chips) only when ticked
+  under "Only these", otherwise picking rounds means just those rounds.
+- Packet order + **Toss-ups, then bonuses** (owner, 2026-11-30: "it only reads the toss-ups"): a toss-up nobody earned is
+  still followed by the packet's bonus (`QuestionSource.openBonus`, `engine.queueOpenBonus` on reveal and override),
+  open to everyone, for no points and not in the bonus tally (`open` on the question event and judgments). Skip while
+  reading goes on to that bonus; Skip once the answer shows skips it. Random order keeps the real-round rule.
+
 ## Give up
 
 Practice controls: Next, **Give up** (`G`, `#btn-giveup`), Skip, Pause. Give up (`engine.giveUp`) reveals the

@@ -298,9 +298,24 @@ export function facets(questions) {
     sets: [...count(q => q.set)].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true, sensitivity: 'base' })), // A–Z, 2 before 10
     levels: [...count(q => q.level)],
     stages: STAGES.map(([k, label]) => [k, label, questions.filter(q => q.stage === k).length]).filter(x => x[2]),
+    rounds: roundsBySet(questions),
     years: [...count(q => q.year)].sort(),
     visuals: questions.reduce((n, q) => n + (q.image ? 1 : 0), 0),
   };
+}
+
+// Every set's rounds in the order they're played: Map set → [[round, n], ...] (for Settings → Rounds).
+function roundsBySet(questions) {
+  const bySet = new Map();
+  for (const q of questions) {
+    if (!q.set || !q.round) continue;
+    if (!bySet.has(q.set)) bySet.set(q.set, new Map());
+    const m = bySet.get(q.set);
+    const r = m.get(q.round);
+    if (r) r.n++; else m.set(q.round, { n: 1, stage: q.stage });
+  }
+  return new Map([...bySet].map(([set, m]) => [set,
+    [...m].sort((a, b) => compareRounds(a[0], b[0], a[1].stage, b[1].stage)).map(([r, v]) => [r, v.n])]));
 }
 
 // Subjects and subcategories work together: a subject with subcategories picked gives only
@@ -331,6 +346,45 @@ export function pickedSubjects(f) {
   return new Set([...(f.subjects || []), ...(f.subcats?.length ? subcatFilter(f.subcats).subjects : [])]);
 }
 
+// Packets: all of them (setMode 'all'), only the ticked ones ('only', f.sets) or all but the ticked
+// ones ('except', f.notSets). Settings saved before the choice existed have just f.sets: 'only' when
+// it lists any. 'only' with nothing ticked means all, like the other "none picked = all" groups.
+export function packetMode(f) {
+  const m = f?.setMode;
+  if (m === 'all' || m === 'only' || m === 'except') return m;
+  return f?.sets?.length ? 'only' : 'all';
+}
+
+// Specific rounds ("Set|Round" keys in f.rounds) work like subcategories: a packet with rounds picked
+// gives only those rounds, whatever its stage or whether it's ticked. Other packets stay whole (within
+// the stage chips) only when packets are picked with "Only these"; otherwise picking rounds means just
+// those rounds.
+export const roundPickKey = (set, round) => `${set}|${round}`;
+const roundCache = new WeakMap();
+function roundFilter(list) {
+  let c = roundCache.get(list);
+  if (!c) {
+    c = { keys: new Set(list), sets: new Set(list.map(k => k.slice(0, k.indexOf('|')))) };
+    roundCache.set(list, c);
+  }
+  return c;
+}
+
+export function packetAllowed(q, f) {
+  const mode = packetMode(f);
+  const only = mode === 'only' && f.sets?.length ? f.sets : null;
+  const except = mode === 'except' && f.notSets?.length ? f.notSets : null;
+  const stageOk = !f.stages?.length || f.stages.includes(q.stage);
+  if (f.rounds?.length) {
+    const rc = roundFilter(f.rounds);
+    if (rc.sets.has(q.set)) return rc.keys.has(roundPickKey(q.set, q.round));
+    return !!only && only.includes(q.set) && stageOk;
+  }
+  if (only && !only.includes(q.set)) return false;
+  if (except && except.includes(q.set)) return false;
+  return stageOk;
+}
+
 // Visual bonuses (questions with a picture) are in unless the player turned them off.
 export const visualsAllowed = (q, f) => !q.image || f.visuals !== false;
 
@@ -338,8 +392,7 @@ export function matchesFilters(q, f, ctx = {}) {
   if (!visualsAllowed(q, f)) return false;
   if (!subjectAllowed(q, f)) return false;
   if (f.formats?.length && !f.formats.includes(q.format)) return false;
-  if (f.sets?.length && !f.sets.includes(q.set)) return false;
-  if (f.stages?.length && !f.stages.includes(q.stage)) return false;
+  if (!packetAllowed(q, f)) return false;
   if (f.level && q.level && q.level !== f.level) return false;
   if (f.yearMin && q.year && +q.year < +f.yearMin) return false;
   if (f.yearMax && q.year && +q.year > +f.yearMax) return false;
@@ -465,6 +518,15 @@ export class QuestionSource {
     if (!this.order.length) return null;
     if (this.cursor >= this.order.length) this.cursor = 0;
     return this.order[this.cursor++];
+  }
+
+  // Packet order with "Toss-ups, then bonuses": the bonus the packet prints after a toss-up nobody
+  // got, so reading a packet doesn't skip it (the engine plays it open to everyone, for no points).
+  openBonus(tossup) {
+    if (this.settings.order !== 'packet' || tossup?.type !== 'tossup' || !tossup.set || !tossup.num) return null;
+    const f = this.settings.filters || {};
+    const b = this.byPair.get(roundKey(tossup));
+    return b && visualsAllowed(b, f) && subjectAllowed(b, f) ? b : null;
   }
 
   // Bonus for a correctly answered toss-up: the paired bonus from the same packet

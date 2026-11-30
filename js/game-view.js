@@ -179,7 +179,7 @@ export class GameView {
       if (this.canAnswerBonus) {
         this.setLamp('lit', 'Bonus', true);
         this.setAnswer(true, 'Type your bonus answer, then Enter', false);
-        this.status.textContent = 'Bonus: answer any time.';
+        this.status.textContent = d.open ? 'Nobody got the toss-up, so this bonus is for practice (no points): answer any time.' : 'Bonus: answer any time.';
       } else {
         this.setLamp('locked', 'Bonus', true);
         this.setAnswer(false);
@@ -636,7 +636,7 @@ export class GameView {
   loadSnapshot(s) {
     this.on_scores(s.scores);
     if (!s.meta) return;
-    this.on_question({ meta: s.meta, kind: s.kind, n: s.n, eligible: s.eligible, announce: s.announce, listen: s.listen, joined: true, speech: s.listen ? [] : null });
+    this.on_question({ meta: s.meta, kind: s.kind, n: s.n, eligible: s.eligible, open: s.open, announce: s.announce, listen: s.listen, joined: true, speech: s.listen ? [] : null });
     for (let i = 0; i < s.tokens.length; i++) this.on_token({ i, tok: s.tokens[i] });
     if (s.buzzer) this.on_buzz({ pid: s.buzzer, name: s.buzzerName || '?', interrupt: false });
     if (s.timer) this.ringStart(s.timer.ms, s.timer.kind);

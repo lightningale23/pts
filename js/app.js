@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { $, $$, el, escapeHtml, store, randomCode, grabSlider } from './util.js';
-import { loadQuestions, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, questionForSearch, looksLikeId } from './questions.js';
+import { loadQuestions, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
 import { GameEngine } from './engine.js';
 import { GameView, starButton, visualFigure, reportButton, packetAnswerLine } from './game-view.js';
 import { Bookmarks } from './bookmarks.js';
@@ -190,8 +190,9 @@ function summaryLines(s) {
     s.instant ? 'Whole question shown at once' : `Reading at ${s.wpm} words per minute`,
     subjectSummary(f),
     typeLabel + (f.formats.length === 1 ? (f.formats[0] === 'mc' ? ', multiple choice only' : ', short answer only') : ''),
-    f.sets.length ? `${f.sets.length} packet${f.sets.length === 1 ? '' : 's'} picked` : 'All packets',
-    f.stages?.length ? `Rounds: ${f.stages.map(k => STAGE_LABEL[k]).join(', ')}` : 'All rounds',
+    packetSummary(f),
+    f.stages?.length ? `Rounds: ${f.stages.map(k => STAGE_LABEL[k]).join(', ')}` : (f.rounds?.length ? '' : 'All rounds'),
+    f.rounds?.length ? `Specific rounds: ${f.rounds.map(k => { const i = k.indexOf('|'), r = k.slice(i + 1); return `${k.slice(0, i)} ${/^\d+$/.test(r) ? `Round ${r}` : r}`; }).join(', ')}` : '',
     state.facets.visuals && s.typeMode !== 'visual' ? (f.visuals === false ? 'No visual bonuses' : 'Visual bonuses on (with their pictures)') : '',
     s.typeMode === 'mixed'
       ? `Scoring: +${s.tossupPts} per question, −${s.interruptPenalty} per neg`
@@ -201,6 +202,15 @@ function summaryLines(s) {
       ? `Read aloud by ${describeVoice(s.voiceURI)?.name || 'the default voice'} at ${speechRate(s.voiceRate).toFixed(1)}×, for everyone; no text until the answer`
       : 'Questions are shown on screen, not read aloud',
   ].filter(Boolean);
+}
+
+// "All packets" / "Only these packets: MIT 2025, Texas 2026" / "All packets except 3"
+function packetSummary(f) {
+  const mode = packetMode(f);
+  const list = (mode === 'except' ? f.notSets : f.sets) || [];
+  if (mode === 'all' || !list.length) return 'All packets';
+  const names = list.length <= 4 ? list.join(', ') : `${list.length} packets`;
+  return mode === 'except' ? `All packets except ${names}` : `Only these packets: ${names}`;
 }
 
 // "Subjects: Chem, Physics; Bio: Genetics & Molecular Biology, Ecology"

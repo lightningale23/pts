@@ -93,18 +93,21 @@ export class GameEngine extends Emitter {
     this.clearAllTimers();
     this.paused = false;
     let q, eligible = null;
+    let open = false;
     if (this.pendingBonus) {
-      ({ q, eligible } = this.pendingBonus);
+      ({ q, eligible, open = false } = this.pendingBonus);
       this.pendingBonus = null;
     } else {
       q = this.source.next();
       if (!q) { this.phase = 'empty'; this.emit('empty', {}); return; }
     }
-    this.begin(q, eligible);
+    this.begin(q, eligible, open);
   }
 
-  begin(q, eligible) {
+  // open: a bonus nobody earned (packet order, see openBonus): anyone may answer it, for no points.
+  begin(q, eligible, open = false) {
     this.q = q;
+    this.open = !!open;
     // Read "Physics, Toss-up, Short answer" first, like a moderator (setting: announce).
     this.introLen = this.settings.announce === false ? 0 : 3;
     this.tokens = [...(this.introLen ? introTokens(q) : []), ...tokenize(q)];
@@ -118,7 +121,7 @@ export class GameEngine extends Emitter {
     this.readDone = false;
     this.answered = false;
     this.phase = 'reading';
-    if (this.kind === 'bonus') {
+    if (this.kind === 'bonus' && !this.open) {
       for (const pid of eligible || [...this.players.keys()]) {
         const p = this.players.get(pid);
         if (p) p.bonusSeen++;
@@ -131,7 +134,7 @@ export class GameEngine extends Emitter {
     this.listen = !!this.settings.readAloud;
     const speech = this.listen ? spokenTokens(this.tokens) : null;
     this.emit('question', {
-      meta: metaOf(q), kind: this.kind, announce: this.introLen > 0, n: this.tokens.length, eligible,
+      meta: metaOf(q), kind: this.kind, announce: this.introLen > 0, n: this.tokens.length, eligible, open: this.open,
       listen: this.listen, speech, rate: this.settings.voiceRate,
       // rooms: the host's voice, for everyone (players' devices find the same or the closest)
       voice: this.listen ? describeVoice(this.settings.voiceURI) : undefined,
@@ -275,17 +278,18 @@ export class GameEngine extends Emitter {
     const s = this.settings;
     const points = this.kind === 'tossup'
       ? (res.correct ? s.tossupPts : (this.interrupt ? -s.interruptPenalty : 0))
-      : (res.correct ? s.bonusPts : 0);
+      : (res.correct && !this.open ? s.bonusPts : 0);
     if (p) {
       p.score += points;
       if (this.kind === 'tossup') { if (res.correct) p.tu++; else if (this.interrupt) p.neg++; else p.wrong++; }
+      else if (this.open) { /* practice only: not in the bonus tally */ }
       else if (res.correct) p.bonus++; else p.wrong++;
     }
     const j = {
       index: this.judgments.length, pid, name: p?.name || '?', text: String(text || '').slice(0, 200),
       correct: res.correct, close: !res.correct && res.reason === 'close', points, kind: this.kind,
       ...(res.parts ? { parts: res.parts.map(x => x.correct) } : {}),
-      interrupt: this.kind === 'tossup' && this.interrupt, timedOut, frac: this.kind === 'tossup' ? this.buzzFrac : null,
+      interrupt: this.kind === 'tossup' && this.interrupt, timedOut, ...(this.open ? { open: true } : {}), frac: this.kind === 'tossup' ? this.buzzFrac : null,
     };
     this.judgments.push(j);
     this.emit('judged', j);
@@ -317,6 +321,7 @@ export class GameEngine extends Emitter {
 
   queueBonus(pid) {
     if (this.settings.typeMode !== 'tb' || this.kind !== 'tossup') return;
+    this.pendingBonus = null;   // an open bonus waiting (see queueOpenBonus) gives way to the earned one
     const b = this.source.bonusFor(this.q);
     if (!b) return;
     const team = this.settings.teams && this.players.get(pid)?.team;
@@ -324,10 +329,19 @@ export class GameEngine extends Emitter {
     this.pendingBonus = { q: b, eligible, forPid: pid };
   }
 
+  // Packet order with toss-ups then bonuses: when nobody earns a toss-up's bonus, the packet's bonus is
+  // still read next, open to everyone for no points (reading a packet shouldn't skip its bonuses).
+  queueOpenBonus() {
+    if (this.pendingBonus || this.settings.typeMode !== 'tb' || this.kind !== 'tossup' || this.q?.type !== 'tossup') return;
+    const b = this.source.openBonus?.(this.q);
+    if (b) this.pendingBonus = { q: b, eligible: null, open: true };
+  }
+
   reveal(outcome) {
     this.clearAllTimers();
     this.phase = 'revealed';
     this.paused = false;
+    this.queueOpenBonus();
     this.lastReveal = {
       outcome,
       kind: this.kind,
@@ -347,14 +361,14 @@ export class GameEngine extends Emitter {
     const j = this.judgments?.[index];
     if (!j || j.voided || j.correct === correct) return false;
     const s = this.settings;
-    const newPts = j.kind === 'tossup' ? (correct ? s.tossupPts : (j.interrupt ? -s.interruptPenalty : 0)) : (correct ? s.bonusPts : 0);
+    const newPts = j.kind === 'tossup' ? (correct ? s.tossupPts : (j.interrupt ? -s.interruptPenalty : 0)) : (correct && !j.open ? s.bonusPts : 0);
     const p = this.players.get(j.pid);
     if (p) {
       p.score += newPts - j.points;
       if (j.kind === 'tossup') {
         if (correct) { p.tu++; if (j.interrupt) p.neg--; else p.wrong--; }
         else { p.tu--; if (j.interrupt) p.neg++; else p.wrong++; }
-      } else { p.bonus += correct ? 1 : -1; p.wrong += correct ? -1 : 1; }
+      } else if (!j.open) { p.bonus += correct ? 1 : -1; p.wrong += correct ? -1 : 1; }
     }
     Object.assign(j, { correct, points: newPts, override: true, close: false });
     // Ruled right after the fact: in a real match the question ended there, so
@@ -372,8 +386,9 @@ export class GameEngine extends Emitter {
       }
       if (this.pendingBonus && this.pendingBonus.forPid !== j.pid) this.pendingBonus = null;
     }
-    if (j.kind === 'tossup' && correct && !this.pendingBonus && this.q?.type === 'tossup') this.queueBonus(j.pid);
+    if (j.kind === 'tossup' && correct && (!this.pendingBonus || this.pendingBonus.open) && this.q?.type === 'tossup') this.queueBonus(j.pid);
     if (j.kind === 'tossup' && !correct && this.pendingBonus?.forPid === j.pid) this.pendingBonus = null;
+    if (this.phase === 'revealed') this.queueOpenBonus();
     this.emit('judged', j);
     this.emitScores();
     if (this.lastReveal) this.lastReveal.hasBonus = !!this.pendingBonus;
@@ -386,9 +401,11 @@ export class GameEngine extends Emitter {
     if (this.phase === 'reading' || this.phase === 'answering') this.reveal('gaveup');
   }
 
+  // Skipping a question being read moves on to whatever follows it (in packet order, a toss-up's bonus);
+  // Skip once the answer is showing also skips a bonus waiting after it.
   skip() {
     if (this.phase === 'reading' || this.phase === 'answering') this.reveal('skipped');
-    this.pendingBonus = null;
+    else this.pendingBonus = null;
     this.next();
   }
 
@@ -465,6 +482,7 @@ export class GameEngine extends Emitter {
       listen: !!this.listen,
       tokens: this.phase === 'revealed' || this.listen ? [] : (this.tokens || []).slice(0, this.i),
       eligible: this.eligible,
+      open: !!this.open,
       buzzer: this.buzzer,
       buzzerName: this.buzzer ? this.players.get(this.buzzer)?.name : null,
       timer: t ? { kind: this.timers.buzz ? 'buzz' : 'answer', ms: t.end - Date.now() } : null,

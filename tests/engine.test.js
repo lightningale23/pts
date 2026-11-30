@@ -80,7 +80,11 @@ test('answer timeout counts as wrong; override flips score and queues bonus', ()
   assert.ok(eng.pendingBonus);
   eng.override(0, false);
   assert.equal(eng.players.get('me').score, 0);
-  assert.equal(eng.pendingBonus, null);
+  assert.equal(eng.pendingBonus.open, true, 'packet order: the bonus is still read, open and for no points');
+  assert.equal(eng.pendingBonus.forPid, undefined);
+  eng.override(0, true);
+  assert.equal(eng.pendingBonus.open, undefined, 'ruled right again: the earned bonus replaces the open one');
+  assert.equal(eng.pendingBonus.forPid, 'me');
   mock.timers.reset();
 });
 
@@ -304,7 +308,7 @@ test('give up shows the answer and stays on the question until Next', () => {
   assert.equal(eng.phase, 'revealed');
   assert.equal(eng.lastReveal.outcome, 'gaveup');
   assert.equal(eng.q, q, 'no new question');
-  assert.equal(eng.lastReveal.hasBonus, false);
+  assert.equal(eng.lastReveal.hasBonus, true, 'packet order: the bonus still follows');
   advance(20000);
   assert.equal(eng.phase, 'revealed', 'no timer moves on');
   assert.equal(log.filter(([e]) => e === 'question').length, 1);
@@ -312,5 +316,57 @@ test('give up shows the answer and stays on the question until Next', () => {
   assert.equal(log.filter(([e]) => e === 'reveal').length, 1);
   eng.next();
   assert.notEqual(eng.q, q);
+  mock.timers.reset();
+});
+
+test('packet order, toss-ups then bonuses: a missed toss-up is still followed by its bonus, for no points', () => {
+  const { eng, log } = setup();
+  eng.addPlayer('me', 'Me');
+  eng.next();
+  advance(2000);
+  assert.equal(eng.buzz('me'), true);
+  eng.submit('me', 'golgi');                       // wrong, after the question: no penalty
+  assert.equal(eng.phase, 'revealed');
+  assert.equal(eng.lastReveal.hasBonus, true);
+  eng.next();
+  assert.equal(eng.q.type, 'bonus');
+  assert.equal(eng.kind, 'bonus');
+  assert.equal(log.filter(([e]) => e === 'question').at(-1)[1].open, true);
+  eng.submit('me', 'cellular respiration');
+  const p = eng.players.get('me');
+  assert.equal(p.score, 0, 'no points for a bonus nobody earned');
+  assert.equal(p.bonus, 0);
+  assert.equal(p.bonusSeen, 0);
+  assert.equal(eng.judgments[0].correct, true);
+  assert.equal(eng.judgments[0].open, true);
+  eng.next();
+  assert.equal(eng.q.num, '2', 'then the next toss-up');
+  mock.timers.reset();
+});
+
+test('random order, toss-ups then bonuses: a missed toss-up has no bonus', () => {
+  const { eng } = setup({ order: 'random', filters: { subjects: ['Biology'] } });
+  eng.addPlayer('me', 'Me');
+  eng.next();
+  eng.skip();
+  assert.equal(eng.q.type, 'tossup');
+  mock.timers.reset();
+});
+
+test('packet order: Skip while reading goes to the bonus; Skip after the answer skips it', () => {
+  const { eng } = setup();
+  eng.addPlayer('me', 'Me');
+  eng.next();
+  advance(600);
+  eng.skip();
+  assert.equal(eng.q.type, 'bonus');
+  eng.skip();
+  assert.equal(eng.q.num, '2');
+  const b = setup();
+  b.eng.addPlayer('me', 'Me');
+  b.eng.next();
+  b.eng.giveUp();
+  b.eng.skip();
+  assert.equal(b.eng.q.num, '2', 'skipping a revealed toss-up skips its bonus too');
   mock.timers.reset();
 });
