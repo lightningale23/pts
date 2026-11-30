@@ -30608,8 +30608,10 @@ iu5tt0,Deadbird,,HS,Round 1,7,TOSS-UP,Energy,Short Answer,Scientists at Pacific 
 1afmyb9,Deadbird,,HS,Round 1,9,TOSS-UP,Earth and Space,Multiple Choice,The giant impact hypothesis explains the creation of which of the following objects as a result of a collision with the Earth?,The Sun,Africa,The Moon,The Milky Way,Y) THE MOON,,,,Solar System
 ka63pp,Deadbird,,HS,Round 1,9,BONUS,Earth and Space,Multiple Choice,Which of the following celestial objects is the name of one of Mars’s moons?,Io,Phobos,Callisto,Titan,X) PHOBOS,,,,Solar System
 s5brlj,Deadbird,,HS,Round 1,10,TOSS-UP,Mathematics,Multiple Choice,Which of the following is the area of a rectangle with length 16 and width 12?,192,252,282,312,W) 192,,,,Geometry
-1u0jvby,Deadbird,,HS,Round 1,10,BONUS,Mathematics,Short Answer,"Identify all of the following 4 numbers that are perfect squares:
-1) 3.6; 2) 16; 3) 0.",,,,,2 AND 3,,,,Number Theory
+1u0jvby,Deadbird,,HS,Round 1,10,BONUS,Mathematics,Short Answer,"Identify all of the following 3 numbers that are perfect squares:
+1) 3.6
+2) 16
+3) 0",,,,,2 AND 3,,,,Number Theory
 1ripox0,Deadbird,,HS,Round 1,11,TOSS-UP,Physics,Short Answer,"What quantity, whose SI unit is newton-seconds per square meter, describes the resistance of a fluid to flow?",,,,,VISCOSITY,,,writer: CD,Fluids
 1kvc9c,Deadbird,,HS,Round 1,11,BONUS,Physics,Short Answer,"A block slides across a floor for a distance of 5 meters. If the frictional force between the block and the floor has a magnitude of 300 newtons, what is the work, in joules, that is done on the block?",,,,,-1500,,,writer: CD,Mechanics
 1i393xk,Deadbird,,HS,Round 1,12,TOSS-UP,Energy,Short Answer,"Scientists at Lawrence Berkeley National Laboratories have been investigating a type of radiation, in which a neutron, with a charge of 0, decays into two particles. If one of these resultant particles has a charge of +1, what must be the charge of the other ejected particle?",,,,,-1,,,writer: CD,Nuclear & Particle Physics
@@ -50826,7 +50828,7 @@ q9ql2c,SBSTWO,,HS,Round 3,12,BONUS,Energy,Short Answer,Researchers at Argonne Na
 1ms8o7c,SBSTWO,,HS,Round 3,13,BONUS,Chemistry,Short Answer,"Rank the following three molecules in terms of increasing dipole moment:
 1) Ammonia
 2) Water
-3) Hydrofluoric acid.",,,,,"1, 2, 3",,,,Bonding & Molecular Structure
+3) Hydrofluoric acid.",,,,,"1, 3, 2","1, 2, 3",,"packet answer: 1, 2, 3; why: gas-phase dipole moments are ammonia 1.47 D, hydrogen fluoride 1.83 D, water 1.85 D, so water is above HF; some textbooks give HF 1.91 D, so the packet's 1, 2, 3 is still accepted",Bonding & Molecular Structure
 1xwfl63,SBSTWO,,HS,Round 3,14,TOSS-UP,Physics,Short Answer,"Identify all of the following three quantities that are conserved in an inelastic collision:
 1) Momentum
 2) Total mechanical energy
