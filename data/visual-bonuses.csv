@@ -1220,3 +1220,41 @@ k56zdw,MIT 2026,2026,HS,Round 16,12,BONUS,Earth and Space,Short Answer,"Shown in
 2) By letter, identify the configuration at which the planet would appear brightest as observed from the Earth.
 3) By letter, identify all three of the labeled configurations in which the planet would appear fully illuminated as observed from the Earth.",,,,,"1) A: CONJUNCTION, B: QUADRATURE, C: OPPOSITION; 2) C; 3) A AND C","A: CONJUNCTION, B: WESTERN QUADRATURE, C: OPPOSITION",,,Solar System,data/visuals/12l9g7t.webp
 7m6b2,MIT 2026,2026,HS,Round 16,25,BONUS,Energy,Short Answer,"Researchers in MIT’s Materials Research Laboratory are studying the electronic properties of kagome [kah-go-may] materials, which are crystalline materials containing the 2-dimensional lattice displayed in the image. What is the two-dimensional point group of the kagome lattice?",,,,,$D_{6}$,DIHEDRAL GROUP OF DEGREE 6; DIHEDRAL GROUP OF ORDER 12,,,Materials & Batteries,data/visuals/7m6b2.webp
+1cb5onf,NASTI 2026,2026,HS,Semifinals,20,BONUS,Energy,Short Answer,"Baby Ferris was very hot. The early universe was also very hot. Answer the following two questions about the two figures.
+A) About how many times higher is the minimum temperature in kelvin of the contents of Figure B compared to the temperature of the contents of Figure A, in kelvin?
+W) $10^{5}$
+X) $10^{10}$
+Y) $10^{20}$
+Z) $10^{40}$
+B) What is the name of the third panel in Figure B, which is blotted out?",,,,,A) X) $10^{10}$; B) QUARK-GLUON PLASMA,,,,Physics,data/visuals/1cb5onf.webp
+1fz4ufu,NASTI 2026,2026,HS,Finals,2,BONUS,Energy,Short Answer,"Answer the following two questions about the figure shown below.
+A) What name is given to the generalized shape in higher dimensions like this one?
+B) What is the dual of this shape?",,,,,A) SIMPLEX; B) TETRAHEDRON,A) N-SIMPLEX; A) HYPERTETRAHEDRON,A) TETRAHEDRON; A) HYPERTRIANGLE,,Physics,data/visuals/1fz4ufu.webp
+17gaury,NASTI 2026,2026,HS,Finals,11,BONUS,Biology,Short Answer,"Shown in the image is a diagram of the different kinds of immunoglobulins found in the human, but not Timothy's, body. Answer the following 2 questions regarding this diagram.
+A) Short Answer: Identify the unlabelled immunoglobulins 1 and 2 in any order.
+B) Multiple Choice: Which immunoglobulin can pass through the placenta in significant amounts?
+W) IgG
+X) IgE
+Y) IgD
+Z) IgB",,,,,"A) IgA, IgM (IN ANY ORDER); B) W) IgG",,,,Anatomy & Physiology,data/visuals/17gaury.webp
+6coqhn,NASTI 2026,2026,HS,Finals,15,BONUS,Chemistry,Short Answer,Identify all of the following three molecules that have an enantiomer.,,,,,1,,,,Organic Chemistry,data/visuals/6coqhn.webp
+5yxepw,NASTI 2026,2026,HS,Finals,20,BONUS,Earth and Space,Short Answer,"Shown in the two figures is the Hertzsprung-Russell diagram. Answer the following 3 questions regarding the figures.
+A) Short Answer: Identify all of the following four quantities that could reasonably be on the $x$-axis on a Hertzsprung-Russell diagram.
+1) Absolute luminosity
+2) Temperature
+3) B-V index
+4) Apparent luminosity
+B) Short Answer: Identify the horizontal track displayed in Figure A, whose beginning is marked by the formation of a radiative core within the star.
+C) Short Answer: In Figure B, identify the region circled in red, whose label is blanked out.",,,,,A) 23; B) HENYEY TRACK; C) INSTABILITY STRIP,,B) HAYASHI TRACK,,Astronomy,data/visuals/5yxepw.webp
+1bu07gy,NASTI 2026,2026,HS,Finals,24,BONUS,Chemistry,Short Answer,"Shown in Figure (a) is a monomer of 1,3,5-tris(4-carboxyphenyl)benzene. Figure (b) shows the full molecular framework. Answer the following 3 questions about this framework.
+A) Multiple Choice: In which of the following solutions would this substance be most soluble?
+W) $\text{HCl}$
+X) $\text{NH}_{3}$
+Y) $\text{H}_{2}\text{O}$
+Z) $\text{CHCl}_{3}$
+B) Multiple Choice: Which term best describes the class of frameworks this substance is a part of?
+W) Metal organic frameworks
+X) Covalent organic frameworks
+Y) Hydrogen bonded organic frameworks
+Z) Benzyl organic frameworks
+C) Short Answer: In its most deprotonated form, what is the charge of one monomer of 1,3,5-tris(4-carboxyphenyl)benzene?",,,,,A) X) $\text{NH}_{3}$; B) Y) HYDROGEN BONDED ORGANIC FRAMEWORKS; C) 3-,,,,Organic Chemistry,data/visuals/1bu07gy.webp

@@ -146,7 +146,7 @@ Questions that come with a picture. They live apart from the bank in `data/visua
 competition's `bankFiles` in `js/config.js`, so they load with the bank (`normalizeRow` keeps
 `image`). Built 2026-11-11: 294 SB bonuses from 22 sets (160 from slide decks); 2026-11-16: 65 more
 moved in from the bank with `--from-bank` (below), 359 in all; 2026-11-21: 27 added by hand (SMH 2026,
-BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; OSB has none yet
+BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; OSB has none yet
 (`data/osb-visual-bonuses.csv` would be its file).
 - Site: the picture shows above the question from the moment it starts (also in listen mode) and
   stays after the answer; click to zoom (`zoomImage`/`visualFigure` in `js/game-view.js`).
@@ -458,7 +458,8 @@ When the owner says "check the reports" / "fix the issues":
   same-round import duplicates removed (`-2` IDs and others). Not errors: CLASH #21A/B bonuses, OSB toss-up/bonus
   subjects not matching (NOSB 2018, Blue Heron and June Yin pair them that way), packet subject labels like
   ICSBT1 DE6 T22 "Physics" for a CS question. Rerun after big imports: MC answer text vs option, `\[[A-Z]{2,3}\]`
-  at the end of answers, `\d{4}-\d\d-\d\d 00:00:00` in xlsx-read sets, `*` at the end of choices.
+  at the end of answers, `\d{4}-\d\d-\d\d 00:00:00` in xlsx-read sets, `*` at the end of choices. Also raw `\ce{`, `\readas{`, `\pron{` (2026-11-30: 23 NSBA4 / Packets 2026 rows; formulas →
+  `$\text{...}$`, guides → `[READ: ...]`).
 
 ## Give up
 
@@ -721,6 +722,10 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   and visual bonuses) skips packet files matching it. Owner, 2026-11-22: Roundshare 2024's Princess Anne rounds
   ("Princess Anne Round 2", "david (princess anne) meme round") are joke questions; their 45 bank rows and 50
   queue items were removed. Add other joke rounds the owner names to that pattern.
+- A set the owner sends as a CSV in the bank's columns (+ `image`, NASTI 2026): check it against the PDFs, then
+  `merge_into_bank.py` the rows without an image and add the visual ones by hand (Known issues). Such CSVs write
+  formulas as `\ce{...}` (mhchem, which the site's KaTeX doesn't load: convert to `$\text{H}_{2}\text{O}$`, `\to`)
+  and orderings as `231` (write `2, 3, 1`).
 - `CHAT_PROMPT.md` and `import_packets.py` are from the old Google Sheet / API workflow.
 
 ## Working offline (iPhone home-screen app)

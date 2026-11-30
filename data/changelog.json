@@ -2,6 +2,8 @@
   {
     "date": "2026-11-30",
     "items": [
+      "Added NASTI 2026: 556 questions in 12 rounds, including 6 visual bonuses with their pictures.",
+      "Fixed 23 NSBA4 2026 and Packets 2026 questions that showed formatting codes like \\ce{C4H8} or \\readas{...} instead of the formula or pronunciation guide.",
       "Fixed Deadbird Round 1 #10 (it said 4 numbers but lists 3; now one per line) and the answer to SBSTWO Round 3 #13 (ammonia, hydrogen fluoride, water: 1, 3, 2; the packet's 1, 2, 3 is still accepted).",
       "Difficulty: four questions players said were rated too easy have been re-rated (FE!M 2025 DE5 #2, Texas 2026 Finals 1 #4, WSBT 2023 Finals 2 #12, Roundshare 2024 BASIS Peoria R1 #9).",
       "DASONI 2022's Energy questions about the Davidson teams covered every subject; the 100 that aren't about energy are now under their real subject (Mathematics, Biology, Chemistry, Physics or Earth and Space).",

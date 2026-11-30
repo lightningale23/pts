@@ -85,6 +85,7 @@ inner folder with the same name. Add a row for every folder you import.
 | Copy of Copy of Round 3 Summer Tournament.pdf | Discord Summer 2019 |
 | Packets (xlsx spreadsheets, tournament unknown) | Packets 2026 |
 | Packets (2026 MIT Science Bowl Invitational) | MIT 2026 |
+| NASTI1 [2026] — Packets | NASTI 2026 (from the owner's CSV of the set, checked against the PDFs; the PDFs' text has no spaces, so don't rerun review_queue on this folder; visual bonuses' pictures cut from Semifinals/Finals PDFs by hand) |
 
 ## Ocean Science Bowl (`data/osb-questions.csv`)
 
