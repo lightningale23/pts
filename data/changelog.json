@@ -1,5 +1,16 @@
 [
   {
+    "date": "2026-11-30",
+    "items": [
+      "Difficulty: four questions players said were rated too easy have been re-rated (FE!M 2025 DE5 #2, Texas 2026 Finals 1 #4, WSBT 2023 Finals 2 #12, Roundshare 2024 BASIS Peoria R1 #9).",
+      "DASONI 2022's Energy questions about the Davidson teams covered every subject; the 100 that aren't about energy are now under their real subject (Mathematics, Biology, Chemistry, Physics or Earth and Space).",
+      "Fixed question text: about 30 questions whose \"the following four...\" didn't match how many items are listed, 10 lists whose numbers ran together or were misprinted, two broken exponentials (Stanford 2026 DE8 #8, MIT 2023), MHS 2020 Round 11 #1 (a mass, not a radius, of 3 kg) and ICSBT2 2025 DE2 #22 (energy per kilogram).",
+      "\"Electron hole\" and \"hole\" are now accepted for each other.",
+      "Fixed answers: CAST 2021 Round 7 #3 (0.2, not 1), MIT 2021 Round 11 #15 (anticline and dome, 2 and 3), MNSBT 2024 Finals 1 #10 (a mirror's power goes as ω², not ω⁻²) and DASONI Competitive 2022 DE3 #3 (1 only; the packet's 1 and 3 is still accepted).",
+      "Multiple choice answers with a minus sign now show it: about 90 answers like \"Z) -2\" were shown as \"Z) 2\" (the ruling was already right)."
+    ]
+  },
+  {
     "date": "2026-11-29",
     "items": [
       "Hover over a difficulty number (tap it on a phone) to see how hard it is in words and about how many teams it takes for one to get it right, like “Tough, 1 in 7.5 teams”.",

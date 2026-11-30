@@ -94,6 +94,19 @@ export function normalizeSubject(s) {
 const pick = (o, ...keys) => { for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; return ''; };
 
 // Turn a raw sheet row into a normalized question object (or null if unusable).
+// A multiple-choice key "Z) -2", "W. TEXT", "(X)", "Y - TEXT" → {letter, text}, or null. A dash after the
+// letter is a minus sign when the option itself starts with one ("Z) -2" is -2, not 2; report #40).
+export function mcKey(answer, choices = []) {
+  const m = String(answer).trim().match(/^\(?([WXYZ])\)?(?:([).:\s-]+)(.*))?$/i);
+  if (!m) return null;
+  const letter = m[1].toUpperCase();
+  const option = (choices['WXYZ'.indexOf(letter)] || '').trim();
+  let text = m[3] || '';
+  const dash = (m[2] || '').match(/-\s*$/);
+  if (dash && text && /^[-\u2212\u2013]/.test(option)) text = dash[0] + text;
+  return { letter, text: (text || option).trim() };
+}
+
 export function normalizeRow(r) {
   const question = pick(r, 'question', 'text', 'stem');
   const answer = pick(r, 'answer', 'answers');
@@ -130,10 +143,10 @@ export function normalizeRow(r) {
 
   // Multiple choice: work out the correct letter + text.
   if (q.choices) {
-    const m = answer.trim().match(/^\(?([WXYZ])\)?(?:[).:\s-]+(.*))?$/i);
+    const m = mcKey(answer, q.choices);
     if (m) {
-      q.answerLetter = m[1].toUpperCase();
-      q.answerText = (m[2] || q.choices['WXYZ'.indexOf(q.answerLetter)] || '').trim();
+      q.answerLetter = m.letter;
+      q.answerText = m.text;
     } else {
       const idx = q.choices.findIndex(c => c && c.toLowerCase() === answer.trim().toLowerCase());
       if (idx >= 0) { q.answerLetter = 'WXYZ'[idx]; q.answerText = q.choices[idx]; }

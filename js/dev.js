@@ -3,7 +3,7 @@
 // what the site does.
 import { CONFIG } from './config.js';
 import { $, el, store } from './util.js';
-import { loadQuestions, normalizeRow, SB_SUBJECTS, OSB_SUBJECTS, SUBCATEGORY_ORDER } from './questions.js';
+import { loadQuestions, normalizeRow, mcKey, SB_SUBJECTS, OSB_SUBJECTS, SUBCATEGORY_ORDER } from './questions.js';
 import { csvToObjects } from './csv.js';
 import {
   REVIEW_FIELDS, DECISIONS_PATH, LOCAL_KEY, TOKEN_KEY, bankKey, rowProblems, tidyRow, itemStatus, mergeDecisions, ghRead, ghWrite,
@@ -291,8 +291,8 @@ tab('checker', 'Checker', pane => {
     const isMC = choices.some(Boolean);
     const q = { question: ck.question.value, answer: ck.answer.value, accept: ck.accept.value, reject: ck.reject.value, type: 'tossup', choices: isMC ? [0, 1, 2, 3].map(i => choices[i] || '') : null };
     if (isMC) {
-      const m = q.answer.trim().match(/^\(?([WXYZ])\)?(?:[).:\s-]+(.*))?$/i);
-      if (m) { q.answerLetter = m[1].toUpperCase(); q.answerText = (m[2] || q.choices['WXYZ'.indexOf(q.answerLetter)] || '').trim(); }
+      const m = mcKey(q.answer, q.choices);
+      if (m) { q.answerLetter = m.letter; q.answerText = m.text; }
     }
     const spec = parseAnswerSpec(q.answer, q.accept, q.reject);
     const tries = ck.typed.value.split('\n').map(s => s.trim()).filter(Boolean);

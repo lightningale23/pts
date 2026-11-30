@@ -102,7 +102,10 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
 - SB subjects: Biology, Chemistry, Physics, Mathematics, Earth and Space, Energy (older sets
   have General Science, excluded via `CONFIG.excludeSubjects`, and Computer Science).
   OSB: Biology, Chemistry, Geology, Physical Oceanography, Technology, Social Sciences, Geography.
-- Multiple choice: options in `w`..`z`, answer `W) TEXT`.
+  DASONI Standard/Competitive 2022's "Energy" slot is a Davidson-team theme with every subject in it: the 100 not about
+  energy moved to their real subject (2026-11-30, report #41; `packet subject: Energy` in notes); 14 stay in Energy.
+- Multiple choice: options in `w`..`z`, answer `W) TEXT`. `mcKey` (`js/questions.js`) splits it; a dash after the letter
+  is a minus sign when the option starts with one ("Z) -2"; it used to be eaten as a separator, report #40, ~90 answers).
 - `subcategory` (Genetics & Molecular Biology, Optics, Calculus...): packets don't print it, so
   `importer/tag_subcategories.py BANK [--all] --write` works it out (keyword seeds from
   `importer/subcategory_rules.py`, then a TF-IDF + logistic regression model per subject trained
@@ -232,6 +235,10 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   question Easier / OK / Harder than its number; picks, filters and marks are kept in `pts.rate.v2`; Download gives
   `pts-difficulty-grid-<name>.json` (`marks`: id → v, d, subject, comp, note), sent to the owner. Ratings left in
   `pts.rate.v1` by the old page can still be downloaded from it.
+- **Difficulty reports** ("should be harder"): re-rate the question by the rubric in
+  `v2/api-v5/cc-opus/player-reports-<date>.txt` (`id rating`), then `batch_api.mjs export`; it counts as an Opus rating
+  (0.75 of the number), so later exports keep it. Close as not changed when the bank's similar questions agree with the
+  number (2026-11-30: hysteresis toss-ups all rate ~1.2–1.6).
 - **New imports have no stored rating**: the site falls back to the model for them (`difficultyJob(..., stored)`,
   a stored rating always wins). Rate them for real with `rate_cc.mjs --model haiku`, then `--model sonnet` (both on
   the owner's subscription), then `batch_api.mjs export` (v4 above; the API route `batch_api.mjs rate --all` also works). Never with
@@ -428,7 +435,8 @@ When the owner says "check the reports" / "fix the issues":
   against the packet when the report is unclear. When a report shows a kind of problem, look for it in all three
   banks and fix the others too (owner, 2026-11-24).
 - Text format checks found that way (2026-11-24): in multi-line questions in parts, every list item, part label
-  (`I)`/`II)`, `1)`, `Part B -`, `B.`) and MC choice block starts its own line (a list's last item or choice Z) used to
+  (`I)`/`II)`, `1)`, `Part B -`, `B.`) and MC choice block starts its own line; "the following four ..." matches the
+  number of items listed (`listLabels`; 2026-11-30 fixed ~30, most said four with three listed) (a list's last item or choice Z) used to
   run into "Answer the following..." or the next part); a newline in the middle of a sentence ("found in⏎cyanobacteria",
   "(1,⏎6)") is a broken line. Rerun after big imports (visual bonuses from slide decks had most of them).
 - Commit with `Closes #N` for each fixed issue (pushing to `main` closes them) and a `Changelog:`
