@@ -84,20 +84,33 @@ const STAGE_HELP = {
 };
 
 const TYPE_MODES = [
-  ['mixed', 'Mixed: buzz on everything'],
-  ['tb', 'Toss-ups, then bonuses'],
-  ['tossup', 'Toss-ups only'],
-  ['bonus', 'Bonuses only'],
-  ['visual', 'Visual bonuses only'],
+  ['mixed', 'Mixed', 'Toss-ups and bonuses shuffled together; buzz on every one.'],
+  ['tb', 'Toss-ups, then bonuses', 'Like a real round: get a toss-up right to earn its bonus.'],
+  ['tossup', 'Toss-ups only', 'Just toss-ups.'],
+  ['bonus', 'Bonuses only', 'Just bonuses.'],
+  ['visual', 'Visual bonuses only', 'Just the bonuses that come with a picture.'],
 ];
 
-// Dropdown of the device's English voices; fills in when the browser finishes loading them.
+// The panel's tabs. Settings → Reading / Questions / Packets / Scoring.
+const TABS = [
+  ['reading', 'Reading'],
+  ['questions', 'Questions'],
+  ['packets', 'Packets'],
+  ['scoring', 'Scoring'],
+];
+const TAB_KEY = 'pts.settingsTab.v1';
+
+// Timing and scoring numbers (Scoring tab), reset together by "Back to the defaults".
+const RULE_KEYS = ['buzzWindow', 'answerTime', 'bonusTime', 'visualTime', 'tossupPts', 'bonusPts', 'interruptPenalty', 'autoNext'];
+
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
 // Voice speed for read-aloud (listen) mode, 0.5x to 2x.
 function rateSlider(current, onPick) {
   const r = speechRate(current);
   const val = el('span', { class: 'val' }, `${r.toFixed(1)}×`);
   return el('div', { class: 'voice-rate-row' },
-    el('p', { class: 'group-title' }, el('label', { for: 'set-voice-rate' }, 'Voice speed'), val),
+    el('p', { class: 'field-title' }, el('label', { for: 'set-voice-rate' }, 'Voice speed'), val),
     slider(el('input', {
       id: 'set-voice-rate', type: 'range', min: 0.5, max: 2, step: 0.1, value: r,
       oninput: e => { val.textContent = `${(+e.target.value).toFixed(1)}×`; },
@@ -112,8 +125,9 @@ function slider(input) {
   return box;
 }
 
+// Dropdown of the device's English voices; fills in when the browser finishes loading them.
 function voicePicker(current, onPick) {
-  const sel = el('select', { 'aria-label': 'Voice', onchange: e => onPick(e.target.value) });
+  const sel = el('select', { id: 'set-voice', onchange: e => onPick(e.target.value) });
   const fill = () => {
     const voices = englishVoices();
     sel.replaceChildren(el('option', { value: '' }, 'Default voice'),
@@ -124,71 +138,133 @@ function voicePicker(current, onPick) {
   return sel;
 }
 
-// Renders the settings sidebar. Calls onChange(settings, what) whenever something changes.
+// Buttons side by side, one of them on (radio inputs, so arrow keys move between them).
+let segId = 0;
+function segmented(label, options, current, onPick, { disabled = false } = {}) {
+  const name = `seg-${++segId}`;
+  return el('div', { class: 'seg', role: 'radiogroup', 'aria-label': label },
+    options.map(([value, text, title]) => el('label', { title },
+      el('input', { type: 'radio', name, value, checked: value === current, disabled, onchange: () => onPick(value) }),
+      el('span', {}, text))));
+}
+
+// Renders the settings panel. Calls onChange(settings, what) whenever something changes.
+// Four tabs, each short enough to see at once; the footer says what the choices leave
+// (the active filters, each with ✕ to drop it) and how many questions match.
 export class SettingsPanel {
   constructor(root, { onChange }) {
     this.root = root;
     this.onChange = onChange;
     this.readOnly = false;
     this.roomMode = false;
+    this.tab = store.get(TAB_KEY, 'reading');
+    if (!TABS.some(([k]) => k === this.tab)) this.tab = 'reading';
+    this.poolText = '';
   }
 
   render(settings, facets) {
     this.s = settings;
     const s = settings;
     const f = s.filters;
-    const change = (what = 'filters') => { this.onChange(s, what); };
-    const num = (key, label, min, max, what = 'rules', help) => el('div', { class: 'row' },
-      el('label', { for: `set-${key}`, title: help }, label),
-      el('input', {
-        id: `set-${key}`, type: 'number', min, max, value: s[key],
-        onchange: e => { const v = Math.max(min, Math.min(max, +e.target.value || 0)); e.target.value = v; s[key] = v; change(what); },
-      }));
-    const check = (label, get, set, what = 'filters') => el('div', { class: 'row' },
-      el('label', {}, el('input', { type: 'checkbox', checked: get(), onchange: e => { set(e.target.checked); change(what); } }), ' ', label));
+    f.subcats ||= [];
+    f.stages ||= [];
+    f.rounds ||= [];
+    f.notSets ||= [];
+    const change = (what = 'filters') => { this.onChange(s, what); drawFoot(); };
+    // Redraws everything (after a ✕ or a reset), keeping the open tab.
+    const redraw = what => { this.render(s, facets); this.onChange(s, what); };
 
+    const num = (key, label, min, max, unit, help) => el('div', { class: 'row num-row' },
+      el('label', { for: `set-${key}`, title: help }, label),
+      el('span', { class: 'num-box' },
+        el('input', {
+          id: `set-${key}`, type: 'number', inputmode: 'numeric', min, max, value: s[key],
+          onchange: e => { const v = Math.max(min, Math.min(max, +e.target.value || 0)); e.target.value = v; s[key] = v; drawRulesNote(); change('rules'); },
+        }),
+        el('span', { class: 'unit' }, unit)));
+    const check = (label, get, set, what = 'filters', help) => el('div', { class: 'row' },
+      el('label', { class: 'check', title: help },
+        el('input', { type: 'checkbox', checked: get(), onchange: e => { set(e.target.checked); change(what); } }), el('span', {}, label)));
+    const group = (title, ...children) => el('div', { class: 'group' },
+      title ? el('p', { class: 'group-title' }, title) : null, ...children);
+    const hint = text => el('p', { class: 'hint' }, text);
+
+    // A row of chips where nothing picked means all: an "All" chip comes first and is lit
+    // when none are picked; tapping it clears the picks.
+    const pickChips = ({ label, items, get, set, after }) => {
+      const allIn = el('input', { type: 'checkbox' });
+      const inputs = new Map();
+      const sync = () => { const v = get(); allIn.checked = !v.length; for (const [k, i] of inputs) i.checked = v.includes(k); };
+      const changed = () => { sync(); after?.(); change(); };
+      allIn.addEventListener('change', () => { set([]); changed(); });
+      const box = el('div', { class: 'chips', role: 'group', 'aria-label': label },
+        el('label', { class: 'chip plain all-chip' }, allIn, 'All'),
+        items.map(it => {
+          const input = el('input', {
+            type: 'checkbox',
+            onchange: e => { const v = get(); set(e.target.checked ? [...v, it.key] : v.filter(x => x !== it.key)); changed(); },
+          });
+          inputs.set(it.key, input);
+          return el('label', { class: it.subject ? 'chip' : 'chip plain', title: it.title, dataset: it.subject ? { subject: it.subject } : null },
+            input, it.subject ? el('span', { class: 'dot' }) : null, it.text, it.n != null ? el('span', { class: 'n' }, it.n) : null);
+        }));
+      sync();
+      return box;
+    };
+
+    // ── Reading: how the question reaches you ─────────────────────────────
     const wpmVal = el('span', { class: 'val' }, s.instant ? 'instant' : `${s.wpm} wpm`);
-    // On-screen reading: hidden in listen mode, where nothing is shown while reading.
-    const speed = el('div', { class: 'group', hidden: !!s.readAloud && ttsSupported },
-      el('p', { class: 'group-title' }, el('label', { for: 'set-wpm' }, 'Reading speed'), wpmVal),
+    const onScreen = el('div', { class: 'sub', hidden: !!s.readAloud && ttsSupported },
+      el('p', { class: 'field-title' }, el('label', { for: 'set-wpm' }, 'Reading speed'), wpmVal),
       slider(el('input', {
         id: 'set-wpm', type: 'range', min: WPM_MIN, max: WPM_MAX, step: 10, value: s.wpm, disabled: s.instant,
         oninput: e => { s.wpm = +e.target.value; wpmVal.textContent = `${s.wpm} wpm`; },
         onchange: () => change('speed'),
       })),
+      el('div', { class: 'scale', 'aria-hidden': 'true' }, el('span', {}, 'slower'), el('span', {}, 'faster')),
       check('Show the whole question at once', () => s.instant, v => {
         s.instant = v; wpmVal.textContent = v ? 'instant' : `${s.wpm} wpm`;
         this.root.querySelector('#set-wpm').disabled = v;
       }, 'speed'));
-
-    const voiceRow = el('div', { class: 'voice-row', hidden: !s.readAloud },
-      this.roomMode ? el('p', { class: 'readonly-note', style: 'margin:0 0 4px' }, 'Everyone in the room hears this voice at this speed.') : null,
-      el('div', { class: 'row' }, voicePicker(s.voiceURI, v => { s.voiceURI = v; change('personal'); })),
+    const aloud = el('div', { class: 'sub', hidden: !s.readAloud || !ttsSupported },
+      hint(this.roomMode
+        ? 'Everyone in the room hears this voice at this speed. The text shows after the answer.'
+        : 'You hear the question; the text shows after the answer.'),
+      el('p', { class: 'field-title' }, el('label', { for: 'set-voice' }, 'Voice')),
+      voicePicker(s.voiceURI, v => { s.voiceURI = v; change('personal'); }),
       rateSlider(s.voiceRate, v => { s.voiceRate = v; change('personal'); }));
-    const readAloud = el('div', { class: 'group' },
-      el('p', { class: 'group-title' }, 'Read aloud'),
-      ttsSupported
-        ? [check(this.roomMode ? 'Read questions aloud to the room, with no text until the answer' : 'Read questions aloud, with no text until the answer',
-            () => s.readAloud, v => { s.readAloud = v; voiceRow.hidden = !v; speed.hidden = v; }, 'speech'),
-           voiceRow]
-        : el('p', { class: 'readonly-note' }, "This browser can't read aloud. Try Chrome, Edge or Safari."),
-      check('Read the subject and type first', () => s.announce !== false, v => { s.announce = v; }, 'speed'));
+    const reading = el('div', {},
+      group('How questions are read',
+        ttsSupported
+          ? segmented('How questions are read', [['screen', 'On screen'], ['aloud', 'Read aloud']], s.readAloud ? 'aloud' : 'screen', v => {
+              s.readAloud = v === 'aloud';
+              aloud.hidden = !s.readAloud;
+              onScreen.hidden = s.readAloud;
+              change('speech');
+            })
+          : hint("This browser can't read aloud. Try Chrome, Edge or Safari."),
+        onScreen, aloud),
+      group(null,
+        check('Read the subject and type first', () => s.announce !== false, v => { s.announce = v; }, 'speed',
+          'Starts each question with its lead-in, like "Physics, Toss-up, Short answer".'),
+        check('Sound effects', () => s.sound, v => { s.sound = v; }, 'personal')));
 
-    const subjectChips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Subjects' },
-      facets.subjects.map(([name, n]) => el('label', { class: 'chip', dataset: { subject: name }, title: name },
-        el('input', {
-          type: 'checkbox', checked: f.subjects.includes(name),
-          onchange: e => {
-            f.subjects = e.target.checked ? [...f.subjects, name] : f.subjects.filter(x => x !== name);
-            drawSubcats();
-            change();
-          },
-        }),
-        el('span', { class: 'dot' }), SUBJECT_SHORT[name] || name, el('span', { class: 'n' }, n))));
+    // ── Questions: which questions ────────────────────────────────────────
+    const typeHint = hint('');
+    const drawTypeHint = () => { typeHint.textContent = TYPE_MODES.find(([v]) => v === s.typeMode)?.[2] || ''; };
+    drawTypeHint();
+    const typeLocked = this.roomMode && s.teams;
+    // chips of which one is on (radio inputs, so arrow keys move between them)
+    const radioChips = (label, name, options, current, onPick, disabled) => el('div', { class: 'chips', role: 'radiogroup', 'aria-label': label },
+      options.map(([v, text]) => el('label', { class: 'chip plain' },
+        el('input', { type: 'radio', name, value: v, checked: current === v, disabled, onchange: () => onPick(v) }),
+        text)));
+    const typeChips = radioChips('Question types', 'set-type',
+      TYPE_MODES.filter(([v]) => v !== 'visual' || facets.visuals || s.typeMode === 'visual'), s.typeMode,
+      v => { s.typeMode = v; drawTypeHint(); change(); }, typeLocked);
 
     // Subcategories (Genetics, Optics...): grouped by subject. With subjects ticked, only
     // those subjects' groups show (plus any subject that already has subcategories picked).
-    f.subcats ||= [];
     const subcatGroups = el('div', { class: 'subcat-groups' });
     const subcatTitle = el('span', {});
     const subcatLabel = () => `Subcategories${f.subcats.length ? ` (${f.subcats.length} picked)` : ''}`;
@@ -215,27 +291,42 @@ export class SettingsPanel {
           })))));
     };
     drawSubcats();
-    const subcats = facets.subcats?.length ? el('details', { class: 'subcats', open: f.subcats.length > 0 },
+    const subcats = facets.subcats?.length ? el('details', { class: 'more', open: f.subcats.length > 0 },
       el('summary', {}, subcatTitle),
-      el('div', { style: 'padding-top:8px' },
-        el('p', { class: 'readonly-note' }, 'Pick subcategories to practice only those parts of a subject. Other subjects you tick stay whole.'),
+      el('div', { class: 'more-body' },
+        hint('Pick parts of a subject to practice only those. Other subjects you pick stay whole.'),
         subcatGroups,
         el('button', { class: 'link-btn', type: 'button', onclick: () => { f.subcats = []; drawSubcats(); change(); } }, 'Clear subcategories'))) : null;
 
-    const subjects = el('div', { class: 'group' },
-      el('p', { class: 'group-title' }, 'Subjects', el('span', { class: 'val' }, 'none picked = all')),
-      subjectChips, subcats);
-
-    f.stages ||= [];
-    f.rounds ||= [];
-    f.notSets ||= [];
-    const stageChips = facets.stages?.length > 1 ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Stages' },
-      facets.stages.map(([key, label, n]) => el('label', { class: 'chip plain', title: STAGE_HELP[key] },
-        el('input', {
-          type: 'checkbox', checked: f.stages.includes(key),
-          onchange: e => { f.stages = e.target.checked ? [...f.stages, key] : f.stages.filter(x => x !== key); change(); },
+    const questions = el('div', {},
+      group('Subjects',
+        pickChips({
+          label: 'Subjects',
+          items: facets.subjects.map(([name, n]) => ({ key: name, text: SUBJECT_SHORT[name] || name, n, subject: name, title: name })),
+          get: () => f.subjects, set: v => { f.subjects = v; }, after: drawSubcats,
         }),
-        label, el('span', { class: 'n' }, n)))) : null;
+        subcats),
+      group('Type', typeChips, typeHint,
+        typeLocked ? hint('Team games always use mixed mode.') : null),
+      group('Format',
+        pickChips({ label: 'Format', items: [{ key: 'sa', text: 'Short answer' }, { key: 'mc', text: 'Multiple choice' }],
+          get: () => f.formats, set: v => { f.formats = v; } })),
+      facets.levels.length > 1 ? group('Level',
+        radioChips('Level', 'set-level', [['', 'All'], ['HS', 'High school'], ['MS', 'Middle school']], f.level || '', v => { f.level = v; change(); })) : null,
+      group(null,
+        facets.visuals ? check(`Visual bonuses (${facets.visuals.toLocaleString()}, with a picture)`, () => f.visuals !== false, v => { f.visuals = v; }, 'filters',
+          'Bonuses that come with a picture (a diagram, graph, photo...), shown while the question is read, like the handout in a real round.') : null,
+        this.roomMode ? null : check('Only questions I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
+        this.roomMode ? null : check("Skip questions I've already heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
+        this.roomMode ? null : check('Only my saved questions', () => f.savedOnly, v => { f.savedOnly = v; if (v) f.missedOnly = false; })));
+
+    // ── Packets: which sets and rounds, and in what order ────────────────
+    const stageLabel = new Map((facets.stages || []).map(([key, label]) => [key, label]));
+    const stageChips = facets.stages?.length > 1 ? pickChips({
+      label: 'Stages',
+      items: facets.stages.map(([key, label, n]) => ({ key, text: label, n, title: STAGE_HELP[key] })),
+      get: () => f.stages, set: v => { f.stages = v; },
+    }) : null;
 
     // Specific rounds (Round 3, RR2, DE5...): grouped by packet, like subcategories under Subjects. The groups
     // are the packets the Packets choice reads (plus any with rounds picked); each opens to its rounds.
@@ -248,7 +339,7 @@ export class SettingsPanel {
       const count = el('span', { class: 'n' });
       const drawCount = () => {
         const k = f.rounds.filter(x => x.startsWith(`${set}|`)).length;
-        count.textContent = k ? ` · ${k} picked` : ` · ${list.length} round${list.length === 1 ? '' : 's'}`;
+        count.textContent = k ? ` · ${k} picked` : ` · ${plural(list.length, 'round')}`;
       };
       drawCount();
       const chips = el('div', { class: 'chips', role: 'group', 'aria-label': `${set} rounds` });
@@ -286,53 +377,16 @@ export class SettingsPanel {
         (!needle || name.toLowerCase().includes(needle)));
       const openAll = names.length <= 3;
       roundGroups.replaceChildren(...names.map(name => roundGroup(name, openAll || picked.has(name))));
-      if (!names.length) roundGroups.append(el('p', { class: 'readonly-note' }, 'No packets match.'));
+      if (!names.length) roundGroups.append(hint('No packets match.'));
     };
     drawRounds();
-    const rounds = facets.rounds?.size ? el('details', { class: 'subcats', open: f.rounds.length > 0 },
+    const rounds = facets.rounds?.size ? el('details', { class: 'more', open: f.rounds.length > 0 },
       el('summary', {}, roundTitle),
-      el('div', { style: 'padding-top:8px' },
-        el('p', { class: 'readonly-note' }, 'Pick rounds to read just those rounds of a packet. Packets ticked under Packets → "Only these" still play whole.'),
-        el('input', { ...NO_AUTOCORRECT, class: 'set-search', type: 'search', placeholder: 'Filter packets', 'aria-label': 'Filter packets for rounds', oninput: e => { roundNeedle = e.target.value; drawRounds(); } }),
+      el('div', { class: 'more-body' },
+        hint('Pick rounds to read just those rounds of a packet. Packets ticked under "Only these" still play whole.'),
+        el('input', { ...NO_AUTOCORRECT, class: 'set-search', type: 'search', placeholder: 'Find a packet', 'aria-label': 'Find a packet for rounds', oninput: e => { roundNeedle = e.target.value; drawRounds(); } }),
         roundGroups,
         el('button', { class: 'link-btn', type: 'button', onclick: () => { f.rounds = []; drawRounds(); change(); } }, 'Clear rounds'))) : null;
-
-    const stages = stageChips || rounds ? el('div', { class: 'group' },
-      el('p', { class: 'group-title' }, 'Rounds', el('span', { class: 'val' }, 'none picked = all')),
-      stageChips, rounds) : null;
-
-    const fmtChip = (code, label) => el('label', { class: 'chip plain' },
-      el('input', {
-        type: 'checkbox', checked: f.formats.includes(code),
-        onchange: e => { f.formats = e.target.checked ? [...f.formats, code] : f.formats.filter(x => x !== code); change(); },
-      }), label);
-
-    const questions = el('div', { class: 'group' },
-      el('p', { class: 'group-title' }, el('label', { for: 'set-type' }, 'Questions')),
-      el('select', { id: 'set-type', disabled: this.roomMode && s.teams, onchange: e => { s.typeMode = e.target.value; change(); } },
-        TYPE_MODES.filter(([v]) => v !== 'visual' || facets.visuals || s.typeMode === 'visual')
-          .map(([v, l]) => el('option', { value: v, selected: s.typeMode === v }, l))),
-      this.roomMode && s.teams ? el('p', { class: 'readonly-note', style: 'margin:6px 0 0' }, 'Team games always use mixed mode.') : null,
-      el('div', { class: 'chips', style: 'margin-top:8px', role: 'group', 'aria-label': 'Format' },
-        fmtChip('sa', 'Short answer'), fmtChip('mc', 'Multiple choice')),
-      el('div', { class: 'row', style: 'margin-top:8px' },
-        el('label', { for: 'set-order' }, 'Order'),
-        el('select', { id: 'set-order', style: 'width:auto', onchange: e => { s.order = e.target.value; change(); } },
-          el('option', { value: 'random', selected: s.order === 'random' }, 'Random'),
-          el('option', { value: 'packet', selected: s.order === 'packet' }, 'Packet order'))),
-      facets.levels.length > 1 ? el('div', { class: 'row' },
-        el('label', { for: 'set-level' }, 'Level'),
-        el('select', { id: 'set-level', style: 'width:auto', onchange: e => { f.level = e.target.value; change(); } },
-          el('option', { value: '' }, 'All'),
-          el('option', { value: 'HS', selected: f.level === 'HS' }, 'High school'),
-          el('option', { value: 'MS', selected: f.level === 'MS' }, 'Middle school'))) : null,
-      facets.visuals ? el('div', { class: 'row', title: 'Bonuses that come with a picture (a diagram, graph, photo...), shown while the question is read, like the handout in a real round.' },
-        el('label', {}, el('input', { type: 'checkbox', checked: f.visuals !== false, onchange: e => { f.visuals = e.target.checked; change(); } }),
-          ' Visual bonuses ', el('span', { class: 'n', style: 'color:var(--muted)' }, `(${facets.visuals.toLocaleString()}, with a picture)`))) : null,
-      this.roomMode ? null : check('Only questions I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
-      this.roomMode ? null : check("Skip questions I've already heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
-      this.roomMode ? null : check('Only my saved questions', () => f.savedOnly, v => { f.savedOnly = v; if (v) f.missedOnly = false; }),
-    );
 
     // Packets: all of them, only the ticked ones, or all but the ticked ones (packetMode in questions.js).
     // 'only' ticks are f.sets and 'except' ticks f.notSets, kept apart so switching back keeps them.
@@ -343,33 +397,32 @@ export class SettingsPanel {
     const setList = el('div', { class: 'set-list' });
     const drawSets = () => {
       const ticks = tickList();
-      setList.replaceChildren(...shownSets().map(([name, n]) => el('label', {},
+      const shown = shownSets();
+      setList.replaceChildren(...shown.map(([name, n]) => el('label', {},
           el('input', {
             type: 'checkbox', checked: ticks.includes(name),
             onchange: e => { setTicks(e.target.checked ? [...tickList(), name] : tickList().filter(x => x !== name)); setsChanged(); },
           }),
-          el('span', {}, name, ' ', el('span', { class: 'n', style: 'color:var(--muted)' }, `(${n})`),
+          el('span', {}, name, ' ', el('span', { class: 'n' }, `(${n})`),
             // the set's difficulty; app.js fills the slot once the bank has been rated
             difficultyBadge(facets.difficulty?.sets.get(name), { what: 'set' }) || el('span', { class: 'diff-slot', dataset: { set: name } })))));
+      if (!shown.length) setList.append(hint('No packets match.'));
     };
-    const setsLabel = () => {
+    const tickNote = hint('');
+    const drawTickNote = () => {
       const mode = packetMode(f), n = tickList().length;
-      return mode === 'only' && n ? `Packets (only ${n})` : mode === 'except' && n ? `Packets (all but ${n})` : 'Packets (all)';
+      tickNote.textContent = mode === 'except'
+        ? (n ? `Leaving out ${plural(n, 'packet')}. Tick the ones to leave out.` : 'Tick the packets to leave out.')
+        : (n ? `Reading ${plural(n, 'packet')}. Tick the ones to read.` : 'Tick the packets to read (none ticked = all).');
     };
-    const setsTitle = el('span', {}, setsLabel());
-    const tickNote = el('p', { class: 'readonly-note', style: 'margin:8px 0 6px' });
-    const setsBody = el('div', {}, tickNote,
-      el('input', { ...NO_AUTOCORRECT, class: 'set-search', type: 'search', placeholder: 'Filter packets', 'aria-label': 'Filter packets', oninput: e => { setNeedle = e.target.value; drawSets(); } }),
+    const setsBody = el('div', { class: 'sub' }, tickNote,
+      el('input', { ...NO_AUTOCORRECT, class: 'set-search', type: 'search', placeholder: 'Find a packet', 'aria-label': 'Find a packet', oninput: e => { setNeedle = e.target.value; drawSets(); } }),
       setList,
       el('div', { class: 'set-actions' },
-        el('button', { class: 'link-btn', type: 'button', title: 'Tick every packet in the list (only those the filter shows)', onclick: () => tickShown(true) }, 'Tick all'),
-        el('button', { class: 'link-btn', type: 'button', title: 'Untick every packet in the list (only those the filter shows)', onclick: () => tickShown(false) }, 'Untick all')));
-    const drawSetMode = () => {
-      const mode = packetMode(f);
-      setsBody.hidden = mode === 'all';
-      tickNote.textContent = mode === 'except' ? 'Tick the packets to leave out.' : 'Tick the packets to read (none ticked = all).';
-    };
-    const setsChanged = () => { setsTitle.textContent = setsLabel(); drawRounds(); change(); };
+        el('button', { class: 'link-btn', type: 'button', title: 'Tick every packet in the list (only those the search shows)', onclick: () => tickShown(true) }, 'Tick all'),
+        el('button', { class: 'link-btn', type: 'button', title: 'Untick every packet in the list (only those the search shows)', onclick: () => tickShown(false) }, 'Untick all')));
+    const drawSetMode = () => { setsBody.hidden = packetMode(f) === 'all'; drawTickNote(); };
+    const setsChanged = () => { drawTickNote(); drawRounds(); change(); };
     const tickShown = on => {
       const shown = new Set(shownSets().map(([name]) => name));
       setTicks(on ? [...new Set([...tickList(), ...shown])] : tickList().filter(x => !shown.has(x)));
@@ -378,41 +431,132 @@ export class SettingsPanel {
     };
     drawSets();
     drawSetMode();
-    const sets = facets.sets.length ? el('details', { open: packetMode(f) !== 'all' },
-      el('summary', {}, setsTitle),
-      el('div', { style: 'padding-top:8px' },
-        el('select', {
-          id: 'set-packets', 'aria-label': 'Which packets',
-          onchange: e => { f.setMode = e.target.value; drawSetMode(); drawSets(); setsChanged(); },
-        },
-          el('option', { value: 'all', selected: packetMode(f) === 'all' }, 'All packets'),
-          el('option', { value: 'only', selected: packetMode(f) === 'only' }, 'Only these packets'),
-          el('option', { value: 'except', selected: packetMode(f) === 'except' }, 'All packets except these')),
-        setsBody)) : null;
 
-    const timing = el('details', {},
-      el('summary', {}, 'Timing and scoring'),
-      el('div', { style: 'padding-top:8px' },
-        num('buzzWindow', 'Seconds to buzz after a toss-up', 1, 60),
-        num('answerTime', 'Seconds to answer after buzzing', 2, 60),
-        num('bonusTime', 'Seconds for a bonus (to buzz in mixed mode)', 3, 120, 'rules', 'In mixed mode, how long players have to buzz after a bonus is read. In other modes, how long the bonus winner has to answer.'),
-        facets.visuals ? num('visualTime', 'Seconds for a visual bonus', 3, 120, 'rules', 'The same, for a bonus that comes with a picture.') : null,
-        num('tossupPts', 'Toss-up points', 0, 50),
-        num('bonusPts', 'Bonus points', 0, 50),
-        num('interruptPenalty', 'Penalty for a neg', 0, 50),
-        num('autoNext', 'Auto-advance after (seconds, 0 = off)', 0, 30),
-        this.roomMode ? check('Teams (A vs B)', () => s.teams, v => { s.teams = v; if (v) s.typeMode = 'mixed'; }, 'teams') : null));
+    const packets = el('div', {},
+      group('Order',
+        segmented('Order', [['random', 'Random'], ['packet', 'Packet order', 'Each packet from its first question to its last']], s.order, v => { s.order = v; change(); })),
+      facets.sets.length ? group('Packets',
+        segmented('Which packets', [['all', 'All'], ['only', 'Only these'], ['except', 'All except']], packetMode(f), v => {
+          f.setMode = v; drawSetMode(); drawSets(); setsChanged();
+        }),
+        setsBody) : null,
+      stageChips || rounds ? group('Rounds', stageChips, rounds) : null);
 
-    this.poolEl = el('p', { class: 'pool-count', role: 'status' });
+    // ── Scoring: timing and points ────────────────────────────────────────
+    const D = compDefaults();
+    const rulesNote = el('div', { class: 'rules-note' });
+    const drawRulesNote = () => rulesNote.replaceChildren(RULE_KEYS.some(k => s[k] !== D[k])
+      ? el('button', { class: 'link-btn', type: 'button', onclick: () => { for (const k of RULE_KEYS) s[k] = D[k]; redraw('rules'); } }, 'Back to the standard rules')
+      : hint('These are the standard rules.'));
+    const scoring = el('div', {},
+      group('Time',
+        num('buzzWindow', 'To buzz after a toss-up', 1, 60, 's'),
+        num('answerTime', 'To answer after buzzing', 2, 60, 's'),
+        num('bonusTime', 'For a bonus', 3, 120, 's', 'In mixed mode, how long players have to buzz after a bonus is read. In other modes, how long the bonus winner has to answer.'),
+        facets.visuals ? num('visualTime', 'For a visual bonus', 3, 120, 's', 'The same, for a bonus that comes with a picture.') : null,
+        num('autoNext', 'Next question after', 0, 30, 's', 'Goes on to the next question by itself this many seconds after the answer. 0 = wait for Next.'),
+        hint('0 for “Next question after” waits for you to press Next.')),
+      group('Points',
+        num('tossupPts', 'Toss-up', 0, 50, 'pts'),
+        num('bonusPts', 'Bonus', 0, 50, 'pts'),
+        num('interruptPenalty', 'Neg (wrong interrupt)', 0, 50, 'pts')),
+      this.roomMode ? group('Teams', check('Teams (A vs B)', () => s.teams, v => { s.teams = v; if (v) s.typeMode = 'mixed'; }, 'teams')) : null,
+      rulesNote);
+
+    // ── Tabs ──────────────────────────────────────────────────────────────
+    const bodies = { reading, questions, packets, scoring };
+    const tabBtns = {};
+    const panels = {};
+    for (const [key, label] of TABS) {
+      tabBtns[key] = el('button', {
+        type: 'button', role: 'tab', class: 'set-tab', id: `set-tab-${key}`, 'aria-controls': `set-panel-${key}`,
+        onclick: () => this.showTab(key),
+      }, el('span', {}, label), el('span', { class: 'set-tab-n', hidden: true }));
+      panels[key] = el('div', { role: 'tabpanel', class: 'set-panel', id: `set-panel-${key}`, 'aria-labelledby': `set-tab-${key}` }, bodies[key]);
+    }
+    const tablist = el('div', {
+      class: 'set-tabs', role: 'tablist', 'aria-label': 'Settings',
+      onkeydown: e => {
+        const keys = TABS.map(([k]) => k);
+        const i = keys.indexOf(this.tab);
+        const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: keys.length - 1 }[e.key];
+        if (j == null) return;
+        e.preventDefault();
+        const next = keys[(j + keys.length) % keys.length];
+        this.showTab(next);
+        tabBtns[next].focus();
+      },
+    }, Object.values(tabBtns));
+    this.tabBtns = tabBtns;
+    this.panels = panels;
+
+    // ── Footer: what's narrowing the questions, and how many match ───────
+    // Each active filter: [tab, label, clear]. Tapping one opens its tab; ✕ drops it.
+    const active = () => {
+      const out = [];
+      if (f.subjects.length) out.push(['questions', f.subjects.map(x => SUBJECT_SHORT[x] || x).join(', '), () => { f.subjects = []; }]);
+      if (f.subcats.length) out.push(['questions', plural(f.subcats.length, 'subcategory', 'subcategories'), () => { f.subcats = []; }]);
+      if (f.formats.length === 1) out.push(['questions', f.formats[0] === 'mc' ? 'Multiple choice' : 'Short answer', () => { f.formats = []; }]);
+      if (f.level && facets.levels.length > 1) out.push(['questions', f.level === 'MS' ? 'Middle school' : 'High school', () => { f.level = ''; }]);
+      if (facets.visuals && f.visuals === false && s.typeMode !== 'visual') out.push(['questions', 'No visual bonuses', () => { f.visuals = true; }]);
+      if (!this.roomMode) {
+        if (f.missedOnly) out.push(['questions', 'Missed', () => { f.missedOnly = false; }]);
+        if (f.unseenOnly) out.push(['questions', 'Not heard yet', () => { f.unseenOnly = false; }]);
+        if (f.savedOnly) out.push(['questions', 'Saved', () => { f.savedOnly = false; }]);
+      }
+      const mode = packetMode(f);
+      if (mode === 'only' && f.sets.length) out.push(['packets', f.sets.length === 1 ? f.sets[0] : `Only ${f.sets.length} packets`, () => { f.setMode = 'all'; }]);
+      if (mode === 'except' && f.notSets.length) out.push(['packets', `All but ${plural(f.notSets.length, 'packet')}`, () => { f.setMode = 'all'; }]);
+      if (f.stages.length && stageChips) out.push(['packets', f.stages.map(k => stageLabel.get(k) || k).join(', '), () => { f.stages = []; }]);
+      if (f.rounds.length) out.push(['packets', plural(f.rounds.length, 'round'), () => { f.rounds = []; }]);
+      return out;
+    };
+    this.poolEl = el('p', { class: 'pool-count', role: 'status' }, this.poolText);
+    const pills = el('div', { class: 'pills' });
+    const drawFoot = () => {
+      const list = active();
+      pills.replaceChildren(...list.map(([tab, label, clear]) => el('span', { class: 'pill' },
+        el('button', { type: 'button', class: 'pill-go', title: `Change this (${TABS.find(([k]) => k === tab)[1]} tab)`, onclick: () => this.showTab(tab) }, label),
+        el('button', { type: 'button', class: 'pill-x', 'aria-label': `Remove ${label}`, title: 'Remove', onclick: () => { clear(); redraw('filters'); } }, '✕'))),
+        ...(list.length > 1 ? [el('button', { type: 'button', class: 'link-btn', onclick: () => { for (const [, , clear] of list) clear(); redraw('filters'); } }, 'Clear all')] : []));
+      pills.hidden = !list.length;
+      for (const [key] of TABS) {
+        const n = list.filter(([tab]) => tab === key).length;
+        const badge = tabBtns[key].querySelector('.set-tab-n');
+        badge.textContent = n || '';
+        badge.hidden = !n;
+        tabBtns[key].setAttribute('aria-label', n ? `${TABS.find(([k]) => k === key)[1]}, ${plural(n, 'filter')} on` : TABS.find(([k]) => k === key)[1]);
+      }
+    };
+    drawFoot();
+    drawRulesNote();
+    const foot = el('div', { class: 'settings-foot' }, pills, this.poolEl);
 
     const fieldset = el('fieldset', { disabled: this.readOnly },
-      this.readOnly ? el('p', { class: 'readonly-note' }, 'The host controls the room settings.') : null,
-      speed, readAloud, subjects, stages, questions, sets, timing);
+      this.readOnly ? hint('The host controls the room settings.') : null,
+      tablist, ...Object.values(panels));
 
-    const personal = el('div', { class: 'row', style: 'margin-top:12px; border-top:1px solid var(--rule); padding-top:12px' },
-      el('label', {}, el('input', { type: 'checkbox', checked: s.sound, onchange: e => { s.sound = e.target.checked; change('personal'); } }), ' Sound effects'));
+    this.root.replaceChildren(el('h2', {}, this.roomMode ? 'Room settings' : 'Settings'), fieldset, foot);
+    this.showTab(this.tab, false);
+  }
 
-    this.root.replaceChildren(el('h2', {}, this.roomMode ? 'Room settings' : 'Settings'), fieldset, this.poolEl, personal);
+  showTab(key, remember = true) {
+    if (!this.panels?.[key]) return;
+    this.tab = key;
+    if (remember) store.set(TAB_KEY, key);
+    for (const [k, btn] of Object.entries(this.tabBtns)) {
+      const on = k === key;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      this.panels[k].hidden = !on;
+    }
+    // keep the tabs in view when a long tab gave way to a short one
+    if (remember) {
+      const scroller = this.root.closest('.play-side');
+      const sheet = getComputedStyle(this.root).position === 'fixed' ? this.root : null;
+      if (sheet) sheet.scrollTop = 0;
+      else if (scroller && scroller.scrollTop > this.root.offsetTop) scroller.scrollTop = this.root.offsetTop;
+    }
   }
 
   // What a non-host player sees in a room: a plain description of the host's settings.
@@ -434,5 +578,5 @@ export class SettingsPanel {
         }), ' Play the read-aloud voice on this device')) : '');
   }
 
-  setPoolCount(text) { if (this.poolEl) this.poolEl.textContent = text; }
+  setPoolCount(text) { this.poolText = text; if (this.poolEl) this.poolEl.textContent = text; }
 }

@@ -623,7 +623,7 @@ export class GameView {
     stopSpeaking();
     this.phase = 'empty';
     this.ghost.replaceChildren();
-    this.qtext.innerHTML = '<p class="empty-state">No questions match these settings. Pick more subjects or clear the packet and format filters in the settings panel.</p>';
+    this.qtext.innerHTML = '<p class="empty-state">No questions match these settings. Pick more subjects, or drop some of the filters listed at the bottom of the settings.</p>';
     this.btnNext.innerHTML = 'Try again <kbd>N</kbd>';
     this.btnNext.disabled = false;
     this.btnSkip.disabled = true;

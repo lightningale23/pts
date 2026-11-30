@@ -66,7 +66,7 @@ entry and once as a reworded commit line):
 | `js/text.js` | Tokenizing questions for display and for speech (math, degrees, charges, READ guides); `plainText`/`plainMath` turn math into plain text without dropping anything (summaries, reports, Search Google) |
 | `js/speech.js` | Listen mode (Web Speech API), voice pace calibration, end of reading |
 | `js/net.js` | Rooms over WebRTC (PeerJS 1.5.5); relay (TURN) handling |
-| `js/settings.js`, `js/stats.js`, `js/bookmarks.js` | Settings (`DEFAULTS`), stats page, saved questions |
+| `js/settings.js`, `js/stats.js`, `js/bookmarks.js` | Settings (`DEFAULTS`, the tabbed panel; see Settings panel), stats page, saved questions |
 | `js/difficulty.js`, `data/difficulty.csv`, `js/english-words.js`, `importer/difficulty/`, `data/ai-difficulty.csv` | Difficulty: the stored rating of every question, the fallback model and its word list, the rating tools and rubric, the unused AI ladder's numbers (see Difficulty) |
 | `js/changelog.js`, `js/presence.js` | Help-page changelog; "● N online" badge |
 | `js/report.js` | The Report form on questions (see Question reports) |
@@ -302,6 +302,18 @@ has a Subcategory dropdown.
   page build full answers for these with `partAnswerForms`.
 - When fixing a wrong ruling, add a test to `tests/checker.test.js` and re-run
   `check_answers.mjs` on both banks.
+
+## Settings panel
+
+Owner, 2026-11-30 ("a long list you have to scroll"): `SettingsPanel.render` (`js/settings.js`) is four tabs, each short:
+**Reading** (On screen / Read aloud segmented control, reading speed or voice + voice speed, subject-and-type lead-in,
+sound effects), **Questions** (subjects + subcategories, type as radio chips with a one-line hint, format, level, visual
+bonuses, missed / unheard / saved), **Packets** (order, All / Only these / All except + tick list, stages, specific rounds),
+**Scoring** (times and points with units, Teams in rooms, "Back to the standard rules" = `compDefaults()` for `RULE_KEYS`).
+Chip rows where none picked = all get an explicit **All** chip (`pickChips`). The open tab is kept in `pts.settingsTab.v1`
+(arrow keys move between tabs). A sticky footer (`.settings-foot`) lists the active filters as pills (`active()`: tap opens
+their tab, ✕ clears and re-renders) above the pool count (`setPoolCount`), and each tab shows how many it has on
+(`.set-tab-n`). Help and the empty-state text refer to the tabs by name; keep them in step.
 
 ## Typewriter reading speed
 
@@ -628,7 +640,7 @@ reports (Reports tab, see Question reports), who's online (Online tab, see Onlin
 imports change; no changelog entries needed.
 
 Browser storage keys (`pts.*`): `settings.v2`, `roomSettings.v1`, `bookmarks.v1`, `reported.v1`,
-`voicePace.v1`, `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
+`voicePace.v1`, `settingsTab.v1` (open settings tab), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
 `dev.session.v1` (dev page session), `dev.*` (Edit tab: `dev.edits.v1` unsaved edits, `dev.editDrafts.v1`). Changing a stored format needs a new version suffix or a migration.
 
 ## Review queue

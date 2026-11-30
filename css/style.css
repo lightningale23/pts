@@ -134,7 +134,7 @@ main { padding: clamp(16px, 3vw, 32px); }
 /* ── Play layout ─────────────────────────────────────── */
 .play-grid {
   display: grid; gap: 24px; max-width: 1280px; margin: 0 auto;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   align-items: start;
 }
 @media (max-width: 960px) { .play-grid { grid-template-columns: 1fr; } }
@@ -345,10 +345,77 @@ a.btn { text-decoration: none; color: inherit; }
 .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 16px; }
 .panel h2 { margin-bottom: 10px; }
 
+/* Settings: tabs (Reading, Questions, Packets, Scoring), short groups in each, and a footer with the
+   active filters and the match count (SettingsPanel in js/settings.js). */
+.settings > h2 { margin-bottom: 12px; }
+.set-tabs {
+  display: grid; grid-template-columns: repeat(4, auto); gap: 2px; padding: 3px; margin-bottom: 14px;
+  background: var(--surface-2); border-radius: 999px; position: sticky; top: 0; z-index: 2;
+  box-shadow: 0 0 0 6px var(--surface);
+}
+.set-tab {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 0;
+  border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 999px;
+  padding: 7px 6px; font: 700 0.86rem/1.2 var(--font-body); white-space: nowrap;
+}
+.set-tab > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.set-tab:hover { color: var(--ink); }
+.set-tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.set-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+/* how many filters a tab has on: a small badge on its corner */
+.set-tab-n {
+  position: absolute; top: -5px; right: -3px; min-width: 17px; padding: 0 5px; border-radius: 999px; background: var(--lamp); color: #2b1b00;
+  font-size: 0.7rem; font-weight: 800; line-height: 17px; text-align: center;
+}
+.set-tab-n[hidden] { display: none; }
+@media (max-width: 380px) { .set-tab { padding: 7px 2px; font-size: 0.78rem; } }
 .settings .group { padding: 12px 0; border-top: 1px solid var(--rule); }
-.settings .group:first-of-type { border-top: none; padding-top: 0; }
-.settings .group-title { font-weight: 700; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.settings .group-title .val { color: var(--muted); font-weight: 400; font-size: 0.92rem; }
+.set-panel > div > .group:first-child { border-top: none; padding-top: 0; }
+.settings .group-title { font-weight: 700; margin: 0 0 8px; }
+.settings .field-title { margin: 12px 0 2px; font-weight: 700; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.settings .field-title .val { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.settings .sub[hidden] { display: none; }
+/* readonly-note: a room player's summary of the host's settings */
+.settings .readonly-note { color: var(--muted); font-size: 0.92rem; margin: 0 0 8px; }
+.settings .hint { color: var(--muted); font-size: 0.88rem; margin: 6px 0 0; }
+.settings .scale { display: flex; justify-content: space-between; margin-top: -4px; color: var(--muted); font-size: 0.76rem; }
+/* a few choices side by side, one on */
+.seg { display: flex; padding: 3px; gap: 2px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+.seg label { flex: 1 1 0; min-width: 0; position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span {
+  display: block; padding: 7px 6px; border-radius: var(--radius-sm); text-align: center;
+  font-weight: 700; font-size: 0.88rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.seg label:hover span { color: var(--ink); }
+.seg input:checked + span { background: var(--ink); color: var(--surface); }
+.seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 1px; }
+.seg input:disabled + span { opacity: 0.6; cursor: default; }
+.chip.all-chip { --c: var(--ink); }
+.chip:has(input:disabled) { opacity: 0.6; cursor: default; }
+.settings .row .check { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.settings .row .check input { margin: 3px 0 0; flex: none; width: 16px; height: 16px; }
+.settings .num-row { margin: 8px 0; }
+.num-box { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.num-box .unit { color: var(--muted); font-size: 0.85rem; width: 2em; }
+.settings details.more { margin-top: 10px; }
+.settings details.more > summary { cursor: pointer; font-weight: 700; font-size: 0.92rem; padding: 4px 0; color: var(--ink); }
+.settings .more-body { padding-top: 6px; }
+.settings .more-body > .hint:first-child { margin: 0 0 8px; }
+/* the footer stays at the bottom of the side column (desktop) or the panel (phones) while the tab scrolls */
+.settings-foot {
+  position: sticky; bottom: 0; z-index: 2; margin: 12px -16px -16px; padding: 10px 16px 14px;
+  background: var(--surface); border-top: 1px solid var(--rule); border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.pills[hidden] { display: none; }
+.pill { display: inline-flex; align-items: stretch; max-width: 100%; border-radius: 999px; background: color-mix(in srgb, var(--lamp) 22%, var(--surface)); border: 1px solid color-mix(in srgb, var(--lamp) 55%, var(--rule)); font-size: 0.84rem; font-weight: 700; }
+.pill button { border: 0; background: none; color: var(--ink); cursor: pointer; font: inherit; }
+.pill-go { padding: 3px 4px 3px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pill-x { padding: 3px 9px 3px 5px; color: var(--muted) !important; }
+.pill-x:hover { color: var(--bad) !important; }
+.pill button:focus-visible { outline: 3px solid var(--focus); border-radius: 999px; }
+.pills .link-btn { font-size: 0.84rem; }
 /* Sliders (reading speed, voice speed): the box takes the pointer anywhere along it (grabSlider in
    util.js), so the input itself gets none; a bigger head, and a track filled up to it (--fill, set by JS). */
 .slider {
@@ -379,8 +446,6 @@ a.btn { text-decoration: none; color: inherit; }
 .settings .row label { flex: 1; }
 .settings input[type="number"] { width: 72px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--paper); }
 .settings select { width: 100%; padding: 6px 8px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--paper); }
-.settings .readonly-note { color: var(--muted); font-size: 0.92rem; margin: 0 0 8px; }
-.settings details summary { cursor: pointer; font-weight: 700; padding: 12px 0 0; border-top: 1px solid var(--rule); }
 .settings fieldset:disabled { opacity: 0.7; }
 fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
 
@@ -404,21 +469,20 @@ fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
 .chip[data-subject="Energy"] { --c: var(--energy); }
 .chip.plain { --c: var(--ink); }
 .chip.small { padding: 3px 9px; font-size: 0.85rem; font-weight: 600; }
-.settings details.subcats { margin-top: 10px; }
-.settings details.subcats summary { border-top: none; padding-top: 0; font-size: 0.95rem; }
 .subcat-group + .subcat-group { margin-top: 10px; }
 .subcat-subject { margin: 0 0 5px; font-size: 0.8rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .db-item .top .subcat { color: var(--muted); font-size: 0.9rem; }
 
-.set-list { max-height: 180px; overflow-y: auto; border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 6px 8px; background: var(--paper); }
+.set-list { max-height: min(300px, 40vh); overflow-y: auto; border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 6px 8px; background: var(--paper); }
 .set-list label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; padding: 2px 0; }
 .set-search { width: 100%; padding: 6px 8px; margin-bottom: 6px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--paper); }
 .set-actions { display: flex; gap: 14px; margin-top: 4px; }
 .round-groups { max-height: 260px; overflow-y: auto; }
-.round-set summary { border-top: none !important; padding: 4px 0 !important; font-weight: 700; font-size: 0.92rem; }
+.round-set summary { cursor: pointer; padding: 4px 0; font-weight: 700; font-size: 0.92rem; }
 .round-set summary .n { color: var(--muted); font-weight: 400; }
 .round-set .chips { padding: 2px 0 8px; }
-.pool-count { margin: 10px 0 0; color: var(--muted); font-size: 0.92rem; }
+.pool-count { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
+.set-list .n { color: var(--muted); }
 
 .scoreboard { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .scoreboard th { text-align: left; font-weight: 700; color: var(--muted); font-size: 0.85rem; padding: 0 4px 6px; border-bottom: 1px solid var(--rule); }
@@ -1027,6 +1091,8 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
     padding: 4px 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-top: none;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
   }
+  #settings-panel .settings-foot { margin: 12px -14px -16px; padding: 10px 14px 12px; bottom: -16px; }
+  #settings-panel .set-tabs { margin-top: 6px; }
   /* the tab names the panel, so its own heading goes */
   #settings-panel > h2, #players-panel > h2, .history .section-head h2, #chat-panel .chat-head { display: none; }
   .history .section-head { justify-content: flex-end; margin: 0; }
