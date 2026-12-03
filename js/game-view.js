@@ -131,8 +131,37 @@ export class GameView {
     if (this.phase !== 'reading') return;
     if (this.kind === 'bonus') { if (this.canAnswerBonus && !this.useButtons() && !this.usePick()) this.answer.focus(); return; }
     if (this.lockedMe || this.paused) return;
+    if (this.pendingBuzz) return;
     // read aloud, the word this device's voice was on (a room's host counts it if it's close to its own)
     this.actions.buzz(this.listen && this.heard && !this.readDone ? this.listenAt : undefined);
+    // A room player's buzz goes to the host and back before it's granted: open the answer box now, so
+    // typing (and a phone's keyboard, which only opens on the tap itself) doesn't wait for the round trip.
+    if (this.phase === 'reading' && this.mode === 'room' && !this.isHost) this.buzzAhead();
+  }
+
+  buzzAhead() {
+    this.pendingBuzz = true;
+    stopSpeaking();
+    this.setLamp('lit', 'Answer', true);
+    this.setAnswer(true, 'Type your answer, then Enter', true);
+    this.status.textContent = 'You buzzed. Answer now.';
+    this.sound('buzz');
+    clearTimeout(this.pendingTimer);
+    // the host never granted it (the question ended, or it was paused): back to the buzzer
+    this.pendingTimer = setTimeout(() => this.dropPendingBuzz(true), 5000);
+  }
+
+  // The host's answer came (or the question moved on): the early answer box gives way to it.
+  dropPendingBuzz(restore = false) {
+    if (!this.pendingBuzz) return false;
+    this.pendingBuzz = false;
+    clearTimeout(this.pendingTimer);
+    if (restore && this.phase === 'reading' && !this.lockedMe) {
+      this.setLamp('idle', 'Buzz', false);
+      this.setAnswer(false, 'Press space to buzz');
+      this.status.textContent = '';
+    }
+    return true;
   }
 
   handle(ev, d) {
@@ -144,6 +173,7 @@ export class GameView {
   on_question(d) {
     const m = d.meta;
     stopSpeaking();
+    this.dropPendingBuzz();
     Object.assign(this, {
       meta: m, kind: d.kind || m.type, n: d.n, count: 0, eligible: d.eligible, judgments: [], phase: 'reading',
       lockedMe: false, paused: false, readDone: false, marks: [], speech: d.speech || null,
@@ -378,13 +408,14 @@ export class GameView {
     this.readDone = true;
     if (this.following) this.on_spoken({ at: this.listenTokens.length });
     if (this.listen && this.heard) this.showListening(this.kind === 'tossup' ? 'Buzz now or let it go.' : 'Answer now.');
-    if (this.kind === 'tossup' && !this.lockedMe && this.phase === 'reading') this.status.textContent = 'Buzz now or let it go.';
+    if (this.kind === 'tossup' && !this.lockedMe && this.phase === 'reading' && !this.pendingBuzz) this.status.textContent = 'Buzz now or let it go.';
   }
 
   on_timer(d) { this.ringStart(d.ms, d.kind); }
   on_timerStop() { this.ringStop(); }
 
   on_buzz(d) {
+    const ahead = this.dropPendingBuzz();
     stopSpeaking();
     this.phase = 'answering';
     if (this.listen && this.heard) this.buzzAts.push({ at: d.at ?? this.listenAt, name: d.name });
@@ -396,10 +427,12 @@ export class GameView {
     this.btnPause.disabled = true;
     if (d.pid === this.me) {
       this.setLamp('lit', 'Answer', true);
-      this.setAnswer(true, 'Type your answer, then Enter', true);
+      // answering since the buzz was pressed (buzzAhead): keep what's typed
+      if (!ahead) this.setAnswer(true, 'Type your answer, then Enter', true);
       this.status.textContent = d.interrupt ? 'You interrupted. Answer now.' : 'You buzzed. Answer now.';
-      this.sound('buzz');
+      if (!ahead) this.sound('buzz');
     } else {
+      if (ahead) this.setAnswer(false);   // someone else got there first
       this.setLamp('other', 'Buzz', true);
       this.status.innerHTML = `<span class="who">${escapeHtml(d.name)}</span> buzzed${d.interrupt ? ' early' : ''}.`;
       this.sound('buzz-other');
@@ -428,6 +461,7 @@ export class GameView {
     const said = d.text ? ` for “${escapeHtml(d.text)}”` : '';
     const right = d.parts && !d.correct && !d.override ? d.parts.filter(Boolean).length : 0;
     const note = d.override ? ' (ruling changed)' : d.close ? '. Close: check the answer below.'
+      : d.unsimplified ? '. Right value, but not simplified.'
       : right ? ` (${right} of ${d.parts.length} parts right: ${d.parts.map((ok, i) => `${i + 1} ${ok ? '✓' : '✗'}`).join(', ')})` : '';
     this.status.innerHTML = `${who}<span class="${d.correct ? 'good' : 'bad'}">${verdict}${pts}</span>${said}${note}`;
     const mark = this.marks?.[this.marks.length - 1];
@@ -463,6 +497,7 @@ export class GameView {
 
   on_reveal(d) {
     stopSpeaking();
+    this.dropPendingBuzz();
     Bookmarks.update(d.q.id, d.q);
     this.phase = 'revealed';
     if (d.kind) this.kind = d.kind;
@@ -576,6 +611,7 @@ export class GameView {
 
   on_paused() {
     stopSpeaking();
+    this.dropPendingBuzz(true);
     this.paused = true;
     this.btnPause.innerHTML = 'Resume <kbd>P</kbd>';
     this.status.textContent = 'Paused.';

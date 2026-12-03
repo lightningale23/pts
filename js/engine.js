@@ -1,4 +1,4 @@
-import { Emitter } from './util.js';
+import { Emitter, later, cancel } from './util.js';
 import { tokenize, tokenDelay, spokenTokens, introTokens, listPick } from './text.js';
 import { estimateMs, describeVoice } from './speech.js';
 import { checkAnswer, answerParts } from './checker.js';
@@ -154,10 +154,10 @@ export class GameEngine extends Emitter {
 
   // ── Listen mode ──────────────────────────────────────────────────────
   startListenFallback() {
-    clearTimeout(this.timers.tick);
+    cancel(this.timers.tick);
     const rest = spokenTokens(this.tokens.slice(this.i));
     const ms = estimateMs(rest, this.settings.voiceRate) * 2 + 8000;
-    this.timers.tick = setTimeout(() => this.listenEnd(), ms);
+    this.timers.tick = later(() => this.listenEnd(), ms);
   }
 
   listenAt(i) {
@@ -177,7 +177,7 @@ export class GameEngine extends Emitter {
 
   listenEnd() {
     if (!this.listen || this.phase !== 'reading' || this.paused || this.readDone) return;
-    clearTimeout(this.timers.tick);
+    cancel(this.timers.tick);
     this.i = this.tokens.length;
     this.onReadEnd();
   }
@@ -188,22 +188,32 @@ export class GameEngine extends Emitter {
     this.scheduleTick();
   }
 
-  scheduleTick() {
+  // On-screen reading: a word at a time at the reading speed. Words are timed by the clock, not
+  // by counting timers, so a timer that runs late (a host's background tab) catches up at once.
+  scheduleTick(fresh = true) {
     if (this.paused || this.phase !== 'reading' || this.readDone) return;
     if (this.settings.instant) {
       while (this.i < this.tokens.length) this.emit('token', { i: this.i, tok: this.tokens[this.i++] });
       this.onReadEnd();
       return;
     }
-    const delay = this.i === 0 ? 500 : tokenDelay(this.tokens[this.i - 1], this.settings.wpm || 250);
-    clearTimeout(this.timers.tick);
-    this.timers.tick = setTimeout(() => {
-      if (this.phase !== 'reading' || this.paused) return;
+    if (fresh || !Number.isFinite(this.due)) this.due = Date.now() + (this.i === 0 ? 500 : this.wordDelay(this.i - 1));
+    cancel(this.timers.tick);
+    this.timers.tick = later(() => this.tick(), Math.max(0, this.due - Date.now()));
+  }
+
+  wordDelay(i) { return tokenDelay(this.tokens[i], this.settings.wpm || 250); }
+
+  tick() {
+    if (this.phase !== 'reading' || this.paused || this.readDone) return;
+    const now = Date.now();
+    do {
       this.emit('token', { i: this.i, tok: this.tokens[this.i] });
       this.i++;
-      if (this.i >= this.tokens.length) this.onReadEnd();
-      else this.scheduleTick();
-    }, delay);
+      if (this.i >= this.tokens.length) { this.onReadEnd(); return; }
+      this.due += this.wordDelay(this.i - 1);
+    } while (this.due <= now && this.phase === 'reading' && !this.paused);
+    this.scheduleTick(false);
   }
 
   onReadEnd() {
@@ -239,7 +249,7 @@ export class GameEngine extends Emitter {
   // host's voice may be a word or two further by the time the buzz arrives).
   buzz(pid, heardAt) {
     if (!this.canBuzz(pid)) return false;
-    clearTimeout(this.timers.tick);
+    cancel(this.timers.tick);
     this.clearTimer('buzz');
     const p = this.players.get(pid);
     p.buzzes++;
@@ -288,6 +298,7 @@ export class GameEngine extends Emitter {
     const j = {
       index: this.judgments.length, pid, name: p?.name || '?', text: String(text || '').slice(0, 200),
       correct: res.correct, close: !res.correct && res.reason === 'close', points, kind: this.kind,
+      ...(res.reason === 'unsimplified' ? { unsimplified: true } : {}),
       ...(res.parts ? { parts: res.parts.map(x => x.correct) } : {}),
       interrupt: this.kind === 'tossup' && this.interrupt, timedOut, ...(this.open ? { open: true } : {}), frac: this.kind === 'tossup' ? this.buzzFrac : null,
     };
@@ -352,7 +363,7 @@ export class GameEngine extends Emitter {
     };
     this.emit('reveal', this.lastReveal);
     if (this.settings.autoNext > 0) {
-      this.timers.auto = setTimeout(() => { if (this.phase === 'revealed') this.next(); }, this.settings.autoNext * 1000);
+      this.timers.auto = later(() => { if (this.phase === 'revealed') this.next(); }, this.settings.autoNext * 1000);
     }
   }
 
@@ -412,7 +423,7 @@ export class GameEngine extends Emitter {
   pause() {
     if (this.phase !== 'reading' || this.paused) return;
     this.paused = true;
-    clearTimeout(this.timers.tick);
+    cancel(this.timers.tick);
     for (const kind of ['buzz', 'answer']) {
       const t = this.timers[kind];
       if (t) { this.pausedTimer = { kind, remaining: Math.max(500, t.end - Date.now()), fn: t.fn }; this.clearTimer(kind); }
@@ -446,7 +457,7 @@ export class GameEngine extends Emitter {
   startTimer(kind, ms, fn) {
     this.clearTimer(kind, true);
     const t = { fn, end: Date.now() + ms };
-    t.handle = setTimeout(() => { delete this.timers[kind]; fn(); }, ms);
+    t.handle = later(() => { delete this.timers[kind]; fn(); }, ms);
     this.timers[kind] = t;
     this.emit('timer', { kind, ms });
   }
@@ -454,14 +465,14 @@ export class GameEngine extends Emitter {
   clearTimer(kind, silent = false) {
     const t = this.timers[kind];
     if (!t) return;
-    clearTimeout(t.handle);
+    cancel(t.handle);
     delete this.timers[kind];
     if (!silent) this.emit('timerStop', { kind });
   }
 
   clearAllTimers() {
-    clearTimeout(this.timers.tick);
-    clearTimeout(this.timers.auto);
+    cancel(this.timers.tick);
+    cancel(this.timers.auto);
     delete this.timers.tick;
     delete this.timers.auto;
     this.clearTimer('buzz');

@@ -249,3 +249,26 @@ export function sameExpression(typed, key) {
   }
   return compared >= 2 && nonzero ? true : null;
 }
+
+// ── How much work is left in a number ──────────────────────────────────────
+// The operations in a math answer (+ - * / ^, roots and functions, a number written next to
+// another factor), with scientific notation counted as a plain number. "25/24" has 1, "√3/2" 2,
+// "1/sqrt(1 - 49/25^2)" 5. null when it isn't a pure number (units, variables, words).
+export function mathSteps(src) {
+  const plain = toPlainMath(src)
+    .replace(/(\d*\.?\d+)\s*\*\s*10\s*\^\s*\(?\s*[-+]?\s*\d+\s*\)?/g, '$1')   // 3 * 10^(8)
+    .replace(/(^|[^\d.])10\s*\^\s*\(?\s*[-+]?\s*\d+\s*\)?/g, '$11');
+  if (!plain || !/\d|pi/.test(plain)) return null;
+  const tokens = tokenize(plain);
+  if (!tokens || !tokens.length) return null;
+  let n = 0;
+  tokens.forEach((tk, i) => {
+    const prev = tokens[i - 1];
+    const afterValue = prev && (prev.t === 'num' || prev.t === ')');
+    if (tk.t === 'fn' || tk.t === '^' || tk.t === '*' || tk.t === '/' || tk.t === '+') n++;
+    else if (tk.t === '-') { if (afterValue) n++; }
+    else if ((tk.t === 'num' || tk.t === '(') && afterValue) n++;             // 2pi, 3(4)
+    if (tk.t === 'fn' && afterValue) n++;                                     // 3 sqrt 2
+  });
+  return n;
+}

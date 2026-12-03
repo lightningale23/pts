@@ -286,6 +286,10 @@ has a Subcategory dropdown.
   on case; subscripts stay part of variable names. A mismatch against one alternate blocks
   fuzzy matching against that alternate only.
 - Degree signs in LaTeX are understood (`60` = `$60^{\circ}$`).
+- A math answer has to be worked out (report #49): equal value isn't enough when the typed answer has more operations
+  left than the key plus one (`mathSteps` in `js/mathval.js`; scientific notation counts as a number). "1/sqrt(1-49/25^2)"
+  for 25/24 is rejected (reason `unsimplified`, judged `unsimplified: true`, the view says "not simplified");
+  "1/2 sqrt 3" for √3/2, "50/48", decimals stay right. Expressions with variables aren't affected.
 - "the" and "and" between words are optional ("kamacite taenite" = KAMACITE AND TAENITE); a key
   written as a number word ("Two") takes the digit.
 - Questions in parts (most visual bonuses, ~115 bank bonuses): a key labeled `1) X; 2) Y`, `I) ...`,
@@ -377,6 +381,12 @@ so old settings below 250 load as 250.
   them). With a site relay, PeerJS's own TURN servers are skipped. A blocked connection shows
   a clear "couldn't connect to the host" message instead of "No room found".
 - dev.html's Network tab tests which connection types work on a device.
+- A player's buzz opens their answer box at once (`buzzAhead` in `js/game-view.js`, `pendingBuzz`), before the host's
+  `buzz` event comes back, so typing doesn't wait a round trip and a phone's keyboard opens on the tap itself; the host's
+  `buzz` keeps what's typed, someone else's buzz (or 5 s with no answer, a pause, the reveal) closes it again.
+- The host's tab can be in the background: the engine's timers are `later`/`cancel` (`js/util.js`), which run in a small
+  blob Worker once it has answered a ping (hidden tabs run page timers at most once a second, so on-screen reading crawled
+  at a word a second); and on-screen reading is timed by the clock (`engine.due`, `tick`), so a late timer catches up.
 - Wrong answers stay up: the status line is overwritten by the next buzz, so `#tried` under it lists
   every wrong, non-voided answer on the current question ("Wrong answers: Bob: “x” neg"), rebuilt from
   `judgments` by `drawTried` (`js/game-view.js`) on judged/reveal/override, cleared on the next

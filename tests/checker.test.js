@@ -368,3 +368,13 @@ test('a number word in the key takes the number', () => {
 test('"and" between listed answers is optional', () => {
   ok(sa('KAMACITE AND TAENITE'), 'kamacite taenite'); ok(sa('KAMACITE AND TAENITE'), 'kamacite, taenite'); no(sa('KAMACITE AND TAENITE'), 'kamacite');
 });
+
+test('a math answer has to be worked out, give or take a step (report #49)', () => {
+  const q = sa('25/24');
+  ok(q, '25/24'); ok(q, '1.0417'); ok(q, '50/48'); ok(q, '25 / 24');
+  no(q, '1/sqrt(1-49/25^2)'); no(q, '1/sqrt(1 - 49/625)');
+  assert.equal(checkAnswer(q, '1/sqrt(1-49/25^2)').reason, 'unsimplified');
+  const r3 = sa('$\\frac{\\sqrt{3}}{2}$');
+  ok(r3, '1/2 sqrt 3'); ok(r3, 'sqrt(3)/2'); ok(r3, '√3/2');
+  ok(sa('$3 \\times 10^{8}$'), '3e8'); ok(sa('$3 \\times 10^{8}$'), '300000000');
+});

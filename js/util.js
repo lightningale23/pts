@@ -151,3 +151,51 @@ export function grabSlider(area, inputs) {
     area.addEventListener('pointercancel', end);
   });
 }
+
+// ── Timers that keep time in a background tab ─────────────────────────────
+// Browsers run a hidden tab's timers at most once a second (later, once a minute). In a room the
+// host's browser runs the game, so its on-screen reading crawled at a word a second whenever the
+// host switched tabs. A worker's timers aren't held back, so the game's timers run there once the
+// worker has answered (until then, and where workers can't start, they're ordinary timers).
+// later(fn, ms) / cancel(handle) work like setTimeout / clearTimeout.
+let timerWorker = null, workerReady = false, timerSeq = 0;
+const workerFns = new Map();
+function startTimerWorker() {
+  if (timerWorker !== null) return;
+  timerWorker = false;
+  if (typeof Worker === 'undefined' || typeof document === 'undefined' || typeof Blob === 'undefined') return;
+  try {
+    const src = `const t = new Map();
+onmessage = e => { const m = e.data;
+  if (m.ping) postMessage({ pong: 1 });
+  else if (m.set) t.set(m.set, setTimeout(() => { t.delete(m.set); postMessage({ fire: m.set }); }, m.ms));
+  else if (m.clear) { clearTimeout(t.get(m.clear)); t.delete(m.clear); } };`;
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = e => {
+      if (e.data?.pong) { workerReady = true; return; }
+      const fn = workerFns.get(e.data?.fire);
+      if (fn) { workerFns.delete(e.data.fire); fn(); }
+    };
+    // a worker that fails hands its waiting timers back to the page
+    w.onerror = () => {
+      workerReady = false;
+      timerWorker = false;
+      for (const [id, fn] of workerFns) { workerFns.delete(id); setTimeout(fn, 0); }
+    };
+    w.postMessage({ ping: 1 });
+    timerWorker = w;
+  } catch { timerWorker = false; }
+}
+export function later(fn, ms) {
+  startTimerWorker();
+  if (!workerReady) return setTimeout(fn, ms);
+  const id = `t${++timerSeq}`;
+  workerFns.set(id, fn);
+  timerWorker.postMessage({ set: id, ms: Math.max(0, ms) });
+  return id;
+}
+export function cancel(handle) {
+  if (typeof handle === 'string') {
+    if (workerFns.delete(handle) && timerWorker) timerWorker.postMessage({ clear: handle });
+  } else clearTimeout(handle);
+}

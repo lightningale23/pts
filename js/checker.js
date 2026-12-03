@@ -1,4 +1,4 @@
-import { evaluateLoose, roundsTo, sameExpression, greekToNames } from './mathval.js';
+import { evaluateLoose, roundsTo, sameExpression, greekToNames, mathSteps } from './mathval.js';
 import { listLabels, isOrderingQuestion } from './text.js';
 
 // Answer checking for Science Bowl answers.
@@ -421,13 +421,19 @@ function checkWhole(q, givenRaw) {
   // correctly also counts (0.866 for √3/2).
   const typed = String(givenRaw ?? '').trim().replace(/^(?:it'?s|its|it is|the answer is|answer:?)\s+/i, '');
   const looksLikeList = !/[√π^*/()\\]|sqrt|pi|\.\d/i.test(typed) && (numberList(given)?.length ?? 0) > 1;
+  // The value has to be worked out, though: an answer with more operations left in it than the
+  // key, give or take one, isn't simplified ("1/sqrt(1-49/25^2)" for 25/24; "1/2 √3" for √3/2 is fine).
   const gVal = looksLikeList ? null : evaluateLoose(typed);
+  let unsimplified = false;
   if (gVal != null) {
+    const gSteps = mathSteps(typed);
     for (const keyed of rawAlternatives(q)) {
       const aVal = evaluateLoose(keyed);
       if (aVal == null) continue;
       const exact = Math.abs(gVal - aVal) <= (1e-9 * Math.abs(aVal) || 1e-12);
       const rounded = roundsTo(typed.replace(/\s*[a-zA-Z][a-zA-Z /.]*$/, ''), aVal);
+      const aSteps = mathSteps(keyed);
+      if (exact && gSteps != null && aSteps != null && gSteps > aSteps + 1) { unsimplified = true; continue; }
       if (exact || rounded) return { correct: true, reason: 'equal value', score: 1 };
     }
   }
@@ -461,7 +467,7 @@ function checkWhole(q, givenRaw) {
     if (sc >= threshold(squash(alt).length)) return { correct: true, reason: sc === 1 ? 'exact' : 'close spelling', score: sc };
     best = Math.max(best, sc);
   }
-  return { correct: false, reason: best >= 0.6 ? 'close' : 'incorrect', score: best };
+  return { correct: false, reason: unsimplified ? 'unsimplified' : best >= 0.6 ? 'close' : 'incorrect', score: best };
 }
 
 // ── Multiple choice ─────────────────────────────────────────────────────────

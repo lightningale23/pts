@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-03",
+    "items": [
+      "Rooms: when you buzz, the answer box opens right away (no wait for the host), and on phones the keyboard comes up on the same tap.",
+      "Rooms: the question no longer crawls a word a second when the host switches to another tab.",
+      "Math answers have to be worked out: an answer with the right value but left unsimplified (like 1/sqrt(1-49/25^2) for 25/24) is no longer counted right; other ways of writing the simplified answer still are.",
+      "Fixed answers: MNSBT 2024 DE1 #25 (0.003 radians, not 0.004), ICSBT1 2024 DE3 #1 (1 K, not 300 K) and ESBOT 2023 DE8 #20 (Uranus, Saturn, Jupiter: 3, 2, 1); BASED 2025 DE7 #1 now says each operator takes one kind of input, and two capacitor questions moved to Electricity & Magnetism."
+    ]
+  },
+  {
     "date": "2026-11-30",
     "items": [
       "Settings are split into four tabs (Reading, Questions, Packets, Scoring) instead of one long list, with an All button for subjects, formats and rounds; the bottom of the settings shows what's narrowing your questions, each with ✕ to drop it, and how many match.",

@@ -370,3 +370,25 @@ test('packet order: Skip while reading goes to the bonus; Skip after the answer 
   assert.equal(b.eng.q.num, '2', 'skipping a revealed toss-up skips its bonus too');
   mock.timers.reset();
 });
+
+test('on-screen reading catches up when its timer runs late (a host in a background tab)', () => {
+  mock.timers.reset();
+  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const s = { ...settings, wpm: 250, announce: false };
+  const long = normalizeRow({ set: 'Test Set', round: '2', num: '1', type: 'TOSS-UP', subject: 'Biology', answer: 'RIBOSOME',
+    question: 'Which organelle, found in every living cell and made of RNA and protein, reads messenger RNA and joins amino acids into a chain?' });
+  const eng = new GameEngine({ source: new QuestionSource([long], s), settings: s });
+  const log = [];
+  eng.on('*', (ev, data) => log.push([ev, data]));
+  eng.addPlayer('me', 'Me');
+  eng.next();
+  advance(600);
+  const before = log.filter(([e]) => e === 'token').length;
+  assert.ok(before >= 1);
+  // the tab is hidden: the clock moves 1.5 s while the next timer waits
+  mock.timers.setTime(Date.now() + 1500);
+  advance(300);
+  const after = log.filter(([e]) => e === 'token').length;
+  assert.ok(after - before >= 5, `words due in 1.5 s at 250 wpm all come at once (${after - before})`);
+  mock.timers.reset();
+});
