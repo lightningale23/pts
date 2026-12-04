@@ -99,8 +99,12 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   of set|round|num|type|question in `normalizeRow`); `merge_into_bank.py` does this.
   Fixing question text in place is fine; the stored ID stays.
 - `type` TOSS-UP / BONUS; `format` Short Answer / Multiple Choice; `level` HS / MS.
-- SB subjects: Biology, Chemistry, Physics, Mathematics, Earth and Space, Energy (older sets
-  have General Science, excluded via `CONFIG.excludeSubjects`, and Computer Science).
+- SB subjects: Biology, Chemistry, Physics, Mathematics, Earth and Space, Energy, and Computer Science (some sets).
+  General Science is still excluded via `CONFIG.excludeSubjects`, but no bank row uses it any more: owner, 2026-12-04,
+  the 575 theme-slot questions (Prometheus "Longtermism" / "X-Risk", BASED "Y-Risk" / "Estimation", BASH "Synergy",
+  CLASH "Duality", "Bums Special", NSI "Estimation") moved to their real subject; ones with none went to Computer
+  Science (computing, AI) or Energy (the rest: ethics, decision theory, trivia, jokes). Notes keep `packet subject: X`.
+  A new import's own category (QSTART_OTHER_RE in `packet_reader.py`) still lands in General Science: sort it the same way.
   OSB: Biology, Chemistry, Geology, Physical Oceanography, Technology, Social Sciences, Geography.
   DASONI Standard/Competitive 2022's "Energy" slot is a Davidson-team theme with every subject in it: the 100 not about
   energy moved to their real subject (2026-11-30, report #41; `packet subject: Energy` in notes); 14 stay in Energy.
@@ -819,10 +823,8 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
   `3hu2lv`. The owner hasn't decided whether to hide or drop them. The rest were moved to
   `data/visual-bonuses.csv` with pictures (see Visual bonuses).
 - Missing question numbers (sweeps of 2026-11-21 and 2026-12-04, every set re-read against the packets): what's left
-  is explained, not lost; the 12-04 sweep found nothing new to add. A number that looks missing on the site is often a
-  **General Science** question: in the bank but hidden (`CONFIG.excludeSubjects`), ~580 rows, mostly real science in a
-  theme slot (Prometheus 2022/2023 every 6th number, BASED 90, CLASH 49 / MS 28, BASH 21, BUMS 18 jokes, NSI 7); the
-  owner hasn't decided whether to move them to their real subjects like DASONI's Energy (report #41).
+  is explained, not lost; the 12-04 sweep found nothing new to add. (Theme-slot questions printed as General Science
+  used to be hidden and looked missing, e.g. Prometheus 2022 RR1 #1; they now have real subjects, see Question banks.)
   Toss-up-only rounds, so every bonus is "missing": THUMB 2025 (released that way), ESS 2024/ESS2 2025 RR, NCB 2026 and
   NCB2 2026 RR, Lexington Biology Bowl RR, MIT 2022 Tiebreaks, NSBA1/NSBA2 Combine, Enloe Seeding. Packets that print
   a question twice leave a gap where the copy was (BTHS RR3 #8-9 = #3-4, LOST3 MS DE6 T14/T19 = DE5, DASONI 2's
