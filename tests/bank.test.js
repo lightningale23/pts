@@ -13,6 +13,21 @@ test('joke rounds the owner removed stay out of the banks (Princess Anne, Rounds
   }
 });
 
+test('secret questions (Konami code on Help): their own file, none in the main bank, every one rated', async () => {
+  const { CONFIG } = await import('../js/config.js');
+  const files = CONFIG.competitions.sb.secretFiles;
+  assert.deepEqual(files, ['data/secret-questions.csv']);
+  const read = f => parseQuestions(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
+  const secret = read(files[0]);
+  assert.ok(secret.length >= 50, `${secret.length} secret questions`);
+  const main = new Set(BANKS.flatMap(f => read(f).map(q => q.id)));
+  assert.deepEqual(secret.filter(q => main.has(q.id)).map(q => q.id), []);
+  for (const id of ['w3p386', '1q7den9', 'tz2h2z', 'cep0vg']) assert.ok(secret.some(q => q.id === id), id);
+  const lines = readFileSync(new URL('../data/difficulty.csv', import.meta.url), 'utf8').split(/\r?\n/);
+  const rated = new Set(lines.map(l => l.split(',')[0]));
+  assert.deepEqual(secret.filter(q => !rated.has(q.id)).map(q => q.id), []);
+});
+
 test('a minus sign after the answer letter stays (report #40: "Z) -2" was shown as "Z) 2")', () => {
   const choices = ['1', '2', '-1', '-2'];
   assert.deepEqual(mcKey('Z) -2', choices), { letter: 'Z', text: '-2' });

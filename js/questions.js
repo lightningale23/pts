@@ -201,7 +201,8 @@ export async function loadQuestions(cfg, { force = false } = {}) {
       const qs = parseQuestions(await res.text());
       lists.push(qs);
       const visual = qs.length && qs.every(q => q.image);
-      sources.push(`${qs.length.toLocaleString()} ${visual ? 'visual bonuses' : 'from the question bank'}`);
+      const secret = (cfg.secretFiles || []).includes(file);
+      sources.push(`${qs.length.toLocaleString()} ${visual ? 'visual bonuses' : secret ? 'secret questions' : 'from the question bank'}`);
     } catch (err) {
       warnings.push(`Couldn't load ${file} (${err.message || err}).`);
     }

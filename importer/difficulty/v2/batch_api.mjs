@@ -45,7 +45,8 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const API = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, '');
 
 // ── The bank (as rate.mjs builds it) ──
-const SB = [...parseQuestions(read('data/questions.csv')), ...parseQuestions(read('data/visual-bonuses.csv'))]
+const SB = [...parseQuestions(read('data/questions.csv')), ...parseQuestions(read('data/visual-bonuses.csv')),
+  ...parseQuestions(read('data/secret-questions.csv'))]   // the Konami-code questions keep their ratings
   .filter(q => q.subject !== 'General Science');
 const OSB = parseQuestions(read('data/osb-questions.csv'));
 for (const q of SB) q.group = q.subject;

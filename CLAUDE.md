@@ -76,6 +76,7 @@ entry and once as a reworded commit line):
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
 | `data/questions.csv` | Science Bowl bank (~45k questions, ~87 sets) |
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.6k) |
+| `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
 | `data/pronunciations.csv` | Respellings for hard terms (unused while respellings are off) |
 | `data/changelog.json` | Changelog entries |
@@ -772,11 +773,16 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   and visual bonuses) skips packet files matching it. Owner, 2026-11-22: Roundshare 2024's Princess Anne rounds
   ("Princess Anne Round 2", "david (princess anne) meme round") are joke questions; their 45 bank rows and 50
   queue items were removed. Add other joke rounds the owner names to that pattern.
-- Single joke / unanswerable questions (owner, 2026-12-04: "get rid of any joke/abnormal questions") were removed from
-  the bank and `data/difficulty.csv`: guessing games, counting things in "this packet", facts about the writers, pop-culture
-  or product trivia (NSI 2023 `w3p386` `1q7den9` `vr6w23` `17xrs2m` `1betuhl` `ov3b8w`, BUMS 2026 `1rn1ktx` `1g8ueec`,
-  Roundshare `185vn5a`). Kept: real science with a silly setup (BUMS fart questions, Genshin/Minecraft/Taylor Swift
-  framing) and Fermi estimation questions. A re-import of those sets would bring the 9 back: drop them again.
+- **Secret questions (owner, 2026-12-04):** joke / unanswerable questions (guessing games, counting things in "this
+  packet", facts about the writers, pop-culture or product trivia: NSI 2023 `w3p386` `1q7den9` `vr6w23` `17xrs2m` `1betuhl`
+  `ov3b8w`, BUMS 2026 `1rn1ktx` `1g8ueec`, Roundshare `185vn5a`) and 41 Prometheus philosophy / ethics / economics /
+  cognitive-bias questions (utility monster, repugnant conclusion, Pascal's mugging, moral hazard...) live in
+  `data/secret-questions.csv`, not the bank. The SB competition's `secretFiles` (`js/config.js`) are fetched only after the
+  Konami code on the Help page (↑↑↓↓←→←→BA; on touch screens eight swipes then two taps), which toggles
+  `pts.secretQuestions` and reloads the bank (`secretOn`, the easter-egg block in `js/app.js`). Not in sw.js DATA (only
+  cached once fetched); in the offline build; `batch_api.mjs` reads it so exports keep its ratings; test in `tests/bank.test.js`.
+  Kept in the bank: real science with a silly setup (BUMS fart questions, Genshin/Minecraft/Taylor Swift framing), game
+  theory and statistics, Fermi estimation questions. A re-import of those sets would put the 50 back in the bank: move them again.
 - A set the owner sends as a CSV in the bank's columns (+ `image`, NASTI 2026): check it against the PDFs, then
   `merge_into_bank.py` the rows without an image and add the visual ones by hand (Known issues). Such CSVs write
   formulas as `\ce{...}` (mhchem, which the site's KaTeX doesn't load: convert to `$\text{H}_{2}\text{O}$`, `\to`)

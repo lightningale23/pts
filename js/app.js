@@ -1012,6 +1012,44 @@ document.addEventListener('keydown', e => {
   d.showModal();
 });
 
+// Easter egg (owner, 2026-12-04): the Konami code on the Help page (↑ ↑ ↓ ↓ ← → ← → B A; on a touch screen
+// eight swipes, then two taps) adds the questions in the competition's secretFiles (data/secret-questions.csv:
+// joke questions and Prometheus's philosophy / ethics / economics questions). Entering it again takes them out.
+// The file is fetched only while they're on, so nobody else downloads it; the choice lives in pts.secretQuestions.
+const SECRET_KEY = 'pts.secretQuestions';
+const secretOn = () => store.get(SECRET_KEY, false) === true;
+{
+  const CODE = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right', 'b', 'a'];
+  let at = 0;
+  const step = k => {
+    if ($('#view-help').hidden || !COMPS[state.comp]?.secretFiles?.length) { at = 0; return; }
+    at = k === CODE[at] ? at + 1 : (k === CODE[0] ? 1 : 0);
+    if (at < CODE.length) return;
+    at = 0;
+    const on = !secretOn();
+    store.set(SECRET_KEY, on);
+    for (const k2 of Object.keys(state.banks)) delete state.banks[k2];   // reload with or without the extra file
+    showBanner(on ? '↑↑↓↓←→←→BA: secret questions unlocked (jokes and philosophy). Enter the code again to hide them.'
+      : 'Secret questions hidden again.');
+    load();
+  };
+  const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', b: 'b', B: 'b', a: 'a', A: 'a' };
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input, textarea, select, [contenteditable]')) return;
+    if (KEYS[e.key]) step(KEYS[e.key]); else at = 0;
+  });
+  // Touch: a swipe counts as an arrow, a tap as B then A (only right after the eight swipes).
+  let t0 = null;
+  document.addEventListener('touchstart', e => { t0 = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!t0 || $('#view-help').hidden) return;
+    const t = e.changedTouches[0], dx = t.clientX - t0.clientX, dy = t.clientY - t0.clientY;
+    t0 = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) { if (at >= 8) step(CODE[at]); else at = 0; return; }
+    step(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  }, { passive: true });
+}
+
 // Help: an "On this page" list beside the text (big screens), grouped like the page's .help-part
 // sections, marking the section in view; on small screens a "Jump to a section" menu instead.
 function helpContents() {
@@ -1162,7 +1200,7 @@ async function load(force = false) {
   if (!state.loaded) $('#q-text').innerHTML = '<p class="empty-state">Loading questions…</p>';
   try {
     const res = (!force && state.banks[comp]) || await loadQuestions({
-      ...CONFIG, bankFiles: c.bankFiles || CONFIG.bankFiles,
+      ...CONFIG, bankFiles: [...(c.bankFiles || CONFIG.bankFiles), ...(secretOn() ? c.secretFiles || [] : [])], secretFiles: c.secretFiles,
       sheetCsvUrl: c.useSheet ? CONFIG.sheetCsvUrl : '', sheetId: c.useSheet ? CONFIG.sheetId : '',
     }, { force });
     state.banks[comp] = res;

@@ -31,7 +31,7 @@ fs.rmSync(`${OUT}.zip`, { force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 // ── Data files, as scripts ──────────────────────────────────────────────
-const DATA = ['questions.csv', 'visual-bonuses.csv', 'osb-questions.csv', 'sample-questions.csv',
+const DATA = ['questions.csv', 'visual-bonuses.csv', 'secret-questions.csv', 'osb-questions.csv', 'sample-questions.csv',
   'pronunciations.csv', 'changelog.json', 'ai-difficulty.csv', 'difficulty.csv'];
 const manifest = {};
 const counts = {};

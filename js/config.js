@@ -26,7 +26,9 @@ export const CONFIG = {
   // the Science Bowl scoring and timers for that competition. The Google Sheet is Science Bowl's.
   competitions: {
     // data/visual-bonuses.csv: questions with a picture (column `image`), from importer/visual_bonuses.py
-    sb: { name: 'Science Bowl', short: 'SB', bankFiles: ['data/questions.csv', 'data/visual-bonuses.csv'], useSheet: true },
+    // secretFiles: joke and philosophy questions, fetched only after the Konami code on the Help page (js/app.js).
+    sb: { name: 'Science Bowl', short: 'SB', bankFiles: ['data/questions.csv', 'data/visual-bonuses.csv'],
+      secretFiles: ['data/secret-questions.csv'], useSheet: true },
     osb: {
       name: 'Ocean Science Bowl', short: 'OSB', bankFiles: ['data/osb-questions.csv'], useSheet: false,
       // NOSB: toss-up 4, bonus 6, neg -4; 5 seconds to buzz, 20 to answer a bonus.
