@@ -777,7 +777,7 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   packet", facts about the writers, pop-culture or product trivia: NSI 2023 `w3p386` `1q7den9` `vr6w23` `17xrs2m` `1betuhl`
   `ov3b8w`, BUMS 2026 `1rn1ktx` `1g8ueec`, Roundshare `185vn5a`; subject **Jokes**, in SUBJECT_ORDER/SUBJECT_SHORT, so like
   Computer Science it comes up in random order only when ticked) and 41 Prometheus philosophy / ethics / economics /
-  cognitive-bias questions (utility monster, repugnant conclusion, Pascal's mugging, moral hazard...) live in
+  cognitive-bias questions (subject **Philosophy**: utility monster, repugnant conclusion, Pascal's mugging, moral hazard...) live in
   `data/secret-questions.csv`, not the bank. The SB competition's `secretFiles` (`js/config.js`) are fetched only after the
   Konami code on the Help page (↑↑↓↓←→←→BA; on touch screens eight swipes then two taps), which toggles
   `pts.secretQuestions` and reloads the bank (`secretOn`, the easter-egg block in `js/app.js`); unlocking shows ~4 s of CSS
