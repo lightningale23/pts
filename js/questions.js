@@ -12,7 +12,7 @@ export const MAIN_SUBJECTS = [...new Set([...SB_SUBJECTS, ...OSB_SUBJECTS])];
 
 export const SUBJECT_ORDER = ['Biology', 'Chemistry', 'Physics', 'Mathematics', 'Earth and Space', 'Energy',
   'Geology', 'Physical Oceanography', 'Technology', 'Social Sciences', 'Geography', 'Theme',
-  'General Science', 'Astronomy', 'Computer Science'];
+  'General Science', 'Astronomy', 'Computer Science', 'Jokes'];
 
 const SUBJECT_ALIASES = {
   bio: 'Biology', biology: 'Biology', 'life science': 'Biology', 'life sciences': 'Biology',
@@ -25,6 +25,7 @@ const SUBJECT_ALIASES = {
   energy: 'Energy',
   'general science': 'General Science', 'gen sci': 'General Science',
   'computer science': 'Computer Science', cs: 'Computer Science',
+  jokes: 'Jokes', joke: 'Jokes',   // only in data/secret-questions.csv (Konami code on Help)
   // Ocean Science Bowl categories
   geology: 'Geology', geological: 'Geology', physical: 'Physical Oceanography', 'physical oceanography': 'Physical Oceanography',
   technology: 'Technology', 'social sciences': 'Social Sciences', 'social science': 'Social Sciences',
@@ -33,7 +34,7 @@ const SUBJECT_ALIASES = {
 
 export const SUBJECT_SHORT = {
   Biology: 'Bio', Chemistry: 'Chem', Physics: 'Physics', Mathematics: 'Math', 'Earth and Space': 'ESS',
-  Energy: 'Energy', 'General Science': 'Gen', Astronomy: 'Astro', 'Computer Science': 'CS',
+  Energy: 'Energy', 'General Science': 'Gen', Astronomy: 'Astro', 'Computer Science': 'CS', Jokes: 'Jokes',
   Geology: 'Geology', 'Physical Oceanography': 'Physical', Technology: 'Tech', 'Social Sciences': 'Social Sci',
   Geography: 'Geography', Theme: 'Theme',
 };

@@ -23,6 +23,7 @@ test('secret questions (Konami code on Help): their own file, none in the main b
   const main = new Set(BANKS.flatMap(f => read(f).map(q => q.id)));
   assert.deepEqual(secret.filter(q => main.has(q.id)).map(q => q.id), []);
   for (const id of ['w3p386', '1q7den9', 'tz2h2z', 'cep0vg']) assert.ok(secret.some(q => q.id === id), id);
+  assert.equal(secret.filter(q => q.subject === 'Jokes').length, 9);   // the joke questions have their own category
   const lines = readFileSync(new URL('../data/difficulty.csv', import.meta.url), 'utf8').split(/\r?\n/);
   const rated = new Set(lines.map(l => l.split(',')[0]));
   assert.deepEqual(secret.filter(q => !rated.has(q.id)).map(q => q.id), []);

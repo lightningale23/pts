@@ -775,12 +775,13 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   queue items were removed. Add other joke rounds the owner names to that pattern.
 - **Secret questions (owner, 2026-12-04):** joke / unanswerable questions (guessing games, counting things in "this
   packet", facts about the writers, pop-culture or product trivia: NSI 2023 `w3p386` `1q7den9` `vr6w23` `17xrs2m` `1betuhl`
-  `ov3b8w`, BUMS 2026 `1rn1ktx` `1g8ueec`, Roundshare `185vn5a`) and 41 Prometheus philosophy / ethics / economics /
+  `ov3b8w`, BUMS 2026 `1rn1ktx` `1g8ueec`, Roundshare `185vn5a`; subject **Jokes**, in SUBJECT_ORDER/SUBJECT_SHORT, so like
+  Computer Science it comes up in random order only when ticked) and 41 Prometheus philosophy / ethics / economics /
   cognitive-bias questions (utility monster, repugnant conclusion, Pascal's mugging, moral hazard...) live in
   `data/secret-questions.csv`, not the bank. The SB competition's `secretFiles` (`js/config.js`) are fetched only after the
   Konami code on the Help page (↑↑↓↓←→←→BA; on touch screens eight swipes then two taps), which toggles
   `pts.secretQuestions` and reloads the bank (`secretOn`, the easter-egg block in `js/app.js`); unlocking shows ~4 s of CSS
-  confetti (`confetti()`, `.confetti`; none with reduced motion), and a tiny faint hint ends the Help page (`.secret-hint`). Not in sw.js DATA (only
+  confetti (`confetti()`, `.confetti`; none with reduced motion), and a tiny faint hint ends the Help page (`.secret-hint`), shown only while the changelog is open. Not in sw.js DATA (only
   cached once fetched); in the offline build; `batch_api.mjs` reads it so exports keep its ratings; test in `tests/bank.test.js`.
   Kept in the bank: real science with a silly setup (BUMS fart questions, Genshin/Minecraft/Taylor Swift framing), game
   theory and statistics, Fermi estimation questions. A re-import of those sets would put the 50 back in the bank: move them again.
