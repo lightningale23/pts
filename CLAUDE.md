@@ -82,7 +82,7 @@ entry and once as a reworded commit line):
 | `data/changelog.json` | Changelog entries |
 | `importer/` | Packet readers and bank tools (see Importing); `visual_bonuses.py` finds visual bonus pictures |
 | `worker/presence/` | Cloudflare Worker for the online badge, question reports and the dev page password |
-| `importer/guess_stats.mjs`, `importer/guess-cheat-sheet.md` | Guessing stats for players: W/X/Y/Z answer shares and select-all ("identify all") answer patterns, by subject, with a cheat sheet at the end; rerun with `--out importer/guess-cheat-sheet.md` after big imports |
+| `importer/guess_stats.mjs` | One-off guessing stats for players (owner, 2026-12-04; the results went to the owner as a PDF, not kept in the repo): W/X/Y/Z answer shares, select-all ("identify all") and ordering answer patterns, by subject, ending in a cheat sheet; prints markdown (`--out FILE`) |
 | `importer/answers/` | Answer-key check: API batch script and hand-checked proposed fixes, none applied (see Question banks) |
 | `.github/workflows/apply-review.yml` | Adds questions approved on the Review tab to the bank |
 | `.github/workflows/apply-edits.yml`, `importer/apply_edits.py` | Applies bank edits made on the Edit tab (see Editing the bank) |
