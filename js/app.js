@@ -1017,6 +1017,23 @@ document.addEventListener('keydown', e => {
 // joke questions and Prometheus's philosophy / ethics / economics questions). Entering it again takes them out.
 // The file is fetched only while they're on, so nobody else downloads it; the choice lives in pts.secretQuestions.
 const SECRET_KEY = 'pts.secretQuestions';
+// A short burst of confetti when they're unlocked: plain elements with a CSS animation (.confetti), gone after ~4 s.
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  box.setAttribute('aria-hidden', 'true');
+  const colors = ['#f5c542', '#e8505b', '#4cc38a', '#4a90e2', '#b57edc', '#ff9f43'];
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('i');
+    p.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};--dx:${((Math.random() - 0.5) * 30).toFixed(1)}vw;`
+      + `--r:${Math.round(Math.random() * 1080 - 540)}deg;animation-delay:${(Math.random() * 0.5).toFixed(2)}s;`
+      + `animation-duration:${(2 + Math.random() * 1.3).toFixed(2)}s`;
+    box.append(p);
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 4000);
+}
 const secretOn = () => store.get(SECRET_KEY, false) === true;
 {
   const CODE = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right', 'b', 'a'];
@@ -1029,6 +1046,7 @@ const secretOn = () => store.get(SECRET_KEY, false) === true;
     const on = !secretOn();
     store.set(SECRET_KEY, on);
     for (const k2 of Object.keys(state.banks)) delete state.banks[k2];   // reload with or without the extra file
+    if (on) confetti();
     showBanner(on ? '↑↑↓↓←→←→BA: secret questions unlocked (jokes and philosophy). Enter the code again to hide them.'
       : 'Secret questions hidden again.');
     load();

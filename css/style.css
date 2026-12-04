@@ -1165,3 +1165,15 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 @media (pointer: coarse), (max-width: 560px) {
   .controls .btn kbd, .reveal-actions .btn kbd { display: none; }
 }
+
+/* Secret questions easter egg (js/app.js): the tiny hint at the bottom of Help, and the confetti. */
+.secret-hint { margin: 32px 0 0; text-align: right; font-size: 0.62rem; color: var(--muted); opacity: 0.45; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1000; overflow: hidden; }
+.confetti i {
+  position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px;
+  animation-name: confetti-fall; animation-timing-function: cubic-bezier(.25, .6, .45, 1); animation-fill-mode: forwards;
+}
+@keyframes confetti-fall {
+  80% { opacity: 1; }
+  to { transform: translate(var(--dx), 105vh) rotate(var(--r)); opacity: 0; }
+}
