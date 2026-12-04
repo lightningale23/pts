@@ -1169,6 +1169,13 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 /* Secret questions easter egg (js/app.js): the tiny hint at the bottom of Help, and the confetti. */
 .secret-hint { margin: 32px 0 0; text-align: right; font-size: 0.62rem; color: var(--muted); opacity: 0.45; }
 .changelog:not([open]) + .secret-hint { display: none; }   /* only once the changelog is opened */
+.secret-toast {
+  position: fixed; z-index: 1001; left: 50%; bottom: calc(var(--nav-h, 0px) + var(--nav-pad, 0px) + 20px);
+  transform: translate(-50%, 8px); max-width: min(520px, calc(100vw - 24px)); padding: 10px 16px; border-radius: 12px;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  font-size: 0.92rem; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+}
+.secret-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1000; overflow: hidden; }
 .confetti i {
   position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px;

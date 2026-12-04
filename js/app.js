@@ -1017,6 +1017,17 @@ document.addEventListener('keydown', e => {
 // joke questions and Prometheus's philosophy / ethics / economics questions). Entering it again takes them out.
 // The file is fetched only while they're on, so nobody else downloads it; the choice lives in pts.secretQuestions.
 const SECRET_KEY = 'pts.secretQuestions';
+// The message about it floats near the bottom of the screen (not the top banner: the arrow keys have scrolled the
+// page, so the top is out of view), then fades out.
+let toastTimer = 0;
+function secretToast(text) {
+  let t = $('#secret-toast');
+  if (!t) { t = el('div', { id: 'secret-toast', class: 'secret-toast', role: 'status' }); document.body.append(t); }
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+}
 // A short burst of confetti when they're unlocked: plain elements with a CSS animation (.confetti), gone after ~4 s.
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1047,7 +1058,7 @@ const secretOn = () => store.get(SECRET_KEY, false) === true;
     store.set(SECRET_KEY, on);
     for (const k2 of Object.keys(state.banks)) delete state.banks[k2];   // reload with or without the extra file
     if (on) confetti();
-    showBanner(on ? '↑↑↓↓←→←→BA: secret questions unlocked (jokes and philosophy). Enter the code again to hide them.'
+    secretToast(on ? '↑↑↓↓←→←→BA: secret questions unlocked (Jokes and Philosophy). Enter the code again to hide them.'
       : 'Secret questions hidden again.');
     load();
   };
