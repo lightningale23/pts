@@ -758,6 +758,12 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   unused); skip meme/joke rounds and questions whose equations/diagrams are images; visual
   bonuses don't go in the bank but in `data/visual-bonuses.csv` (see Visual bonuses);
   short set names like `MIT 2025`, keep names the owner chose before.
+- **Don't import the official DOE National Science Bowl sample sets** (owner, 2026-12-04): the HS and MS "Sample
+  Questions" sets on science.osti.gov (also mirrored on ISOBowl) are almost all not in the bank, and stay out.
+- Where else packets are (2026-12-04 web search): scibowl.stanford.edu/tournaments (the current list, with packet
+  links), the old Prometheus archive now at oly.mehvix.com (`file_structure.js` lists its PDFs; everything there is in
+  the bank except old NSB national rounds "NESB", "CSUB", single practice rounds, David/MHS rounds, CCWT/Summer
+  rounds), and isobowl.com (`/api/tournaments`, then `/api/tournaments/<_id>/rounds`; many rounds still sealed).
 - Answer lines come in many spellings (ANSWR, ANWER, "ANSWER X)", "Answer-", "[ANSWER] 180", all-caps "ANSWER 2, 3, 1");
   `ANSWER_RE` in `packet_reader.py` (and `ANSWERISH` in `review_queue.py`) takes them all. A missed one ends up
   glued to choice Z or the question text with no answer.
