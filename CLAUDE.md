@@ -74,7 +74,7 @@ entry and once as a reworded commit line):
 | `rate.html`, `js/rate.js` | Unlinked difficulty grid: a question per subject per 0.25 of rating, marked easier / OK / harder (see Difficulty) |
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
-| `data/questions.csv` | Science Bowl bank (~47k questions, ~89 sets) |
+| `data/questions.csv` | Science Bowl bank (~47.7k questions, ~90 sets) |
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.6k) |
 | `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
@@ -83,6 +83,7 @@ entry and once as a reworded commit line):
 | `importer/` | Packet readers and bank tools (see Importing); `visual_bonuses.py` finds visual bonus pictures |
 | `worker/presence/` | Cloudflare Worker for the online badge, question reports and the dev page password |
 | `importer/guess_stats.mjs` | One-off guessing stats for players (owner, 2026-12-04; the results went to the owner as a PDF, not kept in the repo): W/X/Y/Z answer shares, select-all ("identify all") and ordering answer patterns, by subject, ending in a cheat sheet; prints markdown (`--out FILE`) |
+| `importer/lost2/` | LOST2 2021's proofread packet text (from the scan) and `fixes.py` (dropped / corrected questions with reasons) |
 | `importer/answers/` | Answer-key check: API batch script and hand-checked proposed fixes, none applied (see Question banks) |
 | `.github/workflows/apply-review.yml` | Adds questions approved on the Review tab to the bank |
 | `.github/workflows/apply-edits.yml`, `importer/apply_edits.py` | Applies bank edits made on the Edit tab (see Editing the bank) |
@@ -152,7 +153,7 @@ Questions that come with a picture. They live apart from the bank in `data/visua
 competition's `bankFiles` in `js/config.js`, so they load with the bank (`normalizeRow` keeps
 `image`). Built 2026-11-11: 294 SB bonuses from 22 sets (160 from slide decks); 2026-11-16: 65 more
 moved in from the bank with `--from-bank` (below), 359 in all; 2026-11-21: 27 added by hand (SMH 2026,
-BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; 2026-12-04: TOMB 2026's 12 (pictures downloaded from the `IMAGE:` links in its `.ibp` files), 437 in all; OSB has none yet
+BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; 2026-12-04: TOMB 2026's 12 (pictures downloaded from the `IMAGE:` links in its `.ibp` files), 437 in all; 2026-12-04: LOST2 2021's 42 (cut from its round 11-13 slide PDFs), 479 in all; OSB has none yet
 (`data/osb-visual-bonuses.csv` would be its file).
 - Site: the picture shows above the question from the moment it starts (also in listen mode) and
   stays after the answer; click to zoom (`zoomImage`/`visualFigure` in `js/game-view.js`).
@@ -754,8 +755,9 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   `merge_into_bank.py` (dedupe, SA→MC, cleanup, LaTeX fixes, IDs, subcategories), `check_answers.mjs`, `ids.mjs`,
   `tag_subcategories.py`, `fix_latex.py`.
   `pip install --break-system-packages pdfplumber python-docx wordfreq openpyxl scikit-learn`.
-- Owner decisions: **no OCR'd scans** (LOST2 was removed for that; `ocr_scan.py` is
-  unused); skip meme/joke rounds and questions whose equations/diagrams are images; visual
+- Owner decisions: **no OCR'd scans** read as they are (LOST2 was removed for that). LOST2 came back on 2026-12-04 at the
+  owner's ask, OCR'd with `ocr_scan.py` and then every page proofread by hand against the scan (`importer/lost2/`: the
+  proofread text and `fixes.py`, the dropped and corrected questions with reasons); a scan is only worth importing that way; skip meme/joke rounds and questions whose equations/diagrams are images; visual
   bonuses don't go in the bank but in `data/visual-bonuses.csv` (see Visual bonuses);
   short set names like `MIT 2025`, keep names the owner chose before.
 - **Don't import the official DOE National Science Bowl sample sets** (owner, 2026-12-04): the HS and MS "Sample
@@ -848,7 +850,8 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
 - Missing question numbers (sweeps of 2026-11-21 and 2026-12-04, every set re-read against the packets): what's left
   is explained, not lost; the 12-04 sweep found nothing new to add. (Theme-slot questions printed as General Science
   used to be hidden and looked missing, e.g. Prometheus 2022 RR1 #1; they now have real subjects, see Question banks.)
-  Toss-up-only rounds, so every bonus is "missing": THUMB 2025 (released that way), ESS 2024/ESS2 2025 RR, NCB 2026 and
+  LOST2 Rounds 4-6 skip #15-22, #19-24 and #19-22 in the packet itself; its dropped questions are listed with reasons in
+  `importer/lost2/fixes.py`. Toss-up-only rounds, so every bonus is "missing": THUMB 2025 (released that way), ESS 2024/ESS2 2025 RR, NCB 2026 and
   NCB2 2026 RR, Lexington Biology Bowl RR, MIT 2022 Tiebreaks, NSBA1/NSBA2 Combine, Enloe Seeding. Packets that print
   a question twice leave a gap where the copy was (BTHS RR3 #8-9 = #3-4, LOST3 MS DE6 T14/T19 = DE5, DASONI 2's
   unnumbered replacement list); unfilled template slots ("Your bonus question goes here": Lexington 2021 R4 B11,

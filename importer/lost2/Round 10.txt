@@ -1,0 +1,282 @@
+LOST ROUND 10
+TOSS-UP
+1) Biology – Multiple Choice Which of the following would not increase in a person experiencing adapting to high
+altitude?
+W) Ventilation rate
+X) Hemoglobin affinity for oxygen
+Y) 2,3 BPG concentration
+Z) Hematocrit
+ANSWER: Z) HEMOGLOBIN AFFINITY FOR OXYGEN
+BONUS
+1) Biology – Short Answer The lack of orexins [or-REX-ins] in the VLPO secretion centers of the brain is implicated in
+which disorder?
+ANSWER: NARCOLEPSY
+TOSS-UP
+2) Earth and Space – Short Answer Order the following three features from top to bottom according to the Bouma
+sequence: 1) Bioturbated ungraded mudstone; 2) Planar laminated sandstone; 3) Parallel laminated siltstone.
+ANSWER: 1, 3, 2
+BONUS
+2) Earth and Space – Short Answer Identify all of the following three statements concerning apsidal precession which
+are true: 1) The moon doesn’t exhibit apsidal precession because it is tidally locked; 2) The period of apsidal precession is
+proportional to the semi-major axis; 3) The period of apsidal precession is proportional to the period of revolution.
+ANSWER: NONE
+TOSS-UP
+3) Energy – Multiple Choice Researchers at Sandia National Lab are studying the properties of metallic hydrogen to
+better understand the structure of massive planets. One technique the researchers could use to analyze the chemical
+structure of metallic hydrogen would be diffracting which of the following particles through it?
+W) Photons
+X) Neutrons
+Y) Electrons
+Z) Muons
+ANSWER: X) NEUTRONS
+BONUS
+3) Energy – Short Answer Scientists at Argonne National Lab have been studying the localization of the Cholera protein
+by using a bait protein that fluoresces when it binds to cholera. Knowing cholera’s mechanism of action by irreversibly
+inhibiting the $\text{G}_{i}$ [G-i] protein, identify all of the following that would be appropriate bait proteins: 1) GTP fusion protein;
+2) ADP-ribose fusion protein; 3) cAMP fusion protein.
+ANSWER: 2 ONLY
+TOSS-UP
+4) Chemistry – Short Answer Identify all of the following three reagents that could be used to convert an organic sulfide
+to thiols: 1) Iodine; 2) Zinc; 3) DMS.
+ANSWER: 2 AND 3
+BONUS
+4) Chemistry – Short Answer Phosgene is treated with excess benzene in the presence of aluminum chloride. Answer
+the following three questions about the resulting major product:
+1. What is its IUPAC name?
+2. How many distinct $^{13}\text{C}$ [carbon-13] NMR signals does it possess?
+3. Is the carbonyl stretching frequency greater than, less than, or equivalent to that of phosgene?
+ANSWER: 1) BENZOPHENONE; 2) 5; 3) LESS
+TOSS-UP
+5) Math – Short Answer A positive integer n is called independent if n! is not divisible by n + 1. Determine the
+number of independent integers less than 100.
+ANSWER: 26
+BONUS
+5) Math – Short Answer Four real numbers a, b, c, d are chosen on the closed interval [0, 1]. What is the probability that
+$a + b + c + d \leq 1$?
+ANSWER: 1/24
+TOSS-UP
+6) Physics – Short Answer Identify all of the following three quantities that are real for a particle undergoing quantum
+tunneling: 1) Potential energy; 2) Kinetic energy; 3) Momentum.
+ANSWER: 1 AND 2
+BONUS
+6) Physics – Short Answer Two identical black-holes merge to form a new black-hole. Assuming no mass is lost, by
+what factor does the schwarzschild density of the black-hole change?
+ANSWER: 1/4
+TOSS-UP
+7) Biology – Multiple Choice In a paternity case, Mr. Xiang decides to try and differentiate a locus at a particularly long
+strand of DNA because he is too lazy to order restriction enzymes to perform an RFLP. He uses pulsed field gel
+electrophoresis to accomplish this. Which of the following best describes the electric potential in a pulsed field gel
+electrophoresis?
+W) Constant and higher at the anode
+X) Constant and higher at the cathode
+Y) Discretely alternating between higher at the anode and higher at the cathode
+Z) Randomly alternating between higher at the cathode and higher at the anode
+ANSWER: Y) DISCRETELY ALTERNATING BETWEEN HIGHER AT THE ANODE AND HIGHER AT THE
+CATHODE
+BONUS
+7) Biology – Multiple Choice Which of the following biotechnological methods would one use to specifically sequence
+regions of the genome involved with regulatory activity?
+W) Transposon-Seq
+X) FAIRE-Seq
+Y) Pulse chase Seq
+Z) ChIP-Seq
+ANSWER: X) FAIRE-SEQ
+TOSS-UP
+8) Earth and Space – Multiple Choice Given that the latitude is represented by theta, the speed of a geostrophic wind is
+proportional to which of the following quantities?
+W) $\sin\theta$ [sine theta]
+X) $\tan\theta$ [tan theta]
+Y) $\frac{1}{\sin\theta}$ [one over sine theta]
+Z) $\frac{1}{\tan\theta}$ [one over tan theta]
+ANSWER: Y) $\frac{1}{\sin\theta}$
+BONUS
+8) Earth and Space – Short Answer Identify all of the following three statements that are true of stellar fusion: 1) The
+R-process tends to be characterized by rapid β-decay after neutron capture; 2) Helium burning occurs in an envelope
+around a degenerate core during the AGB branch; 3) A helium flash will not occur in stars that are too massive or too
+light.
+ANSWER: 2 ONLY
+TOSS-UP
+9) Energy – Short Answer Scientists at the National Renewable Energy Lab have been studying photovoltaic efficiencies
+and the underlying assumption of invariance upon time reversal. Processes that obey T-symmetry imply the conservation
+of what fundamental quantity?
+ANSWER: ENTROPY
+BONUS
+9) Energy – Short Answer Scientists at Princeton Plasma Physics Laboratory have been studying the density
+distributions of the NGC 2573, a galaxy close to the southern celestial pole, to test classical theories against MOND. To
+locate NGC 2573, they must use a close star as a guide for the general direction to point their instruments. What star, the
+current southern star, would be most suited to this task?
+ANSWER: SIGMA OCTANTIS
+TOSS-UP
+10) Chemistry – Multiple Choice Which of the following reagents can be used to increase the susceptibility of pyridine
+towards electrophilic aromatic substitution?
+W) Peroxybenzoic acid
+X) Thionyl chloride
+Y) Butyl lithium
+Z) Diethyl azodicarboxylate
+ANSWER: W) PEROXYBENZOIC ACID
+BONUS
+10) Chemistry – Short Answer Order the following three aromatic bases in increasing basicity: 1) Meta nitro-aniline; 2)
+Ortho nitro-aniline; 3) Aniline.
+ANSWER: 2, 1,3
+TOSS-UP
+11) Math – Short Answer The trace of a real matrix is 12. What is the maximum possible determinant of this matrix?
+ANSWER: 36
+BONUS
+11) Math – Short Answer Evaluate the integral of $f(x, y) = x^{2} + 2y$ over the square region bounded by $0 \leq x \leq 3$
+and $0 \leq y \leq 3$.
+ANSWER: 54
+TOSS-UP
+12) Physics – Short Answer The Ward–Takahashi identity describes that each global or gauge symmetry of the QCD
+must have a corresponding correlation function. What is the classical analogue of this identity?
+ANSWER: NOETHER’S THEOREM
+BONUS
+12) Physics – Short Answer A point charge with charge +1 coulombs is placed at the origin on an infinite grid. A point
+charge with alternating sign is placed at each lattice point along the lines $y = x$ and $y = -x$. On a second infinite grid,
+the set-up is repeated with the alternating charges instead placed at each lattice point along the coordinate axes. What is
+the ratio of the total potential energy of the point charge at the origin in the first grid to that in the second grid?
+ANSWER: $\frac{\sqrt{2}}{2}$
+TOSS-UP
+13) Biology – Multiple Choice Statins are a general class of drugs that inhibit the enzyme HMG-CoA Reductase. Which
+of the following would be a direct effect of this class of drugs?
+W) Decreased acetylcholine levels
+X) Decreased hemoglobin levels
+Y) Decreased low density lipoprotein levels
+Z) Decreased albumin levels
+ANSWER: Y) DECREASED LOW DENSITY LIPOPROTEIN LEVELS
+BONUS
+13) Biology – Short Answer Porphyrin is produced from which intermediate in the citric acid cycle?
+ANSWER: SUCCINYL-COA
+TOSS-UP
+14) Earth and Space – Short Answer Eta Carinae is an extremely massive hypergiant that is estimated at 140 solar
+masses. It is hypothesized to occasionally exceed which mass limit due to the high variability of it’s stellar winds?
+ANSWER: EDDINGTON LIMIT
+BONUS
+14) Earth and Space – Short Answer Identify all of the following three statements that are true concerning galaxies: 1)
+Grand design galaxies contain spiral arms; 2) Lenticular galaxies are designated S0; 3) Spiral tracers generally have a
+short lifespan.
+ANSWER: ALL
+TOSS-UP
+15) Energy - Multiple Choice Scientists at Brookhaven National Labs have been studying the de-novo synthesis of
+phytoalexins, which are usually induced via PAMP triggered immunity. Which of the following best characterizes the role
+of phytoalexins?
+W) Innate specific immune response
+X) Innate nonspecific immune response
+Y) Adaptive specific immune response
+Z) Adaptive nonspecific immune response
+ANSWER: X) INNATE NONSPECIFIC IMMUNE RESPONSE
+BONUS
+15) Energy – Short Answer Scientists at Brookhaven National Lab have been modeling the formation of massive stars.
+Identify all of the following statements that are true of stars of more than 40 solar masses: 1) They undergo the
+Hertzsprung gap; 2) They undergo a helium flash; 3) They may become Wolf-Rayet stars.
+ANSWER: 1 AND 3
+TOSS-UP
+16) Chemistry – Multiple Choice Which of the following best describes the spontaneity of mixing between chloroform
+and acetone?
+W) Spontaneous at all temperatures
+X) Non-spontaneous at all temperatures
+Y) Spontaneous at low temperatures, non-spontaneous at high temperatures
+Z) Non-spontaneous at low temperatures, spontaneous at high temperatures
+ANSWER: W) SPONTANEOUS AT ALL TEMPERATURES
+BONUS
+16) Chemistry – Short Answer Identify all of the following three reactions that are thermally allowed by the
+Woodward-Hoffman rules: 1) 8+6 cycloaddition; 2) Conrotatory 8 pi electrocyclization; 3) 1,3 sigmatropic rearrangement.
+ANSWER: ALL
+TOSS-UP
+17) Math – Short Answer Four points are randomly chosen one by one on the circumference of a circle, then lines are
+drawn connecting one point to the next in the order they were chosen. A final line is drawn to connect the first and last
+points. What is the probability that the final figure is a convex quadrilateral?
+ANSWER: 1/6
+BONUS
+17) Math – Short Answer A quadratic function f(x) with real coefficients satisfies f(0) = 2 and f(1) = 8. What is
+the greatest possible value for the sum of the roots of the quadratic?
+ANSWER: 9
+TOSS-UP
+18) Physics – Multiple Choice A laser located at (0,0) shines towards the positive x direction through a medium with
+varying index of refraction at any point, to read a fixed arbitrary point in the first quadrant at (x, y). To minimize the
+time traveled between the origin and the arbitrary point, what curve best describes the trace of the laser?
+W) Line
+X) Parabola
+Y) Hyperbolic cosine
+Z) Hyperbolic tangent
+ANSWER: Y) HYPERBOLIC COSINE
+BONUS
+18) Physics – Short Answer The Landau-Young theorem is a selection rule that forbids the decay of a spin one particle
+into two photons. Assuming this rule holds true, identify all of the following three decays that are not possible: 1) The
+decay of the neutral pion into two photons; 2) The decay of the Z boson into two photons; 3) The decay of the Higgs
+boson into two photons.
+ANSWER: 2 AND 3
+TOSS-UP
+19) Biology – Multiple Choice A mammal with a constitutively active lipoxygenase enzyme will see increased levels of
+which of the following eicosanoids?
+W) Thromboxanes
+X) Prostacyclins
+Y) Cyclic endoperoxides
+Z) Leukotrienes
+ANSWER: Z) LEUKOTRIENES
+BONUS
+19) Biology – Short Answer You transfect transgenic bacteria with a fusion protein of insulin and avidin, and then plate
+the bacteria on a cell minimal medium to grow. After obtaining a sufficient amount of growth, you collect the bacteria and
+shear them, removing the supernatant to leave you with a contaminated solution. When performing affinity
+chromatography on this solution, the resin should contain large amounts of what molecule?
+ANSWER: BIOTIN
+TOSS-UP
+20) Earth and Space – Short Answer What type of estuary is characterized by a series of shallow lagoons separated from
+the open ocean by barrier islands?
+ANSWER: BAR BUILT ESTUARIES
+BONUS
+20) Earth and Space – Short Answer A far away quasar has a redshift of 1. Taking the Hubble constant to be equal to 45
+kilometers per second per megaparsec, to one significant figure, how far away in megaparsecs is it?
+ANSWER: 100,000
+TOSS-UP
+21) Energy – Short Answer Researchers at Argonne National Lab are using the Advanced Light Source to study how
+meteor strikes produce shocked quartz in impact craters. Identify all of the following three polymorphs that are
+specifically associated with shocked quartz: 1) Cristobalite; 2) Stishovite; 3) Coesite.
+ANSWER: 2 AND 3
+BONUS
+21) Energy – Short Answer Scientists at Pacific Northwest National Laboratory are studying biomarkers for oxidative
+stress from Parkinson’s disease, atherosclerosis, and myocardial disease. Specifically, they are looking at oxidative
+derivatives of tyrosine. By name or number, identify all the following three molecules that are derived from tyrosine: 1)
+Serotonin; 2) Melanin; 3) Melatonin.
+ANSWER: 2 ONLY
+TOSS-UP
+22) Chemistry – Short Answer Identify all of the following three compounds that, when treated with an excess of a
+strong base, will produce both a carboxylic acid and alcohol in equal amounts with moderate yield: 1) Formaldehyde; 2)
+Acetaldehyde; 3) Acetone.
+ANSWER: 1 ONLY
+BONUS
+22) Chemistry – Short Answer Identify all of the following three forms of spectroscopy for which molecular hydrogen
+is active: 1) Infrared; 2) Raman; 3) Microwave.
+ANSWER: 2 ONLY
+TOSS-UP
+23) Math – Multiple Choice How many points (x, y) on the circle with radius 5 centered at the origin satisfy
+$y = \tan(x)$?
+W) 2
+X) 6
+Y) 10
+Z) 14
+ANSWER: X) 6
+BONUS
+23) Math – Short Answer What is the maximum possible area of a rectangle that can be inscribed inside of a right
+triangle with legs of length 3 and 4?
+ANSWER: 3
+TOSS-UP
+24) Physics – Short Answer How many nodal planes exist for a particle in a 3-dimensional box with quantum numbers
+1, 4, 3?
+ANSWER: 5
+BONUS
+24) Physics – Short Answer A conservative force acting on a 1 kilogram particle travelling from the point (1, 2) to the
+point (2, 3) can be described by the vector function $f(x, y) = 6xy\,\mathbf{i} + (3x^{2} - 3y^{2})\,\mathbf{j}$. If the particle is initially at rest, what is its
+final velocity in meters per second?
+ANSWER: $\sqrt{22}$
+TOSS-UP
+25) Biology – Multiple Choice Hirschsprung disease results from a form of defective neural crest cell migration.
+Knowing this, which of the following structures would likely be defective in a person exhibiting this disorder?
+W) Peripheral nervous system
+X) Thyroid gland
+Y) Alimentary canal lumen
+Z) Keratinocytes
+ANSWER:W) PERIPHERAL NERVOUS SYSTEM
+BONUS
+25) Biology – Short Answer What syndrome, characterized by a lack of tears and saliva, is caused by the loss of function
+of many of the body’s exocrine glands from white blood cell infusion?
+ANSWER: SJÖGREN SYNDROME

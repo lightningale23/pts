@@ -1,0 +1,202 @@
+LOST ROUND 5
+TOSS-UP
+1) Biology – Short Answer When follicle stimulating hormone binds to Sertoli cells, they release which peptide that
+inhibits FSH release?
+ANSWER: INHIBIN
+BONUS
+1) Biology – Short Answer Identify all of the following three statements that are true of angiosperms: 1) The four
+megaspores produced from the megasporangium result in the formation of four different surviving female gametophytes;
+2) The micropyle is the hole where the integuments do not protect the megasporangium; 3) Fertilization and pollination
+may occur months apart.
+ANSWER: 2 ONLY
+TOSS-UP
+2) Earth and Space – Short Answer The lunar highlands are relatively light colored. Identify all of the following three
+statements which are true concerning the lunar highlands: 1) They are primarily made of basalt; 2) They are less dense
+than lunar maria; 3) Highlands are younger than maria.
+ANSWER: 2 ONLY
+BONUS
+2) Earth and Space – Multiple Choice Wrinkle ridges are sinuous ridges found in the lunar maria with analogous
+formation to lobate scarps of Mercury. Which of the following best explains the formation of wrinkle ridges?
+W) The moon contracted when cooling, forming these ridges
+X) The basalt contracted when cooling, forming these ridges
+Y) Tidal forces from the Earth caused stress, forming these ridges
+Z) Tidal forces from the Sun caused stress, forming these ridges
+ANSWER: X) THE BASALT CONTRACTED WHEN COOLING, FORMING THESE RIDGES
+TOSS-UP
+3) Energy – Short Answer Scientists at Argonne National Lab have been studying the ancient ceramic chips that are often
+found studded in carbonaceous chondrite meteorites, which are hypothesized to form in the early universe. The isotopic
+signature of the ceramics indicate that they were formed in the heat of flaring young stars with a nebulous cocoon around
+it. What general type of young protostellar object has variable brightness due to it being hidden in a stellar cocoon?
+ANSWER: T-TAURI STARS
+BONUS
+3) Energy – Short Answer Scientists at FermiLab built the Holometer to measure small fluctuations of position on the
+Planck scale. The Holometer uses laser interferometry to detect what hypothetical bosons by measuring twists in space
+and time on the Planck scale?
+ANSWER: GRAVITONS
+TOSS-UP
+4) Chemistry – Short Answer Identify all of the following three molecules that can undergo hydrogen bonding with
+hydrogen fluoride: 1) Methyl fluoride; 2) Water; 3) Fluorine.
+ANSWER: 1 AND 2
+BONUS
+4) Chemistry – Short Answer Order the following three functional groups in increasing electrophilicity: 1) Ketone; 2)
+Carboxylic acid; 3) Ester.
+ANSWER: 2, 3, 1
+TOSS-UP
+5) Math – Short Answer A fully connected planar graph has 45 edges. How many vertices does this graph have?
+ANSWER: 10
+BONUS
+5) Math – Short Answer A triangular piece of paper has side lengths 5, 6, and 7. Lines are drawn between the midpoints
+of the sides, and the triangle and cut along these lines. What is the sum of the perimeters of the four resulting triangles?
+ANSWER: 27
+TOSS-UP
+6) Physics – Multiple Choice Anka is located at one end within a cylinder that is rotating counterclockwise around its
+long axis, at the other end is a spherical hole. She throws a ball straight at the hoop but it misses. In an inertial reference
+frame the ball would’ve been a direct hit. Which of the following best describes what happens to the ball?
+W) It misses the hole to the left
+X) It misses the hole to the right
+Y) It misses the hole to the bottom
+Z) It misses the hole to the top
+ANSWER: X) IT MISSES THE HOLE TO THE RIGHT
+BONUS
+6) Physics – Short Answer The Barkhausen effect is a series of minute fluctuations within what property, believed to
+be caused by fields of electron spins interacting in magnetic domains in combination with exchange coupling?
+ANSWER: FERROMAGNETISM
+TOSS-UP
+7) Biology – Short Answer When a ligand binds to a protein, it induces a conformational change in the binding site of the
+protein to make it more complementary to the ligand. What is this conformational change called?
+ANSWER: INDUCED FIT
+BONUS
+7) Biology – Short Answer By name or number, identify all the following three statements that the landmark study
+conducted by Knut Schmidt-Nielsen revealed about locomotion: 1) Flying costs more energy per meter travelled
+compared to running in similarly sized animals; 2) Animals with smaller body mass typically expend more energy moving
+compared to larger animals; 3) Flying animals tended to be the lightest compared to animals than ran or swam
+ANSWER: ALL
+TOSS-UP
+8) Earth and Space – Short Answer Tropical rainforests contain ultisols and oxisols, which contribute their metals to the
+formation of what clay rich soil rich in iron oxides?
+ANSWER: LATERITE
+BONUS
+8) Earth and Space – Short Answer Identify all of the following three that, when increased, increases permeability: 1)
+Angularity; 2) Packing; 3) Particle size
+ANSWER: 3 ONLY
+TOSS-UP
+9) Energy – Multiple Choice Scientists at Brookhaven national lab have been probing the vibrational structures of
+hydrogen and atomic helium using photoelectron spectroscopy. Which of the following wavelengths of light in meters
+would the scientists most likely use in their studies?
+W) $10^{-15}$
+X) $10^{-12}$
+Y) $10^{-9}$
+Z) $10^{-6}$
+ANSWER: Y) $10^{-9}$
+BONUS
+9) Energy – Short Answer Researchers at Brookhaven National Labs have been using DNA origami to make nanoscale
+superconducting wires. To create DNA origami, linear, single stranded DNA must be circularized and then supercoiled via
+topoisomerases. Identify all of the following three statements that are true of DNA topoisomerases: 1) They are found in
+both eukaryotes and prokaryotes; 2) The DNA polymerase holoenzyme can continue to replicate if topoisomerases are
+knocked out; 3) Topoisomerases bind to single stranded binding proteins to introduce tension in the lagging strand.
+ANSWER: 1 ONLY
+TOSS-UP
+10) Chemistry – Multiple Choice Which of the following statements is NOT true in chemical kinetics?
+W) The half-life of a zeroth-order reaction increases over time
+X) Termolecular reactions are very rare
+Y) For a reaction with negative activation energy, the rate decreases as temperature increases
+Z) The free energy of a transition state is decreased by a catalyst
+ANSWER: W) THE HALF-LIFE OF A ZEROTH-ORDER REACTION INCREASES OVER TIME
+BONUS
+10) Chemistry – Short Answer Gold adopts a face-centered cubic unit cell with an edge length of 4 angstroms. In
+angstroms and simplest radical form, what is the atomic radius of gold?
+ANSWER: $\sqrt{2}$
+TOSS-UP
+11) Math – Short Answer Determine the distance between the focus of the parabola $y = x^{2}$ and the point on the
+parabola with y-coordinate 15.
+ANSWER: 61/4
+BONUS
+11) Math – Short Answer An ant stands on the point (1, 0) on the cartesian point. At each point in time, it moves either
+left or right by one unit with equal probability. What is the probability the ant reaches the origin before the point (3, 0)?
+ANSWER: 2/3
+TOSS-UP
+12) Physics – Multiple Choice According to Wein’s law, which of the following quantities is constant for a black body?
+W) $T^{\lambda_{max}}$ [Temperature to the power of lambda max]
+X) $T/\lambda_{max}$ [Temperature divided by lambda max]
+Y) $\lambda_{max}/T$ [Lambda max divided by Temperature]
+Z) $T\lambda_{max}$ [Temperature times lambda max]
+ANSWER: Z) $T\lambda_{max}$
+BONUS
+12) Physics – Short Answer When the electric field within a diode is strong enough, electrons can tunnel from the
+valence band to the conduction band and leave charge carriers that conduct current in the reverse direction. What is this
+breakdown known as?
+ANSWER: ZENER BREAKDOWN
+TOSS-UP
+13) Biology – Short Answer During the binding of LDL to the LDL receptor, a series of intracellular events leads to
+receptor mediated endocytosis of the LDL. During this process, a triskelion of what protein is present on the vesicle that
+maintains structural integrity?
+ANSWER: CLATHRIN
+BONUS
+13) Biology - Short Answer Identify all of the following 3 traits that distinguish Archaea from Bacteria: 1) Usage of
+methionine as initiator amino acid; 2) Presence of histones in DNA 3) Presence of Circular DNA.
+ANSWER: 1 AND 2
+TOSS-UP
+14) Earth and Space – Short Answer Order the following 3 minerals in order of increasing hardness: 1) Calcite; 2)
+Aragonite; 3) Fluorite.
+ANSWER: 1, 2,3
+BONUS
+14) Earth and Space – Short Answer Identify all of the following three phenomena which are observed in each mineral:
+1) Triboluminescence - diamond; 2) Birefringence - corundum; 3) Asterism - star sapphire.
+ANSWER: 1 AND 3
+TOSS-UP
+15) Energy – Short Answer DOE Researchers at Pacific Northwest National Labs used a binarized neural network to
+model the effects of pruning on plants. They included a parameter that measures the polar transport of which hormone
+produced in the apical bud that is responsible for apical dominance?
+ANSWER: AUXINS
+BONUS
+15) Energy – Short Answer Researchers at Pacific Northwest National Labs have used tandem mass spectrometry to
+detect post translational modifications to proteins in those with glioblastoma to try and determine a proximate cause for
+the cancer. These modifications included acetylation which was previously limited only to histones. In histones, what
+amino acid is acetylated by histone acetyltransferase?
+ANSWER: LYSINE
+TOSS-UP
+16) Chemistry – Short Answer What is the molecular geometry of the central xenon atom in $\text{XeO}_{3}\text{F}_{2}$?
+ANSWER: TRIGONAL BIPYRAMIDAL
+BONUS
+16) Chemistry – Short Answer Order the following three orbitals in increasing electronegativity in oxygen: 1) s; 2) sp;
+3) $\text{sp}^{3}$.
+ANSWER: 3, 2, 1
+TOSS-UP
+17) Math – Multiple Choice The points A, B, C, and D lie on a line in that order. Of all line segments with these four
+points as endpoints, if AB is the shortest such segment, which of the following must be true?
+W) BD > AC
+X) BC > AB + CD
+Y) AC > CD
+Z) BC > CD
+ANSWER: W) BD > AC
+BONUS
+17) Math – Short Answer What is the image of the point (1, 2) if it is rotated 60° about the origin?
+ANSWER: $(\frac{1}{2} - \sqrt{3}, 1 + \frac{\sqrt{3}}{2})$
+TOSS-UP
+18) Physics – Multiple Choice An object is placed at the focal point of a biconcave lens. Which of the following is true
+about the image that is produced?
+W) Diminished and upright
+X) Magnified and upright
+Y) Diminished and inverted
+Z) Magnified and inverted
+ANSWER: W) DIMINISHED AND UPRIGHT
+BONUS
+18) Physics – Multiple Choice Which of the following temperatures in degrees celsius for the cold and hot reservoirs of
+an ideal refrigerator, respectively, will result in the highest coefficient of performance?
+W) 50, 100
+X) 50, 150
+Y) 100, 150
+Z) 100, 200
+ANSWER: Y) 100, 150
+TOSS-UP
+25) Biology – Short Answer At resting membrane potential, which ion has the greatest permeability?
+ANSWER: POTASSIUM (ACCEPT: $\text{K}^{+}$)
+BONUS
+25) Biology – Multiple Choice Which of the following best explains the lack of disulfide bonds within the cell
+environment?
+W) They contain a highly oxidizing environment which precludes formation of disulfide bonds
+X) They contain a highly reducing environment which precludes formation of disulfide bonds
+Y) The cysteine residues are not located near each other for proteins in the cell
+Z) The cysteines are all oxidized to cystin, thus not able to form disulfide bonds
+ANSWER: X) THEY CONTAIN A HIGHLY REDUCING ENVIRONMENT WHICH PRECLUDES FORMATION OF
+DISULFIDE BONDS

@@ -52,7 +52,7 @@ inner folder with the same name. Add a row for every folder you import.
 | Deadbird | Deadbird |
 | ICSBT1 / ICSBT2 / ICSBT3 Packets [PUBLIC RELEASE] | ICSBT1 2024, ICSBT2 2025, ICSBT3 2026 |
 | LOST1 | LOST1 2020 |
-| LOST2 | **removed**: a scanned packet, read by OCR, not reliable. Don't import it again. |
+| LOST2 (web: oly.mehvix.com `LOST/LOST 2`, 2026-12-04) | LOST2 2021: a scanned packet, so OCR (`ocr_scan.py`) then every page proofread by hand against the scan (owner asked for it, 2026-12-04; an earlier plain OCR import had been removed). The proofread text and the dropped / fixed questions are in `importer/lost2/`; the 42 visual bonuses' pictures were cut from the round 11-13 slide PDFs |
 | LOST3 | LOST3 2026 |
 | Lexington 2021 | Lexington 2021 |
 | NSBA1 / NSBA2 / NSBA 4 | NSBA1 2022, NSBA2 2023, NSBA4 2026 |
@@ -92,7 +92,7 @@ inner folder with the same name. Add a row for every folder you import.
 | TOMB | TOMB 2026 (math only; 12 visual bonuses whose `.ibp` files link their pictures in `IMAGE:` lines, downloaded by hand) |
 | web: oly.mehvix.com `Winter + Summer Tournament/CCWT` (2026-12-04) | Discord Winter (6 more team packets; rounds by team, two renamed from joke team names: "Editors 2", "Kids 2") |
 | web: oly.mehvix.com `Winter + Summer Tournament/Summer` | Discord Summer 2019 (Semifinal 2, Round 2) |
-| web: oly.mehvix.com `Random Stuff`, `Round Share/David Rounds`, `Round Share/Stuy`, `CCWTWO/First Drafts` | Roundshare Archive (name guessed; rounds named by source: "DVHS Set 2 R2", "LASA 2013 Set A", "MHS 2020 Spring R3"...). Not imported: `Random Stuff/CSUB` and `NESB` (DOE-written regional and national rounds), `LOST/LOST 2` (scan) |
+| web: oly.mehvix.com `Random Stuff`, `Round Share/David Rounds`, `Round Share/Stuy`, `CCWTWO/First Drafts` | Roundshare Archive (name guessed; rounds named by source: "DVHS Set 2 R2", "LASA 2013 Set A", "MHS 2020 Spring R3"...). Not imported: `Random Stuff/CSUB` and `NESB` (DOE-written regional and national rounds); `LOST/LOST 2` became LOST2 2021 (row above) |
 | web: isobowl.com API, ISOBowl Invitational HS RR1 | ISOBowl 2026 (the only public round so far) |
 | Edited (ESBOT 2022 upload, 2026-12-04) | nothing new: these are the `PDFs/Edited` packets already in the bank as Enloe 2022 (ESBOT is Enloe's tournament) |
 
