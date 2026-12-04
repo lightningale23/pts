@@ -708,6 +708,10 @@ Review tab).
   aren't IMPORTED.md rows, so pass them as paths with `--comp sb`. OSB: only text PDFs are re-read
   (`osb_reader.py`); nothing was left out of them, and Word team sheets / scans are skipped.
   Placement only uses bank rows of the folder's own sets (repeats live under other sets).
+- `imported_folders()` reads only the set names from an IMPORTED.md row: notes in brackets or after ";" are dropped,
+  and a row is skipped only when it starts with removed / not imported / not packets / nothing new or says all repeats
+  (before 2026-12-04 Roundshare's "Princess Anne rounds removed" note made the whole folder skipped).
+  `more packets.zip` holds the LOST3 MS, NCB open division and TOMB folders: extract it and pass the folders as paths.
 - 2026-11-11: `importer/visual_bonuses.py` took the 294 visual bonuses it found pictures for out
   of the queue (444 left: 81 visual whose packets have no pictures, 18 image questions, the rest
   as above).
@@ -814,15 +818,24 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
   DE9 `1cnd7vo` (a video), Berkeley Fall 2023 `1adep69` (no slide in the Round 14 deck), SMH 2024
   `3hu2lv`. The owner hasn't decided whether to hide or drop them. The rest were moved to
   `data/visual-bonuses.csv` with pictures (see Visual bonuses).
-- Missing question numbers (sweep of 2026-11-21, every set re-read against the packets): what's left
-  is explained, not lost. Most are repeats (merge skips a question already in the bank, often from
+- Missing question numbers (sweeps of 2026-11-21 and 2026-12-04, every set re-read against the packets): what's left
+  is explained, not lost; the 12-04 sweep found nothing new to add. A number that looks missing on the site is often a
+  **General Science** question: in the bank but hidden (`CONFIG.excludeSubjects`), ~580 rows, mostly real science in a
+  theme slot (Prometheus 2022/2023 every 6th number, BASED 90, CLASH 49 / MS 28, BASH 21, BUMS 18 jokes, NSI 7); the
+  owner hasn't decided whether to move them to their real subjects like DASONI's Energy (report #41).
+  Toss-up-only rounds, so every bonus is "missing": THUMB 2025 (released that way), ESS 2024/ESS2 2025 RR, NCB 2026 and
+  NCB2 2026 RR, Lexington Biology Bowl RR, MIT 2022 Tiebreaks, NSBA1/NSBA2 Combine, Enloe Seeding. Packets that print
+  a question twice leave a gap where the copy was (BTHS RR3 #8-9 = #3-4, LOST3 MS DE6 T14/T19 = DE5, DASONI 2's
+  unnumbered replacement list); unfilled template slots ("Your bonus question goes here": Lexington 2021 R4 B11,
+  Roundshare Lexington R1 #19); Iolani 2024 replacement slots every 5th number are blank in the packet; WSBT Playoff 5 T3
+  lost its whole equation in the PDF. Most are repeats (merge skips a question already in the bank, often from
   another tournament: WSBT 2023 reused SSBT, CSBL 2 Rounds 1-3 are Deadbird / NNHS 2021 rounds, Packets
   2026 reuses its own packets). Also by design: no bonus after a General Science / tiebreak toss-up
   (BASED B24, BUMS, NSI B20); DVMS "Round N Supplemental" rounds only have #19-23; packet slips (ESBOT DE12
   and WSBT Finals 2 have no bonus 19 / 18-19; MSJ R1's two unnumbered toss-ups are #18-19 with no
   bonus). Still open: visual bonuses whose released packet has no picture (SBST Spring, SBSTWO, NCB
-  DE6, ICSBT1 DE6, Texas Finals 1 #3, SSBT Playoff 4 #21 is only a link) and LOST3's 18 image
-  questions (`.ibp`, no pictures). Packets often print a bonus as "TOSS-UP" or with the wrong number;
+  DE6, ICSBT1 DE6, Texas Finals 1 #3, SSBT Playoff 4 #21 is only a Google Drive link) and LOST3's 18 / LOST3 MS's 19
+  image questions (`.ibp`, no picture links, unlike TOMB's). Packets often print a bonus as "TOSS-UP" or with the wrong number;
   check the order in the packet (the second question after an answer is the bonus).
   OSB gaps (Blue Heron, Lake Sturgeon team sheets, NOSB 1999 scan) were left as they are: those
   files were imported by hand, skipping repeats and questions with doubtful answers ("What animals

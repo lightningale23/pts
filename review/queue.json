@@ -1766,44 +1766,6 @@
 "text": "BONUS\n3) Inorganic Chemistry, Visual Bonus, Short Answer - The Fischer Group at Berkeley\nis using gold complexes to form NHC-Au-NHC Kagome Lattices. In the image\ndisplayed above we can see one such example of a NHC-gold complex. Answer the\nfollowing two questions about the complex above.\n1) What is the oxidation state of gold in this compound?\n2) The C in NHC refers to what functional group in the molecule?\nAnswer:"
 },
 {
-"rid": "72eca67b4b",
-"comp": "sb",
-"reason": "picture-math",
-"problems": [],
-"source": {
-"folder": "NCB 2026 Packets",
-"file": "NCB 2026 Packets/Round Robin/NCB RR1.docx",
-"round": "RR1",
-"num": 12,
-"type": "TOSS-UP",
-"pages": [
-2,
-3
-]
-},
-"row": {
-"set": "NCB 2026",
-"year": "2026",
-"level": "HS",
-"round": "RR1",
-"num": "12",
-"type": "TOSS-UP",
-"subject": "Chemistry",
-"format": "Short Answer",
-"question": "Which of the following properties increases with molality in water?\nW) Freezing Point\nX) Vapor Pressure\nY) Boiling Point\nZ) None of the above",
-"w": "",
-"x": "",
-"y": "",
-"z": "",
-"answer": "Y) Boiling Point",
-"accept": "",
-"reject": "",
-"notes": "writer: Abhinav Senthil"
-},
-"img": "img/72eca67b4b.webp",
-"text": "12) General Chemistry, Short Answer – Which of the following properties increases\nwith molality in water?\nW) Freezing Point\nX) Vapor Pressure\nY) Boiling Point\nZ) None of the above\nAnswer: Y) Boiling Point [Abhinav Senthil]"
-},
-{
 "rid": "326feab463",
 "comp": "sb",
 "reason": "unread",
@@ -2032,45 +1994,6 @@
 },
 "img": "img/43081cef1b.webp",
 "text": "BONUS\n4) MATH Short Answer Which of the following fractal curves is not a space-filling curve?\nW) Hilbert curve\nX) Moore curve\nY) Koch [Read: COKE] curve\nZ) Gosper curve\nANSWER: Y) KOCH CURVE"
-},
-{
-"rid": "8473021011",
-"comp": "sb",
-"reason": "long-answer",
-"problems": [
-"very long answer (possible stray text): Z) As the triphosphate group of the dNTP is on the 5’ carbon, proofreading and r..."
-],
-"source": {
-"folder": "2023-2024 Roundshare",
-"file": "2023-2024 Roundshare/2023 Roundshare, 5th grouping/CCA Nationals RR Round 5.docx",
-"round": "Round 5",
-"num": 21,
-"type": "BONUS",
-"pages": [
-16
-]
-},
-"row": {
-"set": "Roundshare 2024",
-"year": "2024",
-"level": "HS",
-"round": "CCA R5",
-"num": "21",
-"type": "BONUS",
-"subject": "Biology",
-"format": "Short Answer",
-"question": "Which of the following best describes why DNA polymerase formation of the phosphodiester bond only acts in the 5’ (read: five prime) to 3’ direction?\nW) DNA Primases can only transcribe in the 5’ to 3’ direction, thus DNA polymerase directionality follows accordingly.\nX) Adding bases in the opposite direction would require the use of ATP, which is a ribonucleotide.\nY) The magnesium ion pair in DNA polymerases favors catalysis of the addition of nucleotides in 5’ to 3’ direction by selectively pulling electrons away from the oxygen of the triphosphate of the dNTP.\nZ) As the triphosphate group of the dNTP is on the 5’ carbon, proofreading and repair is only possible when the energy source is derived from the added nucleotide.",
-"w": "",
-"x": "",
-"y": "",
-"z": "",
-"answer": "Z) As the triphosphate group of the dNTP is on the 5’ carbon, proofreading and repair is only possible when the energy source is derived from the added nucleotide.",
-"accept": "",
-"reject": "",
-"notes": ""
-},
-"img": "img/8473021011.webp",
-"text": "BONUS\n21) BIOLOGY Short Answer Which of the following best describes why DNA polymerase\nformation of the phosphodiester bond only acts in the 5’ (read: five prime) to 3’ direction?\nW) DNA Primases can only transcribe in the 5’ to 3’ direction, thus DNA polymerase\ndirectionality follows accordingly.\nX) Adding bases in the opposite direction would require the use of ATP, which is a\nribonucleotide.\nY) The magnesium ion pair in DNA polymerases favors catalysis of the addition of nucleotides\nin 5’ to 3’ direction by selectively pulling electrons away from the oxygen of the triphosphate of\nthe dNTP.\nZ) As the triphosphate group of the dNTP is on the 5’ carbon, proofreading and repair is only\npossible when the energy source is derived from the added nucleotide.\nANSWER: Z) As the triphosphate group of the dNTP is on the 5’ carbon, proofreading and\nrepair is only possible when the energy source is derived from the added nucleotide."
 },
 {
 "rid": "dce30874f3",

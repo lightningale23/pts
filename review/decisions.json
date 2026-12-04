@@ -6309,5 +6309,55 @@
   "note": "question is about an audio clip",
   "comp": "sb",
   "at": "2026-11-21T09:30:00.000Z"
+ },
+ "72eca67b4b": {
+  "action": "add",
+  "row": {
+   "set": "NCB 2026",
+   "year": "2026",
+   "level": "HS",
+   "round": "RR1",
+   "num": "12",
+   "type": "TOSS-UP",
+   "subject": "Chemistry",
+   "format": "Multiple Choice",
+   "question": "Which of the following properties increases with molality in water?",
+   "w": "Freezing Point",
+   "x": "Vapor Pressure",
+   "y": "Boiling Point",
+   "z": "None of the above",
+   "answer": "Y) Boiling Point",
+   "accept": "",
+   "reject": "",
+   "notes": "writer: Abhinav Senthil"
+  },
+  "comp": "sb",
+  "at": "2026-12-04T06:00:00.000Z",
+  "note": "added by Claude (missing-question sweep): options were in the question text"
+ },
+ "8473021011": {
+  "action": "add",
+  "row": {
+   "set": "Roundshare 2024",
+   "year": "2024",
+   "level": "HS",
+   "round": "CCA R5",
+   "num": "21",
+   "type": "BONUS",
+   "subject": "Biology",
+   "format": "Multiple Choice",
+   "question": "Which of the following best describes why DNA polymerase formation of the phosphodiester bond only acts in the 5’ (read: five prime) to 3’ direction?",
+   "w": "DNA Primases can only transcribe in the 5’ to 3’ direction, thus DNA polymerase directionality follows accordingly",
+   "x": "Adding bases in the opposite direction would require the use of ATP, which is a ribonucleotide",
+   "y": "The magnesium ion pair in DNA polymerases favors catalysis of the addition of nucleotides in 5’ to 3’ direction by selectively pulling electrons away from the oxygen of the triphosphate of the dNTP",
+   "z": "As the triphosphate group of the dNTP is on the 5’ carbon, proofreading and repair is only possible when the energy source is derived from the added nucleotide",
+   "answer": "Z) As the triphosphate group of the dNTP is on the 5’ carbon, proofreading and repair is only possible when the energy source is derived from the added nucleotide",
+   "accept": "",
+   "reject": "",
+   "notes": ""
+  },
+  "comp": "sb",
+  "at": "2026-12-04T06:00:00.000Z",
+  "note": "added by Claude (missing-question sweep): options were in the question text"
  }
 }

@@ -145,7 +145,16 @@ def imported_folders():
         if not m or m.group(1) in ('Folder or zip', 'Folder or file') or set(m.group(1)) <= set('-'):
             continue
         cell, sets = m.group(1).replace('`', ''), m.group(2)
-        skip = bool(re.search(r'removed|not imported|not packets|nothing new|all repeats', sets, re.I))
+        # Skipped rows say so first ("**removed**: ...", "not imported: ...") or are all repeats / nothing new;
+        # a note later in the cell ("Princess Anne rounds removed") doesn't make the folder skipped.
+        skip = bool(re.match(r'\W*(?:removed|not imported|not packets|nothing new)', sets, re.I)
+                    or re.search(r'all repeats|nothing new\)', sets, re.I))
+        while True:   # notes in brackets go (innermost first), then anything after ";" or ". Skipped:"
+            s2 = re.sub(r'\s*\((?!MS\)|first batch\))[^()]*\)', '', sets)
+            if s2 == sets:
+                break
+            sets = s2
+        sets = re.split(r';|\.\s+Skipped:', sets)[0]
         names = {n.strip() for n in cell.split(' / ')} | {re.sub(r'\s*\(.*$', '', n).strip() for n in cell.split(' / ')}
         set_names = [re.sub(r'\s*\((?:MS|first batch)\)|\*', '', s).strip() for s in re.split(r',\s*(?![^()]*\))', re.sub(r'\(rounds named.*?\)', '', sets))]
         for n in names:
