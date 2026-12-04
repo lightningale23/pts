@@ -6,7 +6,7 @@ no accounts, no server of its own. Every question lives in CSV files in this rep
 
 ## What's on the site
 
-**Questions.** About 45,500 Science Bowl questions from 85+ sets, 437 visual bonuses with their
+**Questions.** About 47,000 Science Bowl questions from 89 sets, 437 visual bonuses with their
 pictures, and about 2,500 Ocean Science Bowl questions. The SB / OSB switch at the top picks the
 competition; each keeps its own settings, stats and scoring (OSB: 4 a toss-up, 6 a bonus, −4 a neg).
 

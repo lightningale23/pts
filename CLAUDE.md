@@ -74,7 +74,7 @@ entry and once as a reworded commit line):
 | `rate.html`, `js/rate.js` | Unlinked difficulty grid: a question per subject per 0.25 of rating, marked easier / OK / harder (see Difficulty) |
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
-| `data/questions.csv` | Science Bowl bank (~45k questions, ~87 sets) |
+| `data/questions.csv` | Science Bowl bank (~47k questions, ~89 sets) |
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.6k) |
 | `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
@@ -761,9 +761,11 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
 - **Don't import the official DOE National Science Bowl sample sets** (owner, 2026-12-04): the HS and MS "Sample
   Questions" sets on science.osti.gov (also mirrored on ISOBowl) are almost all not in the bank, and stay out.
 - Where else packets are (2026-12-04 web search): scibowl.stanford.edu/tournaments (the current list, with packet
-  links), the old Prometheus archive now at oly.mehvix.com (`file_structure.js` lists its PDFs; everything there is in
-  the bank except old NSB national rounds "NESB", "CSUB", single practice rounds, David/MHS rounds, CCWT/Summer
-  rounds), and isobowl.com (`/api/tournaments`, then `/api/tournaments/<_id>/rounds`; many rounds still sealed).
+  links), the old Prometheus archive now at oly.mehvix.com (`file_structure.js` lists its PDFs; all in the bank now, except
+  LOST 2 (a scan) and "CSUB" / "NESB", DOE-written regional and national rounds, left out like the DOE sample sets), and
+  isobowl.com (`/api/tournaments`, then `/api/tournaments/<_id>/rounds` and `.../rounds/<n>/questions`, JSON with
+  `$$` math; rounds marked `sealed` aren't public yet: ISOBowl 2026 has only RR1, its RISE division's RR1 is the same).
+  Web imports have no packet folder, so review_queue / visual_bonuses don't apply to them (IMPORTED.md lists them).
 - Answer lines come in many spellings (ANSWR, ANWER, "ANSWER X)", "Answer-", "[ANSWER] 180", all-caps "ANSWER 2, 3, 1");
   `ANSWER_RE` in `packet_reader.py` (and `ANSWERISH` in `review_queue.py`) takes them all. A missed one ends up
   glued to choice Z or the question text with no answer.
