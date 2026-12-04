@@ -1,0 +1,319 @@
+LOST ROUND 12
+TOSS-UP
+1) Physics – Short Answer In band theory, the nearly free electron approximation is required for the assumption that
+periodic wavefunctions of these electrons have a constant wave shift. This is an application of which theorem that states
+that solutions to the Schrodinger equation with periodic potentials can be modeled by a periodic function?
+ANSWER: BLOCH’S THEOREM
+VISUAL BONUS
+1) Physics – Short Answer Depicted in the image is a certain low energy solid state crystal and a corresponding detector
+reading that confirms the existence of certain quasiparticles within the crystal. Answer the following three questions
+concerning this crystal:
+1. The quasi particles in this crystal exhibit a high degree of mobility partly due to the chiral nature of the
+excitations. This is because it is an example of what type of fermion?
+2. Researchers discovered that this metal may yield photocurrent efficiency exceeding what classical limit describing
+the maximum energy obtained by a PN junction from a photon?
+3. These quasiparticles due to the nature of their chirality are not described by the Dirac spinor. Identify all of the
+following particles that are defined by the Dirac spinor: 1) $\text{Z}_{0}$ boson; 2) Neutrino; 3) Muon.
+ANSWER: 1) WEYL FERMION; 2) SHOCKLEY-QUEISSER LIMIT; 3) 2 AND 3
+TOSS-UP
+2) Energy – Multiple Choice Scientists at Lawrence Livermore National Laboratory are engineering safeguards for
+genetically engineered microbes. To prevent mutations in genetically modified genes, scientists are utilizing overprinting,
+a phenomenon where two genes share parts of the same coding sequence. How does overprinting prevent the spread of
+mutant synthetic genes?
+W) Neutral mutation in one gene can become deleterious in another
+X) Sequences in overlapping genes upregulate DNA repair systems
+Y) Mutations in one gene prevents RNA polymerase from properly transcribing other genes
+Z) Synthetic overlapping genes require synthetic amino acids to function
+ANSWER: W) NEUTRAL MUTATION IN ONE GENE CAN BECOME DELETERIOUS IN ANOTHER
+VISUAL BONUS
+2) Energy – Short Answer Scientists at Lawrence Berkeley National Lab have been studying many different diseases of
+the brain and their effects on the midbrain. Shown on the right is a diagram of the midbrain and on the left, aggregates of
+lewy bodies in this disease. Answer the following three questions:
+1. What is the name of the black region labeled A?
+2. What pigment is responsible for this black color?
+3. The aggregates of lewy bodies are found in which disorder?
+ANSWER: 1) SUBSTANTIA NIGRA; 2) MELANIN; 3) PARKINSON’S
+TOSS-UP
+3) Chemistry – Short Answer Order the following three lewis acids in increasing strength: 1) Boron trifluoride; 2)
+Boron trichloride; 3) Boron tribromide.
+ANSWER: 2, 1,3
+BONUS
+3) Chemistry – Short Answer Iron (II) iodide is treated with stoichiometric amounts of carbon monoxide followed by
+metallic copper. The resulting liquid product is then photolyzed to yield a product accompanied by offgassing, which
+when purified appears as a non-volatile orange solid. Answer the following three questions about this synthesis route:
+1. What is the empirical formula of the liquid product?
+2. What is the empirical formula of the orange solid?
+3. The ultraviolet photolysis of the orange solid produces a new compound accompanied by the same amount of
+offgassing. How many distinct carbon-13 NMR signals does the new compound have?
+ANSWER: 1) $\text{Fe(CO)}_{5}$; 2) $\text{Fe}_{2}\text{(CO)}_{9}$; 3) 5
+TOSS-UP
+4) Biology – Multiple Choice Benzodiazepines and barbiturates are commonly prescribed for sleep because they are
+agonists for which of the following neurotransmitters?
+W) Orexin
+X) Incretin
+Y) GABA
+Z) Serotonin
+ANSWER: Y) GABA
+BONUS
+4) Biology – Short Answer Identify all of the following three statements that are true of protein sequencing: 1) Edman
+degradation proceeds from the N to the C terminus; 2) Tandem MS sequencing uses the overlap of y-ions and ionized
+amino acid masses to determine the order of proteins; 3) De-novo synthesis may be utilized to detect a protein’s three
+dimensional structure through extrapolation of it’s sequence.
+ANSWER: ALL
+TOSS-UP
+5) Math – Multiple Choice Which of the following best describes the graph of the equation $x^{3} + y = x + y^{3}$?
+W) An ellipse
+X) A hyperbola
+Y) A nonlinear segment
+Z) A linear segment
+ANSWER: W) AN ELLIPSE
+VISUAL BONUS
+5) Math – Short Answer In the image shown, triangle ABC has AB = 5, BC = 6, and AC = 7. If M is the midpoint of BC,
+what is the length of segment MN?
+ANSWER: 15/7
+TOSS-UP
+6) Earth and Space – Short Answer Identify all of the following three statements concerning the Laramide orogeny
+which are true: 1) It occurred in the Western United States 2) It is associated with low angle subduction 3) It significantly
+affected North American basement rocks.
+ANSWER: ALL
+VISUAL BONUS
+6) Earth and Space – Short Answer Label X shows the Davidson current, which reverses seasonally. Answer the
+following 3 questions:
+1. Identify the season in figure A
+2. Identify the general term for the circular currents found at Y
+3. Which explains why there is no coastal Jet observed in figure A?
+W) Weakened prevailing northerly winds
+X) Prevalence of Santa Ana winds
+Y) Consistent thermal inversions
+Z) Increased Ekman transport
+ANSWER: 1) WINTER; 2) EDDY CURRENTS; 3) W) WEAKENED PREVAILING NORTHERLY WINDS
+TOSS-UP
+7) Physics – Short Answer What rule in quantum mechanics mathematically describes the probability of the transition
+per unit time from an energy eigenstate to a continuum of energy eigenstates?
+ANSWER: FERMI’S GOLDEN RULE
+BONUS
+7) Physics – Short Answer A long solenoid encloses a coaxial circular insulator with a constant surface charge density.
+The disk is placed at the center of the solenoid on axles of negligible mass that allows the disk to rotate without friction.
+With the system initially at rest, the current in the solenoid is then steadily increased from 0 to a constant value I. Identify
+all of the following quantities that, if doubled, would double the final angular momentum of the disk: 1) Surface charge
+density on the disk; 2) Rate of current increase; 3) Mass of the disk.
+ANSWER: 1 ONLY
+TOSS-UP
+8) Energy – Short Answer Scientists at Ames National Lab have worked extensively on modelling the energy of the
+surface of nanoparticle catalysts. The free energy of the surface of a nanoparticle catalyst acting as a multi-phase interface
+can be expressed using what equation from fluid mechanics?
+ANSWER: YOUNG LAPLACE
+BONUS
+8) Energy – Short Answer Scientists at the SLAC National Accelerator Lab are using the Stanford Synchrotron
+Radiation Lightsource to study the structures of proteins associated with coronaviruses, including COVID-19. In their
+experiments using free-electron lasers, the laser’s light can be scattered off the stored electron beam to produce
+synchrotron radiation. Identify all of the following three statements that are true about these set-ups: 1) The wavelength of
+scattered light increases; 2) The energy of an impacted electron in the beam increases; 3) The synchrotron radiation field
+is isotropic to an observer in the electron beam.
+ANSWER: NONE
+TOSS-UP
+9) Chemistry – Multiple Choice Which of the following pericyclic reactions is a sigmatropic reaction?
+W) Rearrangement of 1,4 cyclohexadiene under UV light
+X) Cyclization of an azide and an alkyne thermally
+Y) Rearrangement of 1,5 hexadiene thermally
+Z) Cyclization of 1,3 butadiene under UV light
+ANSWER: Y) REARRANGEMENT OF 1,5 HEXADIENE THERMALLY
+VISUAL BONUS
+9) Chemistry – Short Answer Identify all of the following three reactions that could have produced a compound with
+the infrared spectrum shown in the image: 1) Treating benzaldehyde with a mixture of nitric and sulfuric acid; 2) Treating
+acetic acid with diazomethane; 3) Treating nitromethane with formaldehyde under basic conditions followed by an acidic
+work-up.
+ANSWER: 1 ONLY
+TOSS-UP
+10) Biology – Multiple Choice A new recessive mutation in a large population confers an increased fitness to an
+individual. Assuming no genetic drift, the frequency of this allele will do which of the following?
+W) Initially increase rapidly, then increase slowly
+X) Initially increase slowly, then increase rapidly
+Y) Increase slowly
+Z) Increase rapidly
+ANSWER: X) INITIALLY INCREASE SLOWLY, THEN INCREASE RAPIDLY
+VISUAL BONUS
+10) Biology – Short Answer Shown in the image is a cross section of the cochlea. Answer the following three questions
+concerning the cochlea:
+1. Give the names of A and B, which correspond to the canals connected to the oval window and round window
+respectively
+2. Give the name of the organ labeled C
+3. Give the name of the fluids that flow through the canals in A and C respectively.
+ANSWER: 1) A IS SCALA VESTIBULI; B IS SCALA TYMPANI; 2) ORGAN OF CORTI; 3) PERILYMPH AND
+ENDOLYMPH
+TOSS-UP
+11) Math – Short Answer A square lies somewhere on the (x, y) plane. If the x-coordinates of its vertices are 1, 2, 3,
+and 4 in some order, what is the area of the square?
+ANSWER: 5
+BONUS
+11) Math – Short Answer A hilly surface has its elevation defined by the equation $z = x^{2} + xy^{2}$. A hiker begins from
+the origin and follows a path defined by the equation $y = x$. What is the slope of the hill being climbed by the hiker when
+he reaches the point (1, 1)?
+ANSWER: $\frac{5\sqrt{2}}{2}$
+TOSS-UP
+12) Earth and Space – Short Answer The Eddington valve or Kappa mechanism governs the contraction and expansion
+of stars belonging to what region of the HR diagram?
+ANSWER: INSTABILITY STRIP
+VISUAL BONUS
+12) Earth and Space – Short Answer Shown in the image are three mineral specimens. Specimen B is found in
+meteorites and refers to the crystals. Answer the following three questions concerning the specimens in the image:
+1. Order the specimens from first to last to crystallize in a cooling magma
+2. Which specimen is a tectosilicate?
+3. Which specimen is an inosilicate?
+ANSWER: 1) B, C, A; 2) A; 3) C
+TOSS-UP
+13) Physics – Short Answer Identify all of the following three four-vectors that have constant norm: 1) Four-velocity; 2)
+Four-acceleration; 3) Four-momentum.
+ANSWER: 1 AND 3
+VISUAL BONUS
+13) Physics – Multiple Choice The electromagnetic field tensor is used in special relativity to describe electric and
+magnetic fields as a unified object. Which of the following is false regarding this tensor?
+W) It is antisymmetric rank-2 tensor
+X) It has six independent components
+Y) Its components are invariant under Lorentz transformations
+Z) It can be derived from only the electromagnetic four-potential
+ANSWER: Y) ITS COMPONENTS ARE INVARIANT UNDER LORENTZ TRANSFORMATIONS
+TOSS-UP
+14) Energy – Short Answer Scientists at Oak Ridge National Lab used Raman spectroscopy to analyze the structures of
+different polymorphs of antimony oxide. Their technique relies on the inelastic scattering of infrared light by acoustic
+modes in the crystal. What type of scattering is this best characterized as?
+ANSWER: BRILLOUIN
+VISUAL BONUS
+14) Energy – Short Answer Shown in the image is a visual representation of J1216+0709, the first discovered triple
+lobed radio galaxy by the very large array. Answer the following three questions: 1) What model is used to describe double
+lobed radio galaxies?; 2) J1216 is a general example of what type of galaxy with a supermassive black hole and an
+accretion disk at the center emitting radiation; 3) The general ionization state of the gas can be related to the temperature
+and pressure of stars in this galaxy by what equation?
+ANSWER: 1) DOUBLE EXHAUST MODEL; 2) ACTIVE GALACTIC NUCLEUS; 3) SAHA IONIZATION
+EQUATION
+TOSS-UP
+15) Chemistry – Multiple Choice In nitrobenzene, which of the following substituents placed at what position relative to
+the nitro group would activate the ring most towards nucleophilic aromatic substitution, respectively?
+W) Fluoride, ortho
+X) Fluoride, meta
+Y) Chloride, ortho
+Z) Chloride, meta
+ANSWER: W) FLUORIDE, ORTHO
+VISUAL BONUS
+15) Chemistry – Short Answer Shown in the image is the undoped unit cell of a high-temperature superconducting
+lanthanum cuprate, with each atom shown in the key. Answer the following two questions about this cuprate:
+1. What is the empirical formula of the lanthanum cuprate shown?
+2. What is the average oxidation state of lanthanum in the cuprate?
+ANSWER: 1) $\text{La}_{2}\text{CuO}_{4}$; 2) +3
+TOSS-UP
+16) Biology – Short Answer Adrenocorticotropic hormone (ACTH) and melanocyte-stimulating hormone (MSH) are both
+derived from what polypeptide precursor?
+ANSWER: POMC
+BONUS
+16) Biology – Short Answer Identify all of the following three statements that are true of the sleep cycle: 1) K complexes
+are large amplitude waves; 2) Sleep spindles occur in N2 sleep; 3) $\text{O}_{2}$ consumption is higher in
+paradoxical sleep than NREM sleep.
+ANSWER: ALL
+TOSS-UP
+17) Math – Short Answer Suppose a and b are real numbers such that log(a) and log(b) are both irrational. Which of
+the following must also be irrational?
+W) log(a) + log(b)
+X) log(a) – log(b)
+Y) log(a) x log(b)
+Z) log(a) + log(b)
+ANSWER: Y) log(a) x log(b)
+BONUS
+17) Math – Short Answer A tetrahedron with side length 4 has small tetrahedra of side length I cut off each of its
+vertices. How many space diagonals does the resulting solid have?
+ANSWER: 12
+TOSS-UP
+18) Earth and Space – Short Answer Identify all of the following three statements concerning coastal polynyas which
+are true: 1) They are driven by katabatic winds; 2) Coastal polynyas disrupt sca ice formation; 3) Antarctic polynyas
+form the Antarctic Bottom Water.
+ANSWER: 1 AND 3
+VISUAL BONUS
+18) Earth and Space – Short Answer Answer the following two questions concerning the three specimen shown:
+1. Identify specimens A, B, and C.
+2. Order specimens A B and C in order of decreasing temperature of formation
+ANSWER: 1) A IS DENDRITE, B IS COLUMN, C IS NEEDLE; 2) C, B, A
+TOSS-UP
+19) Physics – Multiple Choice Which of the following explains the limited range of the weak force?
+W) Weak isospin is limited to the inside of hadrons
+X) CP violation can only take place at small scales
+Y) The W and Z bosons have significant mass
+Z) Charged current interactions require the presence of a quark
+ANSWER: Y) THE W AND Z BOSONS HAVE SIGNIFICANT MASS
+BONUS
+19) Physics – Short Answer Indicate all of the following that are true of Einstein coefficients for atomic emission and
+absorption: 1) The coefficient for spontaneous emission is equal to the coefficient for absorption; 2) Stimulated emission
+requires a population inversion; 3) The ratio between the A and B coefficients is determined by Planck’s law.
+ANSWER: 3 ONLY
+TOSS-UP
+20) Energy – Short Answer Scientists at Ames National Lab have been researching a specific class of alloys for their
+unusual properties, including a high resistance to both corrosion and oxidation as well as forming from five or more
+metals. What quantity for the mixing of these alloys is high, allowing for these unique and interesting properties?
+ANSWER: ENTROPY
+VISUAL BONUS
+20) Energy – Short Answer Shown in the image is a depiction of a catalytic triad in the chymotrypsin enzyme. Answer
+the following three questions concerning this diagram:
+1. What term is given to the positively charged hole labeled A that stabilizes the tetrahedral intermediate via a
+hydrogen bond from glycine?
+2. Identify which amino acid acts as the nucleophile in this image.
+3. A low barrier hydrogen bond compresses the interaction between aspartate and histidine. Based on your answer in
+the previous question is the pKa of histidine raised, lowered, or unchanged by this bond?
+ANSWER: 1) OXYANION HOLE; 2) SERINE; 3) RAISED
+TOSS-UP
+21) Chemistry – Short Answer What class of diagrams can be used to predict the absorption spectra of transition metal
+complexes by plotting the absorption energy against the crystal field energy for various d metal counts?
+ANSWER: TANABE-SUGANO
+VISUAL BONUS
+21) Chemistry – Short Answer Cyclopentadiene’s ions possess unique properties. Answer the following three questions
+about the chemistry of cyclopentadiene related compounds:
+1. Identify the 1,3 cyclopentadienyl dication as aromatic, anti-aromatic, or non-aromatic.
+2. A transition metal forms a stable metallocene complex with one cyclopentadienyl ligand and one cyclopentadiene
+ligand. How many valence electrons does the transition metal contribute to ligand-metal bonding in the complex?
+3. By letter, identify which of the four splitting diagrams shown represents the crystal field splitting in the stable
+metallocene complex.
+ANSWER: 1) NON-AROMATIC; 2) 8; 3) W
+TOSS-UP
+22) Biology – Short Answer In animals, acetyl-coA cannot be anabolically converted to carbohydrates. In plants
+however, what cycle operates to convert acetyl-coA into succinate to form carbohydrates?
+ANSWER: GLYOXYLATE CYCLE
+VISUAL BONUS
+22) Biology – Short Answer Shown in the image is an MRI of a person who is actively performing a spirometry test. The
+arrow points to a region of the brain responsible for regulating inspiration and expiration. Answer the following three
+questions about this image:
+1. What is the name for this specific region of the brain located between the pons and the spinal cord?
+2. What complex within this region of the brain is responsible for generating the basal rhythm of breathing in
+mammals?
+3. What term is given to the nerves originating in this region that innervate the diaphragm?
+ANSWER: 1) MEDULLA; 2) PREBOTZINGER COMPLEX; 3) PHRENIC NERVES
+TOSS-UP
+23) Math – Short Answer Let n be the smallest integer such that the first digit of $2^{n}$ is 7. What is the last digit of n?
+ANSWER: 6
+BONUS
+23) Math – Short Answer A line passing through the point (1, 2) intersects both the x and y axes. What is the smallest
+possible area of the region bounded by this line and the x and y axes?
+ANSWER: 4
+TOSS-UP
+24) Earth and Space – Short Answer Identify all of the following three statements that are true concerning depleted
+mantle reservoirs: 1) Low strontium 87/86 ratio; 2) High Nd 143/144 ratio; 3) Source for normal Mid Ocean Ridge Basalts.
+ANSWER: ALL
+BONUS
+24) Earth and Space – Short Answer The image shown is a granitic stringer formed through lit par lit with metamorphic
+differentiation. Answer the following three questions concerning this image:
+1. What type of polyclinal fold is shown?
+2. What is the texture of the sample?
+3. In what metamorphic facies would you expect to find this sample in?
+ANSWER: 1) PTYGMATIC; 2) CRYSTALLOBLASTIC; 3) GRANULITE
+TOSS-UP
+25) Physics – Multiple Choice Which of the following is NOT true regarding the Einstein field equations?
+W) They are linear
+X) They reduce to Newton’s law of gravitation for weak fields and small velocities
+Y) They predict the existence of gravitational waves
+Z) They include a term containing the cosmological constant
+ANSWER: W) THEY ARE LINEAR
+VISUAL BONUS
+25) Physics – Short Answer Shown in the image is a particle passing the event horizon into a black hole. Answer the
+following three questions about this image:
+1. What type of radiation emitted by the black hole is indicated by the yellow arrow?
+2. What paradox results from the emission of this type of radiation because of its lack of the paradox’s namesake
+quantity?
+3. The Ryu-Takayanagi formula states that the entropy of the black hole is equal to the maximum entropy found
+within a finite region space known by what bound?
+ANSWER: 1) HAWKING RADIATION; 2) INFORMATION PARADOX; 3) BEKENSTEIN BOUND

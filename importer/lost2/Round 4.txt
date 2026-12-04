@@ -1,0 +1,164 @@
+LOST ROUND 4
+TOSS-UP
+1) Chemistry – Short Answer Identify all of the following three statements that are true about tin (IV) chloride [Tin four
+chloride] under standard conditions: 1) It is soluble in benzene; 2) It has a higher melting point than tin (II) chloride [Tin
+two chloride]; 3) It spontaneously disproportionates.
+ANSWER: 1 ONLY
+BONUS
+1) Chemistry – Short Answer Identify all of the following three state functions that have a more positive change when
+water freezes at 10 degrees celsius than when water freezes at 0 degrees celsius: 1) Enthalpy; 2) Entropy; 3) Gibbs free
+energy.
+ANSWER: 3 ONLY
+TOSS-UP
+2) Math – Short Answer How many lattice points with positive integer coordinates lie on the line 5x + 7y = 210?
+ANSWER: 4
+BONUS
+2) Math – Short Answer A hexagon has side length 2. A triangle is formed by three points chosen along the perimeter of
+the hexagon. What is the maximum possible area of this triangle?
+ANSWER: $3\sqrt{3}$
+TOSS-UP
+3) Earth and Space – Short Answer What type of frontal lifting causes rainshadow deserts?
+ANSWER: OROGRAPHIC LIFTING
+BONUS
+3) Earth and Space – Short Answer Give, by name or number, all of the following 3 types of clouds which are NOT
+associated with warm fronts: 1) Altocumulus; 2) Altostratus; 3) Stratocumulus
+ANSWER: NONE
+TOSS-UP
+4) Physics – Short Answer The force on a box with mass 5 kg initially at rest increases linearly from 0 to 50 newtons in
+4 seconds. What is the speed of the box after the 4 seconds in meters per second?
+ANSWER: 20
+BONUS
+4) Physics – Short Answer A force of 18 N hangs from 3 springs in parallel, with spring constants 20, 30 and 40 N/m.
+What is the net displacement of the system to the nearest hundredth and in meters?
+ANSWER: 1.95
+TOSS-UP
+5) Biology – Short Answer Which type of glial cells are specialized for secreting cerebrospinal fluid in the brain?
+ANSWER: EPENDYMAL CELLS
+BONUS
+5) Biology – Short Answer Whereas efferent arterioles coming from cortical nephrons give rise to peritubular capillaries,
+the efferent arterioles from juxtaglomerular nephrons give rise to long looping capillaries known by what name?
+ANSWER: VASA RECTA
+TOSS-UP
+6) Energy – Short Answer Scientists at Savannah River National Lab used heated sulfur vapor to sequester mercury
+from contaminated soils. The scientists isolated what gaseous sulfur compound that is then oxidized in the Claus process
+to produce the heated sulfur vapor required to sequester mercury?
+ANSWER: HYDROGEN SULFIDE
+BONUS
+6) Energy – Short Answer Researchers from the Chemical Separations Group at Oak Ridge National Lab developed a
+new imaging method to map the variation in structure of molecules in complex environments. What type of vibrational
+spectroscopy did the researchers use to analyze the resulting inelastic scattering?
+ANSWER: RAMAN
+TOSS-UP
+7) Chemistry – Multiple Choice In the reaction between methyl magnesium bromide and benzaldehyde in the absence
+of proton sources followed by an acidic workup, which of the following functional groups is produced as the major
+product?
+W) Primary alcohol
+X) Secondary alcohol
+Y) Tertiary alcohol
+Z) Ketone
+ANSWER: X) SECONDARY ALCOHOL
+BONUS
+7) Chemistry – Short Answer The wavelength of light required to excite an electron in hydrogen from the ground-state
+to the first excited state is 120 nanometers. In nanometers, what wavelength of light is required to ionize an electron from
+the third excited state?
+ANSWER: 1440
+TOSS-UP
+8) Math – Short Answer The point (5, 7) is reflected through the point (-2, 3). What are the coordinates of the image of
+this transformation?
+ANSWER: (-9, -1)
+BONUS
+8) Math – Short Answer If x is a real number that satisfies $9^{x} + 2 \cdot 3^{x+1} = 27$, compute the sum of all values of x.
+ANSWER: 1
+TOSS-UP
+9) Earth and Space – Short Answer The Saros cycle measures the occurrences and patterns of what celestial event?
+ANSWER: ECLIPSES
+BONUS
+9) Earth and Space – Short Answer Order the following three types of volcanic eruptions from least to most eruptive: 1)
+Plinian; 2) Vesuvian; 3) Strombolian.
+ANSWER: 3, 2, 1
+TOSS-UP
+10) Physics – Short Answer If one quadruples the turns per unit length, by what factor is the inductance per unit length
+changed?
+ANSWER: 16
+BONUS
+10) Physics – Short Answer You measure a loudspeaker from 6 meters away to be 55 dB. How many decibels loud would
+it be 60 meters from the loudspeaker?
+ANSWER: 35
+TOSS-UP
+11) Biology – Short Answer Chickens use the Z-W system of sex determination. Knowing this, identify all of the
+following three chromosomes that can be found in the male gamete: 1) X chromosome; 2) Z chromosome; 3) W
+chromosome.
+ANSWER: 2 ONLY
+BONUS
+11) Biology – Short Answer The large regions of homology between tissue plasma activator, fibronectin, and epidermal
+growth factor are attributed to what process via which meiotic recombination produces new combinations of coding DNA
+to produce new and novel proteins?
+ANSWER: EXON SHUFFLING
+TOSS-UP
+12) Energy – Multiple Choice Scientists at Argonne National Lab have been studying the dormancy of plant buds and
+their vernalization treatment to force them to flower. They designed a transgenic version of the plant that produced seeds
+that were extremely prone to germinate, even in unfavorable conditions. The levels of which of the following hormones
+were likely altered?
+W) Abscisic acid [ab-si-sic]
+X) Ethylene
+Y) Strigolactones
+Z) Jasmonates
+ANSWER: W) ABSCISIC ACID
+BONUS
+12) Energy – Multiple Choice Scientists at Fermilab developed an ultra pure copper cylinder to serve as an ultra sensitive
+detector for dark matter. What percentage of the energy in the universe is composed of dark matter?
+W) 5%
+X) 25%
+Y) 85%
+Z) 99%
+ANSWER: X) 25%
+TOSS-UP
+13) Chemistry – Multiple Choice Which of the following elements releases the most energy upon the addition of an
+electron in the gas phase?
+W) Phosphorus
+X) Sulfur
+Y) Nitrogen
+Z) Oxygen
+ANSWER: X) SULFUR
+BONUS
+13) Chemistry – Short Answer In an aqueous solution, the distance between a sodium ion and water molecule is 100
+picometers, and the potential energy of the interaction between the ion and molecule is E joules. In terms of E, what is the
+potential energy of the interaction between a magnesium ion and water molecule separated by a distance of 200
+picometers?
+ANSWER: 0.5E
+TOSS-UP
+14) Math – Short Answer A magic hat contains a standard deck of cards. How many cards must you draw from the deck
+to guarantee that you have at least one of each face card?
+ANSWER: 49
+BONUS
+14) Math – Short Answer Convert the base 9 numeral 5242 to base 3.
+ANSWER: 12021102
+TOSS-UP
+23) Biology – Short Answer 5-hydroxytryptamine reuptake inhibitors are used to treat depression because they increase
+the concentration of which neurotransmitter?
+ANSWER: SEROTONIN
+BONUS
+23) Biology – Short Answer Daniel the marine basket weaver is studying a living fossil. He notices that it has the
+following 3 characteristics. 1) Trochophore Larvae; 2) Octa-Plated Shell; 3) Strong gripping foot. What excretory organ
+system does this animal most likely possess?
+ANSWER: METANEPHRIDIUM
+TOSS-UP
+24) Energy – Short Answer Researchers at the Joint Genome Institute are studying plants that can perform CAM
+photosynthesis. This pathway is characterized by the storage of carbon dioxide as what acid through the night?
+ANSWER: MALIC ACID
+BONUS
+24) Energy – Short Answer Researchers at Lawrence Berkeley National Lab have been using atomic force microscopy
+to study cellular structures. They used this to freeze the electron transport chain and identify the instantaneous processes
+occurring at that moment in time. Order the following three elements of the electron transport chain in increasing
+electronegativity: 1) Cytochrome a; 2) FMN; 3) NADH.
+ANSWER: 3, 2, 1
+TOSS-UP
+25) Chemistry – Short Answer In the dichromate anion, how many distinct chromium oxygen bond lengths are there?
+ANSWER: 2
+BONUS
+25) Chemistry – Short Answer A gas phase reaction mechanism has the following two steps: Step 1 is the
+rapid equilibrium of 2A yields B; Step 2 is slow of B yields C [read slowly]. Identify all of the following three statements
+that are true about this reaction: 1) The transition state for step 1 is higher in energy than in step 2; 2) The rate of
+formation of C is directly proportional to the concentration of A squared; 3) The spontaneity of the reaction increases as
+temperature increases.
+ANSWER: 2 ONLY

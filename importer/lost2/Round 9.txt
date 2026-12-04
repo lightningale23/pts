@@ -1,0 +1,276 @@
+LOST ROUND 9
+TOSS-UP
+1) Chemistry – Short Answer Order the following three substituents on benzene in increased activation of the ring
+towards electrophilic aromatic substitution: 1) Nitro; 2) Methoxy; 3) Fluoride.
+ANSWER: 1, 3, 2
+BONUS
+1) Chemistry – Short Answer Order the following three functional groups in terms of increasing ease of hydrogenation:
+1) Nitro; 2) Alkene; 3) Phenyl.
+ANSWER: 3, 2, 1
+TOSS-UP
+2) Math – Short Answer Let $f(x) = x^{5}$. What is the fourth derivative of f at $x = 5$?
+ANSWER: 600
+BONUS
+2) Math – Short Answer A frog is trapped on a number line at the number 2. At each point in time, it can jump one unit
+in either the positive or negative direction with equal probability. If the frog lands on 0, the frog will be able to escape, but
+if the frog lands on 5, it will be trapped forever. What is the probability the frog escapes?
+ANSWER: 3/5
+TOSS-UP
+3) Earth and Space – Multiple Choice The Red clump, Blue loop, and Horizontal branch can all be synonymous terms
+for the period of a star’s evolution for different mass stars. During this transition in the star's life, which of the following
+best describes what is happening?
+W) Ignition of hydrogen around the helium core
+X) Ignition of helium around a carbon core
+Y) Ignition of helium in the degenerate core
+Z) Ignition of carbon in the core
+ANSWER: Y) IGNITION OF HELIUM IN THE DEGENERATE CORE
+BONUS
+3) Earth and Space – Short Answer Identify all of the following three statements concerning spectroscopy which are
+true: 1) Sodium double D lines are an example of the Zeeman effect; 2) Some Fraunhofer lines are telluric lines; 3) A
+calcium doublet is observed in the Sun’s spectrum.
+ANSWER: ALL
+TOSS-UP
+4) Physics – Multiple Choice A gas is expanding from an initial volume to a final volume at the same temperature. Which
+sequence of steps will allow the gas to perform the most work?
+W) Isobaric expansion followed by isochoric cooling
+X) Isochoric cooling followed by isobaric expansion
+Y) Isothermal expansion
+Z) Adiabatic expansion
+ANSWER: W) ISOBARIC EXPANSION FOLLOWED BY ISOCHORIC COOLING
+BONUS
+4) Physics – Multiple Choice For an electric field described by the vector function $xy^{2}\mathbf{i} - xz\mathbf{j} + yz^{2}\mathbf{k}$, what is the charge
+density in terms of the permittivity of free space $\varepsilon_{0}$ [epsilon naught] at the point <3,6,-2>?
+W) $6\varepsilon_{0}$
+X) $12\varepsilon_{0}$
+Y) $18\varepsilon_{0}$
+Z) $24\varepsilon_{0}$
+ANSWER: X) $12\varepsilon_{0}$
+TOSS-UP
+5) Biology – Short Answer SNARE proteins interact with which proteins on the vesicle that triggers a conformational
+change in the v-SNARE and t-SNARE complex that leads to membrane fusion?
+ANSWER: SYNAPTOTAGMINS (ACCEPT: SYNAPTOBREVIN)
+BONUS
+5) Biology – Short Answer The knife-clasp phenomena describes a relatively fluid motion that only occurs after a small
+period of high resistance. It is a hallmark of spasticity, a subset of disorders characterized by abnormally high muscle tone.
+What general name is given to a group of disorders characterized by abnormally high muscle tone, often seen when a joint
+is moved at high speeds?
+ANSWER: HYPERTONIA
+TOSS-UP
+6) Energy – Short Answer Scientists at Brookhaven National Lab have been studying quark matter in the 5-D
+Kaluza–Klein cosmological model by using the Einstein Field equations to model some of this matter. As quantum
+numbers approach infinity, what classic law in mechanics do the Einstein Field equations approximate?
+ANSWER: NEWTON’S LAW OF GRAVITY
+BONUS
+6) Energy – Short Answer Scientists at Princeton Plasma Physics Laboratory have been studying the See-saw
+mechanism, a proposed addition to the standard model that would account for the masses of neutrinos. Identify all of the
+following three statements that are true of neutrinos: 1) All are observed to be left handed; 2) Sterile neutrinos only
+interact via gravity; 3) The electron neutrino has a larger mass than the mu neutrino.
+ANSWER: ALL
+TOSS-UP
+7) Chemistry – Short Answer What nuclide is produced by the nuclear decay of beryllium-7?
+ANSWER: LITHIUM-7
+BONUS
+7) Chemistry – Multiple Choice The $^{1}$H-NMR signal of a proton $\text{H}_{A}$ is only split by a single proton $\text{H}_{B}$ and a single
+proton $\text{H}_{C}$ that are NOT chemically equivalent to each other and have different coupling constants. Which of the following
+best describes the signal of $\text{H}_{A}$?
+W) Three peaks with intensities of 1 to 2 to 1
+X) Three peaks with equivalent intensities
+Y) Four peaks with intensities of 1 to 3 to 3 to 1
+Z) Four peaks with equivalent intensities
+ANSWER: Z) FOUR PEAKS WITH EQUIVALENT INTENSITIES
+TOSS-UP
+8) Math – Short Answer How many complete bipartite graphs exist with 5 nodes?
+ANSWER: 16
+BONUS
+8) Math – Short Answer Let A be a symmetric matrix. Identify all of the following that are necessarily true about A: 1)
+A has eigenvectors that are pairwise orthogonal, 2) A is diagonalizable, 3) A is invertible.
+ANSWER: 1 AND 2
+TOSS-UP
+9) Earth and Space – Short Answer A similar phenomenon to El Nino is known as Atlantic Nino which operates
+between Brazil and West Africa. Identify all of the following three statements which are true concerning Atlantic Nino
+during positive Atlantic Nino: 1) Weakened Atlantic hurricanes; 2) Stronger trade winds; 3) It is weaker than ENSO.
+ANSWER: ALL
+BONUS
+9) Earth and Space – Short Answer Identify all of the following 3 statements which are true concerning cockpit karst: 1)
+They commonly occur in the tropics 2) The landscape is weakly jointed 3) Cockpits are gently sloped
+ANSWER: 1 ONLY
+TOSS-UP
+10) Physics – Multiple Choice A system of neutrons reaches thermal equilibrium at a temperature T. If the value of T is
+doubled, by what factor does the de Broglie wavelength of a neutron in the system change?
+W) 1/2
+X) $\frac{\sqrt{2}}{2}$
+Y) $\sqrt{2}$
+Z) 2
+ANSWER: X) $\frac{\sqrt{2}}{2}$
+BONUS
+10) Physics – Short Answer A gamma ray is scattered by an electron at an angle of 36.9 degrees. The scattered light is
+then scattered by a second electron at an angle of 53.1 degrees so that the wavelength of the final scattered light is twice
+that of the initial gamma ray. If the Compton wavelength of an electron is 2.4 picometers, what was the wavelength of the
+initial gamma ray in picometers to two significant figures?
+ANSWER: 1.4
+TOSS-UP
+11) Biology – Multiple Choice If a given pulmonary artery to a group of alveoli has reduced partial pressure of oxygen,
+which of the following is most likely to occur?
+W) Vasoconstriction and Bronchoconstriction
+X) Vasodilation and Bronchoconstriction
+Y) Vasoconstriction and Bronchodilation
+Z) Vasodilation and Bronchodilation
+ANSWER: W) VASOCONSTRICTION AND BRONCHOCONSTRICTION
+BONUS
+11) Biology – Short Answer Consider a short day plant with a critical period of 10 hours. Identify all of the following
+three treatments that would cause it to flower: 1) 12 hours of darkness followed by a flash of light followed by 12 hours of
+darkness; 2) 24 hours of darkness with a light flashed at the 15 hour mark; 3) Continuous darkness.
+ANSWER: 2 AND 3
+TOSS-UP
+12) Energy – Short Answer Scientists at Brookhaven National Lab used DNA self-assembly to produce arrays of
+Josephson junctions to produce nano superconductors. As part of the self-assembly procedure, aromatic base pairs within
+DNA assemble on top of each other using what non-covalent attractive interaction?
+ANSWER: PI STACKING (ACCEPT: PI PI STACKING)
+BONUS
+12) Energy – Short Answer Scientists at Brookhaven National Laboratory are studying the implications of “secondary
+ice” and possible impacts on global climate change with reflection of shortwave radiation from small ice particles. This
+process is similar to what type of precipitation, where supercooled small water droplets with rapid desublimation?
+ANSWER: RIME
+TOSS-UP
+13) Chemistry – Short Answer In the synthesis of octahedral hydride complexes from square planar coordinatively
+unsaturated complexes, treatment of the reactant complex with hydrogen gas is an example of what type of mechanistic
+step in organometallic chemistry?
+ANSWER: OXIDATIVE ADDITION (DO NOT ACCEPT: ADDITION)
+BONUS
+13) Chemistry – Short Answer A monatomic ideal gas with a volume of 20 L undergoes isochoric heating from 100K to
+400K. It then undergoes isothermal compression until its entropy is the same as its initial entropy. To two significant
+figures and in liters, what is the final volume of the gas?
+ANSWER: 2.5
+TOSS-UP
+14) Math – Short Answer What is the coefficient of the $ab^{2}c^{2}$ term in the expansion of $(a + 2b + c)^{5}$ [the quantity a
+plus two b plus c, to the fifth power]?
+ANSWER: 120
+BONUS
+14) Math – Short Answer Determine the number of trailing zeros when the expression $43^{21} - 1$ is evaluated and
+converted to base 7.
+ANSWER: 2
+TOSS-UP
+15) Earth and Space – Multiple Choice Which of the following best explains the origin of the Encke gap?
+W) A 2:1 orbital resonance with the moon Tethys removes particles from the Encke gap
+X) Shepherd satellites aren’t present near the Encke gap resulting in a lack of control of particles in that region
+Y) Very strong forward scattering of the regions near the Encke gap clear the gap of any particles
+Z) A small moon orbits in the Encke gap
+ANSWER: Z) A SMALL MOON ORBITS IN THE ENCKE GAP
+BONUS
+15) Earth and Space – Short Answer Identify all of the following three statements that are true concerning the Atlantic
+Meridional Overturning Circulation, or AMOC: 1) It acts as an heat pump; 2) It acts as a carbon sink; 3) It has increased
+in intensity over the last 100 years.
+ANSWER: 1 AND 2
+TOSS-UP
+16) Physics – Short Answer When the distance of separation between an electron and an electron-hole in an exciton pair
+is doubled, by what factor does the force of attraction in the pair change?
+ANSWER: 1/4
+BONUS
+16) Physics – Short Answer A three-dimensional cubic potential well has a ground-state with energy 2 electron volts.
+What is the maximum number of electrons that can exist in the well such that all energy states below 8 electron volts are
+completely filled?
+ANSWER: 20
+TOSS-UP
+17) Biology – Short Answer Under the influence of curare, Gideon’s muscles undergo flaccid paralysis. This is because
+curare is an antagonist for which specific receptor of a neurotransmitter?
+ANSWER: NICOTINIC ACETYLCHOLINE RECEPTOR
+BONUS
+17) Biology – Short Answer When a photoreceptor that is connected in the OFF-pathway is illuminated by light, identify
+all of the following three statements that are true of the cell: 1) Transducin activates guanylyl cyclase; 2) Bipolar cell is
+depolarized; 3) Glutamate acts as an inhibitory neurotransmitter on the ganglion cells.
+ANSWER: 2 ONLY
+TOSS-UP
+18) Energy – Multiple Choice Scientists at Lawrence Berkeley National Laboratory have been studying the kinetics of
+polyhistidine tagging during electrosonication of lipid bilayers. To obtain a purified protein, you tag it with a
+polyhistidine tag at the C terminus and run an affinity chromatography using a nickel embedded resin matrix as your
+stationary phase. In order to elute the protein, which of the following molecules should you add that competes with the
+polyhistidine for the nickel?
+W) Pyrrole
+X) Imidazole
+Y) Guanidine
+Z) Phenol
+ANSWER: X) IMIDAZOLE
+BONUS
+18) Energy – Short Answer Scientists at Ames National Laboratory developed a new chemical pathway to break down
+polystyrene into styrene monomers using green chemistry. Order the following three steps in a pathway to break down the
+resulting styrene monomers into benzene: 1) Treatment with alkaline calcium oxide; 2) Hydrogenation under high
+pressures over raney nickel; 3) Treatment with acidified potassium dichromate.
+ANSWER: 2, 3, 1
+TOSS-UP
+19) Chemistry – Multiple Choice Which of the following statements is NOT true about the Wittig reaction?
+W) The main chemical driving force is the production of gas
+X) The reaction is stereoselective
+Y) The reaction proceeds through a cyclic intermediate
+Z) The reaction forms a carbon-carbon sigma bond
+ANSWER: W) THE MAIN CHEMICAL DRIVING FORCE IS THE PRODUCTION OF GAS
+BONUS
+19) Chemistry – Multiple Choice In the exothermic reaction between methyl chloride and sodium hydroxide, which of
+the following best describes the relationship between the carbon chloride and carbon-oxygen bonds in the transition state?
+W) Carbon chloride bond is shorter than carbon-oxygen bond
+X) Carbon chloride bond is longer than carbon-oxygen bond
+Y) Carbon chloride bond is as long as the carbon-oxygen bond
+Z) Carbon oxygen bond is not formed in the transition state
+ANSWER: W) CARBON CHLORIDE BOND IS SHORTER THAN CARBON-OXYGEN BOND
+TOSS-UP
+20) Math – Short Answer Kevin writes a string of one hundred 1s on a blackboard. Between every pair of 1s, he inserts
+either an addition, subtraction, multiplication, or division sign. He then evaluates the resulting expression using proper
+order of operations. What is the difference between the largest and smallest number he could receive at the end of this
+process?
+ANSWER: 198
+BONUS
+20) Math – Short Answer In triangle ABC, let the angle bisector of A intersect BC at D. If angle DBA equals angle
+DAC and BC = 10, what is the area of the triangle?
+ANSWER: 25
+TOSS-UP
+21) Earth and Space – Multiple Choice Which of the following condenses at the highest temperature according to the
+condensation sequence?
+W) Troilite
+X) Iron oxide
+Y) Feldspar
+Z) Silica
+ANSWER: X) IRON OXIDE
+BONUS
+21) Earth and Space – Short Answer Identify all of the following three stars that would be classified as population I: 1)
+Type II cepheids; 2) RR Lyrae; 3) T-tauri.
+ANSWER: 3 ONLY
+TOSS-UP
+22) Physics – Short Answer The EPR paradox was resolved by which theorem that separated quantum physics with
+local hidden variables?
+ANSWER: BELL’S THEOREM
+BONUS
+22) Physics – Short Answer In a four dimensional universe, a tidally locked satellite orbiting the Earth moves to twice
+its original distance from the Earth’s surface. By what factor does the magnitude of the tidal force acting on the Earth and
+satellite change?
+ANSWER: 1/16
+TOSS-UP
+23) Biology – Short Answer MPTP can often cause Parkinson’s-like symptoms because it is clearly linked to the
+destruction of neurons within what structure of the brain?
+ANSWER: SUBSTANTIA NIGRA
+BONUS
+23) Biology – Short Answer You decide to perform a size exclusion chromatography experiment on a protein mixture
+obtained from sheared cell culture. Order the following three proteins in order of their elution: 1) Titin; 2) Glutathione; 3)
+Pepsinogen.
+ANSWER: 1, 3, 2
+TOSS-UP
+24) Energy - Multiple Choice Scientists at Argonne National Lab have been studying the effects of high particulate
+matter on human lung health. High particulate matter can often trigger Asthma like symptoms as by waranating
+inflammation in the airways. Albuterol is commonly used as a treatment for Asthma because it acts as an agonist for
+which of the following types of receptors?
+W) β-adrenergic receptors
+X) Muscarinic receptors
+Y) α-adrenergic receptors
+Z) AMPA receptors
+ANSWER: W) β-ADRENERGIC RECEPTORS
+BONUS
+24) Energy – Short Answer Scientists at Princeton Plasma Physics Laboratory ran simulations on the entropy of black
+holes under the assumption that naked singularities may exist. This is prohibited by what hypothesis?
+ANSWER: COSMIC CENSORSHIP HYPOTHESIS
+TOSS-UP
+25) Chemistry – Short Answer Order the following three carboxylic acid derivatives by increasing reduction potential:
+1) Amide; 2) Ester; 3) Acid chloride.
+ANSWER: 1, 2,3
+BONUS
+25) Chemistry – Short Answer Identify all of the following three changes that will increase the maximum absorption
+wavelength of an aqueous solution of $\text{CoCl}_{2}$: 1) Addition of a suitable oxidizing agent; 2) Addition of excess HCl; 3)
+Addition of excess sodium nitrite.
+ANSWER: 2 ONLY
