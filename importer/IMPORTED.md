@@ -86,6 +86,11 @@ inner folder with the same name. Add a row for every folder you import.
 | Packets (xlsx spreadsheets, tournament unknown) | Packets 2026 |
 | Packets (2026 MIT Science Bowl Invitational) | MIT 2026 |
 | NASTI1 [2026] — Packets | NASTI 2026 (from the owner's CSV of the set, checked against the PDFs; the PDFs' text has no spaces, so don't rerun review_queue on this folder; visual bonuses' pictures cut from Semifinals/Finals PDFs by hand) |
+| THUMB Packet Release | THUMB 2025 (Sep 2025; toss-ups only, as released) |
+| LOST3 MS | LOST3 MS 2026 (MS) |
+| NCB open division | NCB2 2026 (open division; name guessed: taken as National ChemBowl 2, Sep 2026, since it shares only 3 questions with NCB 2026) |
+| TOMB | TOMB 2026 (math only; 12 visual bonuses whose `.ibp` files link their pictures in `IMAGE:` lines, downloaded by hand) |
+| Edited (ESBOT 2022 upload, 2026-12-04) | nothing new: these are the `PDFs/Edited` packets already in the bank as Enloe 2022 (ESBOT is Enloe's tournament) |
 
 ## Ocean Science Bowl (`data/osb-questions.csv`)
 

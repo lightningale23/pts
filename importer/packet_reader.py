@@ -603,7 +603,10 @@ def docx_pages(data):
 
 
 IBP_HEAD_RE = re.compile(r'^(TOSSUP|TOSS-UP|BONUS)\s+(\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+?)\s*$', re.I)
-IBP_IMAGE_RE = re.compile(r'\b(?:shown|pictured|depicted)\s+(?:in|on)\s+(?:the\s+)?(?:image|diagram|screen|picture|figure)|\bin the (?:image|picture)\b', re.I)
+IBP_IMAGE_RE = re.compile(
+    r'\b(?:shown|pictured|depicted)\s+(?:in|on)\s+(?:the\s+)?(?:images?|diagram|screen|pictures?|figure)'
+    r'|\bin the (?:images?|picture)\b|^visual bonus\b|\bshown (?:below|above|on the (?:left|right))'
+    r'|\b(?:images?|diagrams?|graphs?|pictures?) (?:shown )?(?:below|above|on the screen)\b', re.I)
 
 
 def ibp_packet(text):
@@ -616,8 +619,9 @@ def ibp_packet(text):
         line = raw.strip().replace('$$', '$')
         m = IBP_HEAD_RE.match(line)
         if m:
+            # "Math / Algebra", "Chemistry / Organic Chemistry": the subject is the part before the slash
             cur = {'type': 'BONUS' if m.group(1).upper() == 'BONUS' else 'TOSS-UP', 'num': m.group(2),
-                   'subject': m.group(3), 'kind': m.group(4), 'body': [], 'answer': [], 'accept': [],
+                   'subject': m.group(3).split('/')[0].strip(), 'kind': m.group(4), 'body': [], 'answer': [], 'accept': [],
                    'reject': [], 'part': 'body'}
             blocks.append(cur); continue
         if cur is None:
@@ -627,9 +631,13 @@ def ibp_packet(text):
             continue
         if not line:
             continue
-        field = re.match(r'^(CHOICES|ANSWER|ACCEPT|DO NOT ACCEPT|REJECT|INVIS)\s*:\s*(.*)$', line, re.I)
+        field = re.match(r'^(CHOICES|ANSWER|ACCEPT|DO NOT ACCEPT|REJECT|INVIS|IMAGE)\s*:\s*(.*)$', line, re.I)
         if field:
             key = field.group(1).upper()
+            if key == 'IMAGE':  # a link to the question's picture
+                cur['image'] = field.group(2).strip()
+                cur['part'] = 'image'
+                continue
             cur['part'] = {'CHOICES': 'choices', 'ANSWER': 'answer', 'ACCEPT': 'accept',
                            'DO NOT ACCEPT': 'reject', 'REJECT': 'reject', 'INVIS': 'invis'}[key]
             if field.group(2).strip() and cur['part'] in cur:
@@ -639,9 +647,10 @@ def ibp_packet(text):
             cur[cur['part']].append(line)
     for b in blocks:
         body = ' '.join(b['body'])
-        if b['kind'].lower() == 'multipart' or IBP_IMAGE_RE.search(body):
+        if b.get('image') or IBP_IMAGE_RE.search(body):
             skipped.append(f"{b['type']} {b['num']}: image question")
             skipped_rows.append({'type': b['type'], 'num': b['num'], 'subject': b['subject'],
+                                 'image_url': b.get('image', ''), 'kind': b['kind'],
                                  'question': '\n'.join(b['body']), 'answer': '; '.join(b['answer']),
                                  'accept': '; '.join(b['accept']), 'reject': '; '.join(b['reject']),
                                  'skip_reason': 'image question'})

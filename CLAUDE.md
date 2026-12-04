@@ -74,7 +74,7 @@ entry and once as a reworded commit line):
 | `rate.html`, `js/rate.js` | Unlinked difficulty grid: a question per subject per 0.25 of rating, marked easier / OK / harder (see Difficulty) |
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
-| `data/questions.csv` | Science Bowl bank (~42k questions, ~80 sets) |
+| `data/questions.csv` | Science Bowl bank (~45k questions, ~87 sets) |
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.6k) |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
 | `data/pronunciations.csv` | Respellings for hard terms (unused while respellings are off) |
@@ -146,7 +146,7 @@ Questions that come with a picture. They live apart from the bank in `data/visua
 competition's `bankFiles` in `js/config.js`, so they load with the bank (`normalizeRow` keeps
 `image`). Built 2026-11-11: 294 SB bonuses from 22 sets (160 from slide decks); 2026-11-16: 65 more
 moved in from the bank with `--from-bank` (below), 359 in all; 2026-11-21: 27 added by hand (SMH 2026,
-BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; OSB has none yet
+BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; 2026-12-04: TOMB 2026's 12 (pictures downloaded from the `IMAGE:` links in its `.ibp` files), 437 in all; OSB has none yet
 (`data/osb-visual-bonuses.csv` would be its file).
 - Site: the picture shows above the question from the moment it starts (also in listen mode) and
   stays after the answer; click to zoom (`zoomImage`/`visualFigure` in `js/game-view.js`).
@@ -768,6 +768,11 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   `merge_into_bank.py` the rows without an image and add the visual ones by hand (Known issues). Such CSVs write
   formulas as `\ce{...}` (mhchem, which the site's KaTeX doesn't load: convert to `$\text{H}_{2}\text{O}$`, `\to`)
   and orderings as `231` (write `2, 3, 1`).
+- `.ibp` packets (LOST3, LOST3 MS, TOMB, NCB2) are plain text: `TOSSUP 3 | Math / Algebra | Phrase` (subject = the part
+  before the slash), then the question, `CHOICES:`, `ANSWER:`, `ACCEPT:`, `DO NOT ACCEPT:`, and sometimes `IMAGE: <url>` (the
+  picture; such a question is a visual bonus: download it and add it by hand). `ibp_packet` skips questions with an image
+  link or picture wording; Multipart questions without one are read like any other.
+- ESBOT is Enloe's tournament: ESBOT 2022's packets (`PDFs/Edited`, re-sent 2026-12-04) are the set **Enloe 2022**.
 - `CHAT_PROMPT.md` and `import_packets.py` are from the old Google Sheet / API workflow.
 
 ## Working offline (iPhone home-screen app)
