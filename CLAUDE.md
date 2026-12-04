@@ -68,6 +68,7 @@ entry and once as a reworded commit line):
 | `js/net.js` | Rooms over WebRTC (PeerJS 1.5.5); relay (TURN) handling |
 | `js/settings.js`, `js/stats.js`, `js/bookmarks.js` | Settings (`DEFAULTS`, the tabbed panel; see Settings panel), stats page, saved questions |
 | `js/difficulty.js`, `data/difficulty.csv`, `js/english-words.js`, `importer/difficulty/`, `data/ai-difficulty.csv` | Difficulty: the stored rating of every question, the fallback model and its word list, the rating tools and rubric, the unused AI ladder's numbers (see Difficulty) |
+| `js/gestures.js` | Touch shortcuts on the question (see Touch shortcuts) |
 | `js/changelog.js`, `js/presence.js` | Help-page changelog; "● N online" badge |
 | `js/report.js` | The Report form on questions (see Question reports) |
 | `dev.html`, `js/dev.js`, `js/dev-gate.js` | Unlinked troubleshooting page behind a password (see below) |
@@ -528,6 +529,18 @@ shows W X Y Z buttons under the answer box (`#mc-buttons`, `useButtons` in `js/g
 tapping one submits that letter (placeholder "Tap a letter"). When touch is the main input (`pointer: coarse`, phones and
 iPads) the answer box isn't focused, so the keyboard doesn't cover the buttons. Typing still works.
 
+## Touch shortcuts
+
+Owner, 2026-12-04 ("mobile shortcuts, like double tap to go to next question"): on `#stage`, touch only
+(`installGestures` in `js/gestures.js`, wired at the keyboard handlers in `js/app.js`): double tap → Next/Start,
+swipe left → Skip (Next once the answer shows), swipe right → Give up, two-finger tap → Pause/resume. Skip, Give up and
+Pause are host-only in rooms, like the keys. Ignored while the answer box has focus, a dialog or panel is open, or the
+touch starts on `OWN_USE` (the dock, buttons, links, the picture, scrolling math) or within 24px of the screen's sides
+(browser back swipes). A `.gesture-flash` label says what happened. `.stage` has `touch-action: manipulation` on touch
+screens (no double-tap zoom). The recognizer is pure (`recognizer()`, tests in `tests/gestures.test.js`). Device-wide
+toggle `pts.gestures.v1` (default on): Settings → Reading → Touch shortcuts (and the room player's settings), only on
+touch screens (`gestureCheck` in `js/settings.js`). Help → Touch shortcuts lists them.
+
 ## Tap the answer box to buzz
 
 The answer box is disabled until you buzz, and disabled inputs get no taps, so a clear button
@@ -657,7 +670,7 @@ reports (Reports tab, see Question reports), who's online (Online tab, see Onlin
 imports change; no changelog entries needed.
 
 Browser storage keys (`pts.*`): `settings.v2`, `roomSettings.v1`, `bookmarks.v1`, `reported.v1`,
-`voicePace.v1`, `settingsTab.v1` (open settings tab), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
+`voicePace.v1`, `settingsTab.v1` (open settings tab), `gestures.v1` (touch shortcuts on/off), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
 `dev.session.v1` (dev page session), `dev.*` (Edit tab: `dev.edits.v1` unsaved edits, `dev.editDrafts.v1`). Changing a stored format needs a new version suffix or a migration.
 
 ## Review queue

@@ -14,6 +14,7 @@ import { richText, plainText, setPronunciations, useRespellings } from './text.j
 import { setupChangelog } from './changelog.js';
 import { startPresence } from './presence.js';
 import { difficultyJob, difficultyBadge, formatDifficulty, roundKey, englishRanks, usesAi, parseAiCsv, parseIdNumbers, applyStored, installDifficultyTips } from './difficulty.js';
+import { installGestures } from './gestures.js';
 
 // Science Bowl or Ocean Science Bowl: picked with the SB / OSB switch, remembered per browser.
 const COMPS = CONFIG.competitions || { sb: { name: 'Science Bowl', short: 'SB', bankFiles: CONFIG.bankFiles, useSheet: true } };
@@ -997,6 +998,32 @@ document.addEventListener('keydown', e => {
     const j = [...(view.judgments || [])].reverse().find(x => x && x.pid === 'me' && !x.correct);
     if (j) actions.override(j.index, true);
   } else if (e.key === '/' && state.mode === 'room') { e.preventDefault(); setChatOpen(true); $('#chat-input').focus(); }
+});
+
+// Touch shortcuts on the question (js/gestures.js): double tap = Next, swipe left = Skip (Next once the answer
+// shows), swipe right = Give up, two-finger tap = Pause. Like the keys, Skip / Give up / Pause are the host's in rooms.
+installGestures($('#stage'), {
+  ok: () => !$('#view-play').hidden && !$('#dialog').open && !document.body.dataset.sheet && document.activeElement !== $('#answer'),
+  handle(g) {
+    const host = state.role !== 'player';
+    const live = view.phase === 'reading' || view.phase === 'answering';
+    const canNext = ['idle', 'revealed', 'empty'].includes(view.phase);
+    if (g === 'doubletap' || (g === 'swipeleft' && canNext)) {
+      if (!canNext) return '';
+      const label = view.phase === 'revealed' ? 'Next ›' : 'Start';
+      actions.next();
+      return label;
+    }
+    if (!host) return '';
+    if (g === 'swipeleft' && live) { actions.skip(); return 'Skipped ›'; }
+    if (g === 'swiperight' && live) { actions.giveUp(); return 'Gave up'; }
+    if (g === 'twofingertap' && state.engine) {
+      const was = state.engine.paused;
+      actions.togglePause();
+      return state.engine.paused === was ? '' : was ? 'Resumed' : 'Paused';
+    }
+    return '';
+  },
 });
 
 // "?" on any page: the keyboard shortcuts (the list from the Help page) in a dialog.

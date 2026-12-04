@@ -3,6 +3,7 @@ import { SUBJECT_SHORT, SUBCATEGORY_SHORT, subcatKey, packetMode, roundPickKey }
 import { ttsSupported, englishVoices, speechRate } from './speech.js';
 import { CONFIG } from './config.js';
 import { difficultyBadge } from './difficulty.js';
+import { gesturesOn, setGesturesOn } from './gestures.js';
 
 const KEY = 'pts.settings.v2';
 
@@ -38,6 +39,16 @@ export function useCompetition(c) { COMP = c || 'sb'; }
 const keyFor = base => (COMP === 'sb' ? base : `${base}.${COMP}`);
 // Things about you rather than the game carry over the first time you open another competition.
 const PERSONAL = ['wpm', 'instant', 'sound', 'announce', 'readAloud', 'voiceURI', 'voiceRate', 'autoNext'];
+
+// Touch shortcuts on the question (js/gestures.js): a setting of this device, not of the game, so it isn't in
+// DEFAULTS; shown only on touch screens.
+function gestureCheck() {
+  if (typeof matchMedia !== 'function' || !matchMedia('(any-pointer: coarse)').matches) return '';
+  return el('div', { class: 'row' },
+    el('label', { class: 'check', title: 'Double tap the question for the next one, swipe left to skip, swipe right to give up, tap with two fingers to pause.' },
+      el('input', { type: 'checkbox', checked: gesturesOn(), onchange: e => setGesturesOn(e.target.checked) }),
+      el('span', {}, 'Touch shortcuts (double tap, swipes)')));
+}
 
 export function compDefaults(comp = COMP) {
   return { ...DEFAULTS, ...(CONFIG.competitions?.[comp]?.defaults || {}) };
@@ -247,7 +258,8 @@ export class SettingsPanel {
       group(null,
         check('Read the subject and type first', () => s.announce !== false, v => { s.announce = v; }, 'speed',
           'Starts each question with its lead-in, like "Physics, Toss-up, Short answer".'),
-        check('Sound effects', () => s.sound, v => { s.sound = v; }, 'personal')));
+        check('Sound effects', () => s.sound, v => { s.sound = v; }, 'personal'),
+        gestureCheck()));
 
     // ── Questions: which questions ────────────────────────────────────────
     const typeHint = hint('');
@@ -571,6 +583,7 @@ export class SettingsPanel {
           type: 'checkbox', checked: personalSettings.sound,
           onchange: e => { personalSettings.sound = e.target.checked; onPersonalChange(); },
         }), ' Sound effects')),
+      gestureCheck(),
       ttsSupported ? el('div', { class: 'row' },
         el('label', {}, el('input', {
           type: 'checkbox', checked: personalSettings.voiceOn !== false,

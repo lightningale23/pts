@@ -73,7 +73,7 @@
               <!-- the whole question, invisible: holds its space so the buzzer doesn't move as words appear -->
               <div class="qtext qtext-ghost" id="q-ghost" aria-hidden="true"></div>
               <div class="qtext" id="q-text" aria-live="off">
-                <p class="empty-state" id="q-empty"><span class="keys-only">Press <kbd>N</kbd> or </span><span class="touch-only">Tap </span><b>Start</b> to read the first question.</p>
+                <p class="empty-state" id="q-empty"><span class="keys-only">Press <kbd>N</kbd> or </span><span class="touch-only">Tap </span><b>Start</b><span class="touch-only"> (or double tap here)</span> to read the first question.</p>
               </div>
             </div>
 
@@ -302,6 +302,16 @@
               </dl>
             </div>
           </div>
+
+          <h2 id="help-touch">Touch shortcuts</h2>
+          <p>On a phone or tablet, these work on the question itself (not on the buzzer or the buttons):</p>
+          <dl class="keys">
+            <dt><b>Double tap</b></dt><dd>Start, or next question</dd>
+            <dt><b>Swipe left</b></dt><dd>Skip this question (next question once the answer shows)</dd>
+            <dt><b>Swipe right</b></dt><dd>Give up: show the answer</dd>
+            <dt><b>Two-finger tap</b></dt><dd>Pause or resume</dd>
+          </dl>
+          <p>A short label on the question says what happened. <!-- online -->In rooms, only the host can skip, give up or pause, like the buttons.<!-- /online --> Turn them off in <b>Settings</b> → <b>Reading</b> → <b>Touch shortcuts</b>.</p>
 
           <h2 id="help-answering">Answering</h2>
           <h3>Multiple choice</h3>

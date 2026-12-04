@@ -1185,3 +1185,16 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
   80% { opacity: 1; }
   to { transform: translate(var(--dx), 105vh) rotate(var(--r)); opacity: 0; }
 }
+
+/* Touch shortcuts on the question (js/gestures.js): no double-tap zoom on the question, and a short label
+   saying what a shortcut did. */
+.stage { position: relative; }
+@media (any-pointer: coarse) { .stage { touch-action: manipulation; } }
+.gesture-flash {
+  position: absolute; left: 50%; top: 38%; z-index: 5; transform: translate(-50%, -50%) scale(0.92);
+  padding: 10px 20px; border-radius: 999px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); font-weight: 700; font-size: 1.05rem; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+}
+.gesture-flash.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+@media (prefers-reduced-motion: reduce) { .gesture-flash { transition: none; } }

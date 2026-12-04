@@ -48,7 +48,8 @@ average, adjusted for their mix of subjects, toss-ups and bonuses. The Questions
   chat, optional Team A vs B, host overrules, read-aloud with the host's voice.
 - **Help:** how everything works, keyboard keys (`?` anywhere), and the changelog.
 
-It works on phones (bottom tab bar, buzzer and buttons pinned in place) and keeps working with no
+It works on phones (bottom tab bar, buzzer and buttons pinned in place, touch shortcuts on the question:
+double tap for the next one, swipes to skip or give up) and keeps working with no
 internet after one visit, including as an iPhone/iPad home-screen app.
 
 ## Running it locally
