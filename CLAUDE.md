@@ -772,6 +772,11 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   and visual bonuses) skips packet files matching it. Owner, 2026-11-22: Roundshare 2024's Princess Anne rounds
   ("Princess Anne Round 2", "david (princess anne) meme round") are joke questions; their 45 bank rows and 50
   queue items were removed. Add other joke rounds the owner names to that pattern.
+- Single joke / unanswerable questions (owner, 2026-12-04: "get rid of any joke/abnormal questions") were removed from
+  the bank and `data/difficulty.csv`: guessing games, counting things in "this packet", facts about the writers, pop-culture
+  or product trivia (NSI 2023 `w3p386` `1q7den9` `vr6w23` `17xrs2m` `1betuhl` `ov3b8w`, BUMS 2026 `1rn1ktx` `1g8ueec`,
+  Roundshare `185vn5a`). Kept: real science with a silly setup (BUMS fart questions, Genshin/Minecraft/Taylor Swift
+  framing) and Fermi estimation questions. A re-import of those sets would bring the 9 back: drop them again.
 - A set the owner sends as a CSV in the bank's columns (+ `image`, NASTI 2026): check it against the PDFs, then
   `merge_into_bank.py` the rows without an image and add the visual ones by hand (Known issues). Such CSVs write
   formulas as `\ce{...}` (mhchem, which the site's KaTeX doesn't load: convert to `$\text{H}_{2}\text{O}$`, `\to`)

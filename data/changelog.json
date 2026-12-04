@@ -2,6 +2,7 @@
   {
     "date": "2026-12-04",
     "items": [
+      "Removed 9 joke questions that can't be answered from science: guessing a number, counting the letters or words in the packet, facts about the writers from earlier questions, and pop-culture or product trivia (NSI 2023, BUMS 2026, Roundshare 2024).",
       "575 questions that were hidden because their packets filed them under a theme instead of a subject (Prometheus 2022 and 2023, BASED 2025, BASH, CLASH 2026, BUMS 2026, NSI 2023...) now show up under their real subject, or under Computer Science (computing and AI) or Energy when they don't have one.",
       "Added THUMB 2025 (205 toss-ups), TOMB 2026 (560 math questions, including 12 visual bonuses with their pictures), LOST3 MS 2026 (457 middle school questions) and NCB2 2026 (428 chemistry questions)."
     ]
