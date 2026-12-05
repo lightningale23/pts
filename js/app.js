@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { $, $$, el, escapeHtml, store, randomCode, grabSlider } from './util.js';
 import { loadQuestions, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
 import { GameEngine } from './engine.js';
-import { GameView, starButton, visualFigure, reportButton, packetAnswerLine } from './game-view.js';
+import { GameView, starButton, visualFigure, reportButton, shareButton, packetAnswerLine } from './game-view.js';
 import { Bookmarks } from './bookmarks.js';
 import { STAGE_LABEL, comparePacketOrder } from './rounds.js';
 import { SettingsPanel, loadSettings, saveSettings, loadRoomSettings, saveRoomSettings, DEFAULTS, useCompetition } from './settings.js';
@@ -602,7 +602,7 @@ function renderDb() {
         el('span', { class: 'kind' }, `${kindName(q)}, ${q.format === 'mc' ? 'multiple choice' : 'short answer'}`)),
       el('span', { class: 'where' }, idLabel(q), sourceLink(q)),
       difficultyBadge(q.difficulty),
-      reportButton(q, { where: 'questions' }, 'tiny'), starButton(q)),
+      shareButton(q, 'tiny'), reportButton(q, { where: 'questions' }, 'tiny'), starButton(q)),
     q.image ? visualFigure(q) : null,
     el('p', { html: hl(richText(q.question)) }),
     q.choices ? el('ul', { class: 'choices' }, q.choices.map((c, i) => c ? el('li', { html: `<b>${'WXYZ'[i]})</b> ${hl(richText(c))}` }) : null)) : null,
@@ -835,7 +835,7 @@ function drawSaved() {
         el('span', { class: 'kind' }, `${kindName(q)}, ${q.format === 'mc' ? 'multiple choice' : 'short answer'}`)),
       el('span', { class: 'where' }, idLabel(q), el('span', { class: 'src' }, [q.set, q.round ? roundLabel(q.round) : '', q.num ? `#${q.num}` : '', `saved ${new Date(b.ts).toLocaleDateString()}`].filter(Boolean).join(', '))),
       difficultyBadge(state.byId?.get(q.id)?.difficulty),
-      reportButton(q, { where: 'saved' }, 'tiny'), starButton(q)),
+      shareButton(q, 'tiny'), reportButton(q, { where: 'saved' }, 'tiny'), starButton(q)),
     q.image ? visualFigure(q) : null,
     q.question ? el('p', { html: richText(q.question) }) : el('p', { class: 'meta' }, 'Question text will appear once it has been read in full.'),
     q.choices ? el('ul', { class: 'choices' }, q.choices.map((c, i) => c ? el('li', { html: `<b>${'WXYZ'[i]})</b> ${richText(c)}` }) : null)) : null,
@@ -895,9 +895,9 @@ function route() {
       if (code && !$('#lobby-code').value) $('#lobby-code').value = code;
     }
   } else if (r === 'questions') {
-    // #questions?id=1qy21vz opens the page searched for that question.
+    // #questions?id=1qy21vz (the Share button's link) opens the page searched for that question, scrolled to it.
     const id = new URLSearchParams(location.hash.split('?')[1] || '').get('id');
-    if (id) { $('#db-q').value = id; db.page = 0; history.replaceState(null, '', `${location.pathname}${location.search}#questions`); }
+    if (id) { $('#db-q').value = id; db.page = 0; db.focus = id; history.replaceState(null, '', `${location.pathname}${location.search}#questions`); }
     show('view-questions');
     if (state.loaded) renderDb();
   }
@@ -1361,6 +1361,9 @@ async function switchComp(k) {
   stopSolo();
   state.comp = k;
   store.set('pts.comp', k);
+  // A ?comp= from a shared link would otherwise win again on reload (and in reports).
+  const u = new URL(location.href);
+  if (u.searchParams.has('comp')) { u.searchParams.delete('comp'); history.replaceState(null, '', u); }
   useCompetition(k);
   state.settings = loadSettings();
   state.loaded = false;

@@ -1133,7 +1133,8 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
   .db-item .top .where .src { margin: 0; font-size: inherit; text-align: left; }
   .db-item .top .where .qid { order: 2; margin: 0; font-size: 0.78rem; }
   .db-item > .actions { order: 4; grid-column: 1; margin-top: 8px; }
-  .db-item .top > .report-btn { order: 5; grid-column: 2 / 4; justify-self: end; align-self: center; margin-top: 8px; }
+  .db-item .top > .share-btn { order: 5; grid-column: 2; justify-self: end; align-self: center; margin-top: 8px; }
+  .db-item .top > .report-btn { order: 5; grid-column: 3; justify-self: end; align-self: center; margin-top: 8px; }
   .db-item > details { margin-bottom: 2px; }
 }
 /* With a keyboard open, the tab bar would sit on top of it: hide it while typing. */

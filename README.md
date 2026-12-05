@@ -24,7 +24,7 @@ competition; each keeps its own settings, stats and scoring (OSB: 4 a toss-up, 6
   round stages (RR, early/mid/late DE), packets, high school / middle school.
 - Visual bonuses show their picture from the start (click to zoom).
 - After each question: the full text with your buzz point marked, the difficulty, the set and round,
-  I was right / I was wrong, Search Google, Save, Report. Give up, Skip and Pause while it's read.
+  I was right / I was wrong, Search Google, Save, Share (copies a link to the question), Report. Give up, Skip and Pause while it's read.
 
 **Answer checking.** Multiple choice is strict (letter, exact option text, or an equal number). Short
 answers are lenient: ACCEPT / DO NOT ACCEPT notes, optional words, typos and plurals, numbers and
@@ -77,7 +77,7 @@ service worker.
 | `js/net.js` | Rooms over WebRTC (PeerJS), with TURN relays for school networks |
 | `js/settings.js`, `js/stats.js`, `js/bookmarks.js` | Settings, stats page, saved questions |
 | `js/difficulty.js` | Stored difficulty ratings and the fallback model for unrated questions |
-| `js/report.js`, `js/presence.js`, `js/changelog.js` | Report form, "● N online" badge, help-page changelog |
+| `js/report.js`, `js/presence.js`, `js/changelog.js` | Report form and question links (Share), "● N online" badge, help-page changelog |
 | `sw.js` | Service worker that makes the site work offline |
 | `offline/` | Builds a download-and-unzip copy that runs from disk (`node build.mjs`) |
 | `worker/presence/` | Cloudflare Worker: online badge, question reports → GitHub issues, dev page password |

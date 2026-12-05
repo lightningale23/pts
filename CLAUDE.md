@@ -70,7 +70,7 @@ entry and once as a reworded commit line):
 | `js/difficulty.js`, `data/difficulty.csv`, `js/english-words.js`, `importer/difficulty/`, `data/ai-difficulty.csv` | Difficulty: the stored rating of every question, the fallback model and its word list, the rating tools and rubric, the unused AI ladder's numbers (see Difficulty) |
 | `js/gestures.js` | Touch shortcuts on the question (see Touch shortcuts) |
 | `js/changelog.js`, `js/presence.js` | Help-page changelog; "● N online" badge |
-| `js/report.js` | The Report form on questions (see Question reports) |
+| `js/report.js` | The Report form on questions and the Share link (see Question reports) |
 | `dev.html`, `js/dev.js`, `js/dev-gate.js` | Unlinked troubleshooting page behind a password (see below) |
 | `rate.html`, `js/rate.js` | Unlinked difficulty grid: a question per subject per 0.25 of rating, marked easier / OK / harder (see Difficulty) |
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
@@ -438,7 +438,11 @@ Finding a question by ID: cards on the Questions and Saved pages and session-his
 (`.qid`, just left of the set name, or after Report in history; with a mouse only while hovering the question, always on touch screens). A Questions-page search that is just an ID ("1qy21vz", "ID 1qy21vz", "#1qy21vz";
 `questionForSearch` in `js/questions.js`) shows that one question and ignores the other filters; an
 ID-looking search with no match (`looksLikeId`) says so and points to the other competition.
-`#questions?id=<id>` (with `?comp=osb` before the `#` for OSB) opens the page searched for it.
+`#questions?id=<id>` (with `?comp=osb` before the `#` for OSB) opens the page searched for it, scrolled to the card
+(`db.focus`). **Share** (owner, 2026-12-05; `shareButton` in `js/game-view.js`, next to every Report button) copies that
+link (`questionLink` in `js/report.js`, always with `?comp=sb|osb`); clipboard API, else `execCommand('copy')`, else a
+`prompt`; hidden in the offline app. `switchComp` drops a `?comp=` from the URL, or a shared link's comp would win again
+on reload and in reports.
 Clicking a card's "Set, Round, #num" on the Questions page (`sourceLink`/`showInRound` in `js/app.js`) clears the
 filters, picks that set and round, and opens the page holding that question (outlined, `.focused`). **Sort by** (`#db-sort`,
 `sortQuestions` in `js/app.js`: packet order, easiest/hardest, newest/oldest set, set A–Z, subject; ties keep packet order).

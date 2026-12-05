@@ -3,7 +3,7 @@ import { tokenHtml, tokensHtml, richText, plainText, spaceHtml, pickAnswer } fro
 import { play } from './sound.js';
 import { speakQuestion, stopSpeaking, ttsSupported, matchVoice, matchedRate } from './speech.js';
 import { Bookmarks } from './bookmarks.js';
-import { openReport, wasReported } from './report.js';
+import { openReport, wasReported, questionLink } from './report.js';
 import { difficultyBadge, formatDifficulty } from './difficulty.js';
 import { packetAnswer } from './questions.js';
 
@@ -803,6 +803,7 @@ export class GameView {
     }
     if (this.q?.id) {
       const mine = this.myResult();
+      buttons.push(shareButton(this.q));
       buttons.push(reportButton(this.q, { given: mine.given, ruled: mine.given ? (mine.result === 'correct' ? 'right' : 'wrong') : '' }));
     }
     this.revealActions.replaceChildren(...buttons);
@@ -864,6 +865,7 @@ export class GameView {
         others.length ? el('p', { class: 'meta' }, others.join('; ')) : null,
         el('p', { class: 'meta' }, [q.subject, q.set, q.round ? (/^\d+$/.test(q.round) ? `Round ${q.round}` : q.round) : '', q.num ? `#${q.num}` : ''].filter(Boolean).join(', '),
           ' ', difficultyBadge(this.difficultyOf(q)),
+          ' ', shareButton(q, 'tiny'),
           ' ', reportButton(q, { given: mine.given, ruled: mine.given ? (mine.result === 'correct' ? 'right' : 'wrong') : '' }, 'tiny'),
           ' ', el('span', { class: 'qid', title: 'Question ID: type it in the Questions page search to find this question' }, `ID ${q.id}`)))));
   }
@@ -918,6 +920,34 @@ export function reportButton(q, opts = {}, small = 'small') {
   draw();
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openReport(q, { ...opts, onDone: draw }); });
   return b;
+}
+
+// "Share": copies a link that opens this question on the Questions page.
+export function shareButton(q, small = 'small') {
+  const b = el('button', { class: `btn ${small} share-btn`, type: 'button', title: 'Copy a link to this question, to send to someone' }, 'Share');
+  let t = 0;
+  b.addEventListener('click', async e => {
+    e.preventDefault(); e.stopPropagation();
+    const link = questionLink(q);
+    if (!(await copyText(link))) { prompt('Copy this link:', link); return; }
+    b.textContent = 'Link copied ✓';
+    clearTimeout(t);
+    t = setTimeout(() => { b.textContent = 'Share'; }, 2000);
+  });
+  return b;
+}
+
+// Copies text to the clipboard; the old way when the Clipboard API isn't there or is refused.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = el('textarea', { readonly: true, style: 'position:fixed;top:0;left:0;opacity:0' });
+  ta.value = text;
+  document.body.append(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  ta.remove();
+  return ok;
 }
 
 // A small star toggle for lists (history, question bank, saved page).

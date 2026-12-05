@@ -35,6 +35,16 @@ function currentComp() {
   catch { return 'sb'; }
 }
 
+// A link that opens the Questions page on this question (Share button). The competition is
+// always named, so an OSB question opens in OSB even for someone whose site is set to SB.
+export function questionLink(q, comp = currentComp()) {
+  const u = new URL(location.href);
+  u.search = '';
+  u.searchParams.set('comp', comp);
+  u.hash = `questions?id=${encodeURIComponent(q.id)}`;
+  return u.toString();
+}
+
 // What gets sent: enough to find the question (its ID) and to read the problem without the site.
 export function reportPayload(q, { reason, comment = '', given = '', ruled = '', where = 'practice', comp } = {}) {
   return {
