@@ -78,6 +78,23 @@ const splitList = s => String(s).split(/\s*[;|]\s*/)
 export const hideRoots = s => String(s || '').replace(/\\sqrt\[([^\]]*)\]/g, '\\sqrt\u0003$1\u0004');
 export const showRoots = s => String(s).replace(/\u0003/g, '[').replace(/\u0004/g, ']');
 
+export const FUNCTION_BEFORE = /\b(?:ln|log\d*|exp|sqrt|cbrt|a?sinh?|a?cosh?|a?tanh?|arc(?:sin|cos|tan|sec|csc|cot)|sec|csc|cot)\s*$/i;
+
+// A slash between words that share the rest of the answer means "or" (report #53): "curie point/temperature"
+// is curie point or curie temperature, "back/reverse titration" back or reverse titration. A bare "x/y" (ice/water,
+// TOPEX/Poseidon, cranial/caudal) can mean either or both, so it stays whole; numbers and units ("kj/mol") too.
+function slashForms(a) {
+  const words = a.replace(/\s*\/\s*/g, '/').split(' ');
+  if (words.length < 2 || /\d/.test(a)) return [];
+  let forms = [[]];
+  for (const w of words) {
+    const opts = /^[a-z][a-z\-]*(\/[a-z][a-z\-]*)+$/.test(w) ? w.split('/') : [w];
+    forms = forms.flatMap(f => opts.map(o => [...f, o]));
+    if (forms.length > 16) return [];
+  }
+  return forms.length > 1 ? forms.map(f => f.join(' ')) : [];
+}
+
 // Pull ACCEPT / DO NOT ACCEPT notes out of an answer line and expand optional parts.
 export function parseAnswerSpec(answer, acceptField = '', rejectField = '') {
   let main = hideRoots(answer);
@@ -102,13 +119,15 @@ export function parseAnswerSpec(answer, acceptField = '', rejectField = '') {
   // Main answer: "X OR Y" are alternatives; parentheses mark optional text.
   const mainAlts = main.split(/\s+\bOR\b\s+/).map(s => s.trim()).filter(Boolean);
   for (const a of mainAlts) {
-    alts.unshift(a.replace(/[([][^)\]]*[)\]]/g, ' '));   // without the optional part
+    // without the optional part; a function's argument isn't optional ("2R ln(3)", "5 sqrt(2)": report #54)
+    alts.unshift(a.replace(/[([][^)\]]*[)\]]/g, (p, at, str) => (FUNCTION_BEFORE.test(str.slice(0, at)) ? p : ' ')));
     alts.push(a.replace(/[()[\]]/g, ' '));              // with the optional part
   }
   if (acceptField) alts.push(...splitList(acceptField));
   if (rejectField) rejects.push(...splitList(rejectField));
   const uniq = arr => [...new Set(arr.map(a => normalize(showRoots(a))).filter(Boolean))];
-  return { alts: uniq(alts), rejects: uniq(rejects), main: normalize(showRoots(mainAlts[0] || '')) };
+  const all = uniq(alts);
+  return { alts: [...new Set([...all, ...all.flatMap(slashForms)])], rejects: uniq(rejects), main: normalize(showRoots(mainAlts[0] || '')) };
 }
 
 // Parse a leading number: 3, -2.5, .5, 1/2, 3e5, 3 x 10^5, 3*10^-2, 50%

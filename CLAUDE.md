@@ -112,6 +112,8 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   OSB: Biology, Chemistry, Geology, Physical Oceanography, Technology, Social Sciences, Geography.
   DASONI Standard/Competitive 2022's "Energy" slot is a Davidson-team theme with every subject in it: the 100 not about
   energy moved to their real subject (2026-11-30, report #41; `packet subject: Energy` in notes); 14 stay in Energy.
+  Clements 2025's "Energy" slot is the same ("Scientists at <DOE lab> are..." on any topic): 28 math, biology, chemistry,
+  classical physics and astronomy ones moved (2026-12-05, report #61); computing, nuclear/particle, materials stay in Energy.
 - Multiple choice: options in `w`..`z`, answer `W) TEXT`. `mcKey` (`js/questions.js`) splits it; a dash after the letter
   is a minus sign when the option starts with one ("Z) -2"; it used to be eaten as a separator, report #40, ~90 answers).
 - `subcategory` (Genetics & Molecular Biology, Optics, Calculus...): packets don't print it, so
@@ -294,6 +296,11 @@ has a Subcategory dropdown.
   on case; subscripts stay part of variable names. A mismatch against one alternate blocks
   fuzzy matching against that alternate only.
 - Degree signs in LaTeX are understood (`60` = `$60^{\circ}$`).
+- A slash inside a phrase is "or" (`slashForms`, report #53): "Curie point/temperature" takes Curie point or Curie
+  temperature, "back/reverse titration" either. A bare `X/Y` (ice/water, TOPEX/Poseidon, cranial/caudal) and anything with
+  digits (units) stay whole: put its alternates in `accept`.
+- Parentheses are optional text except right after a function (`FUNCTION_BEFORE`: ln, log, sqrt, sin...): "2R ln(3)" no
+  longer takes "2R" (report #54). `check_answers.mjs` and dev.js build their answer forms with the same rule.
 - A math answer has to be worked out (report #49): equal value isn't enough when the typed answer has more operations
   left than the key plus one (`mathSteps` in `js/mathval.js`; scientific notation counts as a number). "1/sqrt(1-49/25^2)"
   for 25/24 is rejected (reason `unsimplified`, judged `unsimplified: true`, the view says "not simplified");

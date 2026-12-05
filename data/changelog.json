@@ -2,6 +2,8 @@
   {
     "date": "2026-12-05",
     "items": [
+      "Answers with a slash, like CURIE POINT/TEMPERATURE, now take either word (Curie point or Curie temperature), and math answers like 2R ln(3) no longer accept just 2R.",
+      "Fixed answers: SSBT Prelim 3 #6 bonus (the current flows only through the capacitor), Pokahu 2024 SE3 #2 bonus (120 ways, not 56) and Packets 2026 Packet 4 #2 (infrared spelled right); bulk modulus, a 60° Mach cone, ice or water for Europa and a few more alternates are now accepted; 28 Clements 2025 questions from its Energy slot moved to their real subject (math, biology, chemistry, physics, astronomy).",
       "Share button on every question (after the answer, in This session, and on the Questions and Saved pages): it copies a link that opens that question for whoever you send it to."
     ]
   },

@@ -378,3 +378,22 @@ test('a math answer has to be worked out, give or take a step (report #49)', () 
   ok(r3, '1/2 sqrt 3'); ok(r3, 'sqrt(3)/2'); ok(r3, '√3/2');
   ok(sa('$3 \\times 10^{8}$'), '3e8'); ok(sa('$3 \\times 10^{8}$'), '300000000');
 });
+
+test('a function argument is not optional text (report #54)', () => {
+  const q = sa('2R ln(3)');
+  ok(q, '2R ln 3'); ok(q, '2 R ln(3)'); ok(q, 'R ln 9');
+  no(q, '2R'); no(q, 'R');
+  const r = sa('5 SQRT(2)');
+  ok(r, '5 sqrt 2'); no(r, '5');
+  ok(sa('(PRIMARY) MOTOR CORTEX'), 'motor cortex');
+});
+
+test('a slash between words that share the rest of the answer means or (report #53)', () => {
+  const q = sa('Curie point/temperature');
+  ok(q, 'curie point'); ok(q, 'curie temperature'); no(q, 'curie'); no(q, 'temperature');
+  const t = sa('BACK/REVERSE TITRATION');
+  ok(t, 'back titration'); ok(t, 'reverse titration'); no(t, 'titration');
+  ok(sa('drag OR air friction / resistance'), 'air resistance');
+  // a bare x/y can mean both
+  no(sa('Cranial/Caudal'), 'cranial');
+});

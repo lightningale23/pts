@@ -10,7 +10,7 @@ import {
 } from './review.js';
 import { buildBankModel, suggestFixes, autoFill, questionFromText } from './review-autofill.js';
 import { tokenize, spokenTokens, spokenForm, speakableText, sayRespelling, setPronunciations, useRespellings, richText, plainText } from './text.js';
-import { checkAnswer, parseAnswerSpec, normalize, setVocabulary, buildVocabulary, partAnswerForms } from './checker.js';
+import { checkAnswer, parseAnswerSpec, normalize, setVocabulary, buildVocabulary, partAnswerForms, FUNCTION_BEFORE } from './checker.js';
 import { evaluate, evaluateLoose, sameExpression, toPlainMath } from './mathval.js';
 import {
   ttsSupported, englishVoices, speakQuestion, stopSpeaking, voicePace, recordPace, describeVoice,
@@ -99,7 +99,7 @@ function officialForms(q) {
     const p = part.trim().replace(/\s+/g, ' ');
     if (!p) continue;
     out.push(p);
-    const bare = p.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    const bare = p.replace(/\([^)]*\)/g, (m, at, str) => (FUNCTION_BEFORE.test(str.slice(0, at)) ? m : ' ')).replace(/\s+/g, ' ').trim();
     if (bare && bare !== p && /[A-Za-z0-9]/.test(bare) && !/^[/*^+=]|[/*^+=-]$/.test(bare)) out.push(bare);
   }
   out.push(...[...alts, ...split(q.accept || '')].flatMap(a => a.split(/\s+or\s+/i)));
