@@ -42,6 +42,8 @@ average, adjusted for their mix of subjects, toss-ups and bonuses. The Questions
 - **Questions:** search and filter the whole bank (subject, subcategory, type, set, round, difficulty),
   sort it, find a question by its ID, open a whole round in order, "Read this one".
 - **Saved:** starred questions (B while practicing), to review or practice.
+- **Download:** saved questions, this session's or the ones you've played (Stats) as a PDF (print),
+  Word file, text, spreadsheet or flashcards, with answers inline, as a key at the end, or left out.
 - **Stats:** accuracy, negs and buzz point by subject, recent questions, practice missed questions,
   CSV export. Kept in the browser.
 - **Rooms:** create a room, share the code, everyone races to buzz on the same question. Scoreboard,

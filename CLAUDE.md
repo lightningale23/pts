@@ -71,6 +71,7 @@ entry and once as a reworded commit line):
 | `js/gestures.js` | Touch shortcuts on the question (see Touch shortcuts) |
 | `js/changelog.js`, `js/presence.js` | Help-page changelog; "● N online" badge |
 | `js/report.js` | The Report form on questions and the Share link (see Question reports) |
+| `js/export.js` | Download questions as PDF / Word / text / CSV / flashcards (see Downloading questions) |
 | `dev.html`, `js/dev.js`, `js/dev-gate.js` | Unlinked troubleshooting page behind a password (see below) |
 | `rate.html`, `js/rate.js` | Unlinked difficulty grid: a question per subject per 0.25 of rating, marked easier / OK / harder (see Difficulty) |
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
@@ -522,6 +523,24 @@ When the owner says "check the reports" / "fix the issues":
   open to everyone, for no points and not in the bonus tally (`open` on the question event and judgments). Skip while
   reading goes on to that bonus; Skip once the answer shows skips it. Random order keeps the real-round rule.
 
+## Downloading questions
+
+Owner, 2026-12-06 ("download your saved/previous questions as pdf/other file formats"): **Download** on the Saved page,
+`#history-download` next to This session's Clear, and Stats → **Download questions** (`downloadPast`/`pastItems` in
+`js/app.js`: latest try of each question played in this competition, oldest first; Today / past 7 days / last 100 /
+everything, plus "Only ones I missed" = `MISSED` incorrect, neg, dead, gaveup). `openExport({title, sets, file, mine})`
+in `js/export.js` is the dialog (file type and answer chips; last choices in `pts.export.v1`). Items are `{q, given,
+result, points}`; session items come from `li._entry` on the history entries (`sessionItems`, so Clear and the 80 cap
+apply). Formats, all built in the browser, no library, work offline:
+- **PDF**: `toHtml` into `#print-root`, `body.printing` + `@media print` (css "Printing") hide the rest, `window.print()`;
+  the document title is the suggested file name. Printing the page itself (no pop-up or iframe) so phones and KaTeX work.
+- **Word**: `toDocx` writes the OOXML by hand and `zip` stores it uncompressed (`crc32`); visual bonus pictures are
+  converted to PNG by canvas (`pngOf`) and embedded, else a `[Picture: url]` line. Math is `plainText` (√2, x^2).
+- **Text**, **CSV** (BOM for Excel; Your answer / Result columns only when something was answered), **Flashcards**
+  (`question<TAB>answer` per line, for Quizlet / Anki).
+Answers: under each question, an answer key at the end (page break), or left out; "Your answer" stays with the question.
+Tests: `tests/export.test.js` (reads the zip back and checks CRCs).
+
 ## Give up
 
 Practice controls: Next, **Give up** (`G`, `#btn-giveup`), Skip, Pause. Give up (`engine.giveUp`) reveals the
@@ -681,7 +700,7 @@ reports (Reports tab, see Question reports), who's online (Online tab, see Onlin
 imports change; no changelog entries needed.
 
 Browser storage keys (`pts.*`): `settings.v2`, `roomSettings.v1`, `bookmarks.v1`, `reported.v1`,
-`voicePace.v1`, `settingsTab.v1` (open settings tab), `gestures.v1` (touch shortcuts on/off), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
+`voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
 `dev.session.v1` (dev page session), `dev.*` (Edit tab: `dev.edits.v1` unsaved edits, `dev.editDrafts.v1`). Changing a stored format needs a new version suffix or a migration.
 
 ## Review queue

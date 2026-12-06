@@ -835,6 +835,9 @@ export class GameView {
     while (this.history.children.length > 80) this.history.lastChild.remove();
   }
 
+  // This session's questions in the order they came (for Download).
+  sessionItems() { return [...this.history.children].map(li => li._entry).filter(Boolean).reverse(); }
+
   updateHistoryEntry() {
     if (!this.current) return;
     const mine = this.myResult();
@@ -850,6 +853,7 @@ export class GameView {
       : { correct: 'Correct', incorrect: 'Wrong', neg: 'Neg', dead: 'Not buzzed', skipped: 'Skipped', none: '' }[mine.result];
     const others = this.judgments.filter(j => j && j.pid !== this.me)
       .map(j => `${j.name}: “${j.text || '(no answer)'}” ${j.voided ? 'voided' : j.correct ? 'right' : 'wrong'}`);
+    li._entry = { q, given: mine.given || '', points: mine.points, result: label === 'Gave up' ? 'gaveup' : mine.result };
     li.replaceChildren(el('details', {},
       el('summary', {},
         el('span', { class: `res ${mine.result}` }),

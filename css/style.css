@@ -848,6 +848,40 @@ mark { background: color-mix(in srgb, var(--lamp) 40%, transparent); color: inhe
 .dialog .help-keys h3 { margin: 14px 0 8px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 @media (max-width: 560px) { .dialog .help-keys { grid-template-columns: 1fr; } }
 .dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.section-actions { display: inline-flex; gap: 14px; }
+
+/* Download dialog (js/export.js) */
+.dialog:has(.export-field) { max-width: 560px; }
+.export-field { margin: 14px 0 0; }
+.export-label { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+.export-field .chip { --c: var(--focus); }
+.export-hint { margin: 6px 0 0; font-size: 0.88rem; color: var(--muted); }
+.export-which { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); max-width: 100%; }
+.export-check { display: flex; align-items: center; gap: 6px; margin-top: 12px; cursor: pointer; }
+.dialog .actions .export-count { align-self: center; color: var(--muted); font-size: 0.9rem; }
+
+/* Printing (Download → PDF): only #print-root shows */
+#print-root { display: none; }
+@media print {
+  body.printing > *:not(#print-root) { display: none !important; }
+  body.printing { background: #fff !important; color: #000 !important; padding: 0 !important; min-height: 0 !important; }
+  body.printing #print-root { display: block; font: 11pt/1.45 Georgia, 'Times New Roman', serif; color: #000; }
+  #print-root .px-title { border-bottom: 1.5pt solid #000; margin-bottom: 14pt; padding-bottom: 6pt; }
+  #print-root .px-title h1 { font: 700 18pt/1.2 system-ui, sans-serif; margin: 0; }
+  #print-root .px-title p { margin: 2pt 0 0; color: #555; font: 9.5pt system-ui, sans-serif; }
+  #print-root .px-q { break-inside: avoid; margin: 0 0 13pt; }
+  #print-root .px-head { font: 700 10pt/1.3 system-ui, sans-serif; margin: 0 0 4pt; }
+  #print-root .px-src { font-weight: 400; color: #555; margin-left: 8pt; }
+  #print-root .px-text { margin: 0 0 4pt; }
+  #print-root .px-img { display: block; max-width: 70%; max-height: 3.6in; margin: 4pt 0 6pt; }
+  #print-root .px-choices { list-style: none; margin: 0 0 4pt; padding-left: 14pt; }
+  #print-root .px-ans { margin: 2pt 0 0; font-size: 10pt; }
+  #print-root .px-key { break-before: page; }
+  #print-root .px-key h2 { font: 700 14pt system-ui, sans-serif; margin: 0 0 8pt; }
+  #print-root .px-key li { margin-bottom: 3pt; break-inside: avoid; }
+  #print-root .px-extra { display: block; color: #555; font-size: 9.5pt; }
+  #print-root .katex { font-size: 1.05em; }
+}
 
 @media (max-width: 560px) {
   .lamp { --size: 84px; }

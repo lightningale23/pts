@@ -120,7 +120,10 @@
           <section class="history" aria-labelledby="history-h">
             <div class="section-head">
               <h2 id="history-h">This session</h2>
-              <button class="link-btn" id="history-clear" type="button">Clear</button>
+              <span class="section-actions">
+                <button class="link-btn" id="history-download" type="button" title="Save this session's questions as a PDF, Word, text or spreadsheet file">Download</button>
+                <button class="link-btn" id="history-clear" type="button">Clear</button>
+              </span>
             </div>
             <ol class="history-list" id="history"></ol>
           </section>
@@ -419,6 +422,14 @@
 
           <h2 id="help-saved">Saved questions</h2>
           <p>Press the star next to a question<span class="keys-only">, or <kbd>B</kbd> while practicing,</span> to save it. The <b>Saved</b> page lists them, where you can review them or practice just those. They're kept in this browser.</p>
+
+          <h2 id="help-download">Downloading questions</h2>
+          <p>Take questions with you: a printout, a Word file to study from, or flashcards.</p>
+          <ul>
+            <li><b>Download</b> is on the <b>Saved</b> page, next to <b>This session</b>'s Clear, and on the <b>Stats</b> page (<b>Download questions</b>: the ones you've played, today, this week, the last 100 or all of them, optionally just the ones you missed).</li>
+            <li>File types: <b>PDF</b> (opens the print dialog; pick <i>Save as PDF</i>), <b>Word</b> (.docx, pictures included), <b>Text</b>, <b>Spreadsheet</b> (.csv) and <b>Flashcards</b> (a question, a tab, the answer: import it into Quizlet or Anki).</li>
+            <li>Answers go under each question, in an answer key at the end (good for quizzing yourself), or nowhere. From This session and Stats you can include what you answered.</li>
+          </ul>
 
           <!-- online --><h2 id="help-report">Reporting a problem</h2>
           <p>Wrong answer key, garbled math, a missing picture, a bad ruling? Press <b>Report</b> on the question (after the answer, in <b>This session</b>, or on the Questions and Saved pages), pick what's wrong and add details if you like. Reports go straight to the site's fix list; the button then says <b>Reported ✓</b>.</p><!-- /online -->

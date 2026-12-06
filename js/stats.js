@@ -69,12 +69,13 @@ function sourceOf(r, lookup) {
   return [set, round ? (/^\d+$/.test(round) ? `Round ${round}` : round) : '', num ? `#${num}` : ''].filter(Boolean).join(', ');
 }
 
-export function renderStats(root, { onPracticeMissed, onReset, missedCount, comp = 'sb', compName = '', lookup = null }) {
+export function renderStats(root, { onPracticeMissed, onReset, onDownload, missedCount, comp = 'sb', compName = '', lookup = null }) {
   // Results from the other competition (Science Bowl / Ocean Science Bowl) are kept but not shown here.
   const recs = Stats.all().filter(r => (r.comp || 'sb') === comp);
   const actions = el('div', { class: 'actions' },
     el('button', { class: 'btn primary', type: 'button', disabled: !missedCount, onclick: onPracticeMissed },
       `Practice missed questions (${missedCount})`),
+    onDownload ? el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: onDownload, title: 'The questions you played, as a PDF, Word, text or spreadsheet file' }, 'Download questions') : null,
     el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: () => exportCsv(recs) }, 'Export CSV'),
     el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: onReset }, 'Reset stats'));
 

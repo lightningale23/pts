@@ -15,6 +15,7 @@ import { setupChangelog } from './changelog.js';
 import { startPresence } from './presence.js';
 import { difficultyJob, difficultyBadge, formatDifficulty, roundKey, englishRanks, usesAi, parseAiCsv, parseIdNumbers, applyStored, installDifficultyTips } from './difficulty.js';
 import { installGestures } from './gestures.js';
+import { openExport } from './export.js';
 
 // Science Bowl or Ocean Science Bowl: picked with the SB / OSB switch, remembered per browser.
 const COMPS = CONFIG.competitions || { sb: { name: 'Science Bowl', short: 'SB', bankFiles: CONFIG.bankFiles, useSheet: true } };
@@ -812,6 +813,10 @@ function drawSaved() {
       location.hash = '#practice';
     },
   }, `Practice saved questions (${items.length})`);
+  const download = el('button', {
+    class: 'btn', type: 'button', disabled: !items.length, title: 'Save these questions as a PDF, Word, text or spreadsheet file',
+    onclick: () => openExport({ title: 'Saved questions', file: 'pts-saved', sets: [{ label: 'Saved', items: items.map(x => ({ q: x.q })) }] }),
+  }, 'Download');
   const clearAll = el('button', {
     class: 'btn', type: 'button', disabled: !items.length,
     onclick: () => confirmDialog('Remove all bookmarks?', 'This clears every saved question in this browser.', 'Remove all', () => Bookmarks.clear()),
@@ -821,7 +826,7 @@ function drawSaved() {
     el('p', { class: 'lede', style: 'margin:0' }, items.length
       ? `${items.length} bookmarked question${items.length === 1 ? '' : 's'}, saved in this browser.`
       : 'Questions you bookmark show up here.'),
-    el('div', { class: 'actions' }, practice, clearAll));
+    el('div', { class: 'actions' }, practice, download, clearAll));
   if (!items.length) {
     root.replaceChildren(head, el('div', { class: 'stats-empty' },
       el('p', {}, 'Press the star next to a question, or the B key while practicing, to save it for later.'),
@@ -960,11 +965,36 @@ function drawStats() {
       if (state.mode === 'solo' && state.engine) { panel.render(state.settings, state.facets); reconfigureSource(); }
       location.hash = '#practice';
     },
+    onDownload: downloadPast,
     onReset() {
       confirmDialog('Reset all stats?', 'This deletes every saved result in this browser. It can’t be undone.', 'Reset stats', () => { Stats.clear(); drawStats(); });
     },
   });
 }
+
+// Stats → Download questions: the questions you've played (latest try of each), oldest first.
+function pastItems() {
+  const latest = new Map();
+  for (const r of Stats.all()) if ((r.comp || 'sb') === state.comp && r.qid) { latest.delete(r.qid); latest.set(r.qid, r); }
+  return [...latest.values()].map(r => ({
+    ts: r.ts, result: r.result, given: r.given || '', points: r.points,
+    q: state.byId?.get(r.qid) || { id: r.qid, subject: r.subject, type: r.qtype || r.type, format: r.format, set: r.set, round: r.round, num: r.num, question: r.qtext, answer: r.answer },
+  }));
+}
+function downloadPast() {
+  const all = pastItems();
+  const since = days => { const t = new Date(); t.setHours(0, 0, 0, 0); return t.getTime() - (days - 1) * 864e5; };
+  const sets = [
+    { label: 'Today', items: all.filter(it => it.ts >= since(1)) },
+    { label: 'The past 7 days', items: all.filter(it => it.ts >= since(7)) },
+    { label: 'The last 100', items: all.slice(-100) },
+    { label: 'Everything', items: all },
+  ];
+  openExport({ title: 'Questions I played', file: 'pts-played', sets, mine: true });
+}
+$('#history-download')?.addEventListener('click', () => openExport({
+  title: 'This session', file: 'pts-session', mine: true, sets: [{ label: 'This session', items: view.sessionItems() }],
+}));
 
 function confirmDialog(title, body, okLabel, onOk) {
   const d = $('#dialog');
