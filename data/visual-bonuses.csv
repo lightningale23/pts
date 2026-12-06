@@ -1359,3 +1359,115 @@ rtk169,LOST2 2021,2021,HS,Round 13,22,BONUS,Physics,Short Answer,"Shown in the i
 3) Which plant type, C3 or C4, has a higher water use efficiency?",,,,,1) BLUE; 2) PHOTORESPIRATION; 3) C4,,,,Botany,data/visuals/1gh4xud.webp
 7a5xkc,LOST2 2021,2021,HS,Round 13,24,BONUS,Energy,Short Answer,"Scientists at Los Alamos National Lab discovered a ferromagnetic uranium-based alloy with strong thermoelectric properties, exemplified by having a high anomalous Nernst conductivity. The image shows a diagram representing various effects in the alloy. Answer the following three questions about the diagram in the image: 1. While diagram B represents the anomalous Nernst effect, diagram A represents what effect? 2. The high anomalous Nernst conductivity is due to a large occurrence of what relativistic effect in the alloy? 3. The Nernst effect is also used in RTG’s. The Perseverance Mars rover is powered by an RTG that utilizes which isotope?",,,,,1) SEEBECK; 2) SPIN-ORBIT COUPLING; 3) PLUTONIUM-238,,,,Nuclear & Particle Physics,data/visuals/7a5xkc.webp
 cnyc44,LOST2 2021,2021,HS,Round 13,25,BONUS,Chemistry,Short Answer,"Shown in the image is Vashka’s complex, which can be reacted with oxygen gas to form an octahedral complex. Answer the following three questions about Vashka’s complex, knowing that free neutral iridium is $d^{7}$ in its ground-state: 1. What is the total valence electron count of Vashka’s complex? 2. What is the hapticity of the dioxygen ligand in its adduct with Vashka’s complex? 3. How many unpaired electrons does iridium have in Vashka’s complex?",,,,,1) 16; 2) 2; 3) 0,,,,Bonding & Molecular Structure,data/visuals/cnyc44.webp
+i4acwv,LOST1 2020,2020,HS,Round 11,2,BONUS,Mathematics,Short Answer,"Shown in the image is a fractal composed of inscribed squares and circles. The shaded region consists of the area inside each square and outside of its inscribed circle. If the largest square has side length 1, determine the total area of the shaded region.",,,,,2 – π/2,,,,Geometry,data/visuals/i4acwv.webp
+1dc3a9g,LOST1 2020,2020,HS,Round 11,3,BONUS,Physics,Short Answer,"The diagram depicts a certain type of particle accelerator. Answer the following two questions about this machine.
+I. What is the name for this type of particle accelerator?
+II. Suppose the machine is used to accelerate spherical angry birds with a charge of +2 Coulombs and mass of 0.5 kg with an applied magnetic field of 6 Tesla. At what angular frequency must the applied electric field oscillate to accelerate these birds?",,,,,I) CYCLOTRON; II) 24 RADIANS PER SECOND,12/π HERTZ,,,Electricity & Magnetism,data/visuals/1dc3a9g.webp
+155ln2f,LOST1 2020,2020,HS,Round 11,6,BONUS,Chemistry,Short Answer,"Answer the following three questions about the MO diagram of a metal complex shown in the image:
+I. What is the geometry around the metal center in the complex?
+II. Classify the LUMO as either bonding, nonbonding, or antibonding.
+III. What is the spin multiplicity of the complex?",,,,,I) OCTAHEDRAL; II) NONBONDING; III) 1,SINGLET,,,Bonding & Molecular Structure,data/visuals/155ln2f.webp
+1xuy2dq,LOST1 2020,2020,HS,Round 11,10,BONUS,Earth and Space,Short Answer,"Shown in the diagram is a cross sectional profile of an ophiolite complex. Answer the following 3 questions concerning the diagram:
+I. Layer 3 is massive gabbro. Give the number for each of the following layers:
+1) Peridotite
+2) Sheeted Dikes
+3) Pillow Basalts.
+II. Order the following three in order from shallowest to deepest: 1) Petrological Moho; 2) Seismic Moho; 3) Sheeted Diabase.
+III. What is the name of the process of the accretion of oceanic crust on top of continental crust?",,,,,"I) 4, 2, 1; II) 3, 2, 1; III) OBDUCTION",,,,Rocks & Minerals,data/visuals/1xuy2dq.webp
+j57ik2,LOST1 2020,2020,HS,Round 11,13,BONUS,Biology,Short Answer,"Depicted in the image are three different forms of DNA, the A-form, B-form and Z-form. Answer the following two questions about the depicted images:
+I. Which form of DNA is the most common in biological systems?
+II. Match the three forms of DNA with the numbers in the image.",,,,,"I) B-FORM; II) 1 IS A-FORM, 2 IS B-FORM, 3 IS Z-FORM",,,,Genetics & Molecular Biology,data/visuals/j57ik2.webp
+tav6w,LOST1 2020,2020,HS,Round 11,15,BONUS,Physics,Short Answer,"Shown in the image is a device used to measure small oscillations in magnetic fields via the use of a Josephson junction, which can be effectively modeled as a superconducting qubit. Answer the following two questions concerning this device:
+I. What is the common name for this device?
+II. The Josephson junction makes use of the tunneling of which composite bosons?",,,,,I) SQUID; II) COOPER PAIRS,BCS PAIR,,,Electricity & Magnetism,data/visuals/tav6w.webp
+k6946b,LOST1 2020,2020,HS,Round 11,16,BONUS,Earth and Space,Short Answer,"Shown in the picture is the surface of Mercury. Answer the following two questions concerning the image shown:
+I. What is the name for the feature that the picture exhibits?
+II. What relationship does the feature have in relation to the Caloris crater?
+W) Concurrent
+X) Antipodal
+Y) Surrounding
+Z) No relationship",,,,,I) LINEATED TERRAIN; II) X) ANTIPODAL,,,,Solar System,data/visuals/k6946b.webp
+ugctp,LOST1 2020,2020,HS,Round 11,19,BONUS,Biology,Short Answer,"Many compounds found within animals have similar analogs within plants. Looking at the following picture, give the plant hormone analogs identified by A, B, and C based on the corresponding animal signaling compound on the right.",,,,,A) JASMONATE; B) AUXIN; C) BRASSINOSTEROID,IAA; BRASSINOLIDE,,,Botany,data/visuals/ugctp.webp
+egsrk9,LOST1 2020,2020,HS,Round 11,22,BONUS,Earth and Space,Short Answer,"Depicted in the image is Sheep Mountain, a prominent plunging anticline. Answer the two questions concerning this mountain.
+I. Using the key to the right, what formation on Sheep Mountain is the oldest?
+II. Using the North signal in the upper right for orientation, what cardinal direction is the Sheep Mountain plunging towards?",,,,,I) MADISON; II) NORTH,,,,Plate Tectonics & Earth Interior,data/visuals/egsrk9.webp
+10enioy,LOST1 2020,2020,HS,Round 11,24,BONUS,Chemistry,Short Answer,"Shown in the image is a Frost diagram for various oxidation states of chromium, which describes the relative potentials of chromium compounds under different conditions. Answer the following two questions regarding the image:
+I. To the nearest volt, what is the standard reduction potential of $\text{Cr}^{2+}$?
+II. Which of the 8 species shown in the diagram spontaneously disproportionate?",,,,,I) –1 V; II) Cr(IV) AND Cr(V),,,,Electrochemistry,data/visuals/10enioy.webp
+1wc7cr0,LOST1 2020,2020,HS,Round 11,25,BONUS,Biology,Short Answer,"Shown in the image is an EEG complex of a sleeping teenager. She is not on any medication and is not intoxicated. Answer the following three questions concerning this teenager:
+I. Is she experiencing REM sleep or NREM sleep?
+II. Knowing that apart from the complexes labeled A and B, the rhythm rests around 4 to 8Hz, identify all of the following three rhythms that are occurring:
+1) Theta rhythm
+2) Delta rhythm
+3) Alpha rhythm.
+III. What is the term for the high frequency structure that interrupts the rhythm labeled A, and the high amplitude structure labeled B, respectively?",,,,,"I) NREM; II) 1 ONLY; III) SLEEP SPINDLE, K-COMPLEX",,,,Anatomy & Physiology,data/visuals/1wc7cr0.webp
+12xk8i2,LOST1 2020,2020,HS,Round 12,1,BONUS,Earth and Space,Short Answer,"Answer the following 3 questions concerning the picture shown:
+I. Give the number in the picture for each of the following types of partial melting with their respective number:
+1) Decompression Melting
+2) Frictional Melting.
+3) Flux Melting.
+II. Name the feature found at the letter ‘A’.
+III. Give the letter where one would most likely find MORBs.",,,,,"I) 1, 3, 2; II) DIAPIR; III) B",,,,Rocks & Minerals,data/visuals/12xk8i2.webp
+1k6n0c7,LOST1 2020,2020,HS,Round 12,2,BONUS,Chemistry,Short Answer,"Shown in the image are the mechanisms of three different pericyclic reactions. By number, identify all of the mechanisms shown that are thermally allowed.",,,,,2 AND 3,,,,Organic Chemistry,data/visuals/1k6n0c7.webp
+1tiqhrb,LOST1 2020,2020,HS,Round 12,3,BONUS,Energy,Multiple Choice,"Shown is the tandem mass spectrum of a polypeptide, with the mass to charge ratio of each peak listed above their respective peaks. Which of the following could be the sequence of the first three amino acid residues in the polypeptide?","Tryptophan, leucine, isoleucine","Cysteine, valine, proline","Alanine, methionine, tyrosine","Lysine, histidine, arginine","W) TRYPTOPHAN, LEUCINE, ISOLEUCINE",,,,Biology,data/visuals/1tiqhrb.webp
+1q1jor7,LOST1 2020,2020,HS,Round 12,7,BONUS,Earth and Space,Short Answer,"Shown in the image is the black hole in M87 compiled by the Event Horizon Telescope collaboration using radio telescopes via interferometry. Answer the following three questions concerning the black hole in this image:
+I. The brighter accretion disk on one side of the black hole compared to the other side is due to what phenomenon, occurring when relativistic doppler effects cause matter moving away to appear dimmer than matter moving towards an observer?
+II. The black hole in the image is mounting evidence for the impossibility of observing a naked singularity, postulated by what hypothesis?
+III. A: What classic theorem states that this black hole can be completely described by three properties and B: Name these three properties.",,,,,"I) RELATIVISTIC BEAMING; II) COSMIC CENSORSHIP HYPOTHESIS; III) NO-HAIR THEOREM, MASS, CHARGE AND ANGULAR MOMENTUM",DOPPLER BEAMING; DOPPLER BOOSTING; HEADLIGHT EFFECT,,,Astronomy,data/visuals/1q1jor7.webp
+5xwuki,LOST1 2020,2020,HS,Round 12,9,BONUS,Energy,Short Answer,"Scientists at the National Renewable Energy Laboratory are researching the use of molybdenum disulfide sheets that are modified with substituted phenyl rings to catalyze hydrogen evolution. The scientists found that the hammett rho values of the phenyl rings influenced the catalyst’s functionality. By number, identify all of the three reactions shown that display a negative hammett rho value.",,,,,2 AND 3,,,,Chemistry,data/visuals/5xwuki.webp
+x4uvbk,LOST1 2020,2020,HS,Round 12,10,BONUS,Physics,Short Answer,"Shown on the diagram is the Feynman [fine-man] diagram for a specific process. Answer the following two questions about this process.
+I. Identify both the particle labelled ‘A’ and the particle labelled ‘B’, respectively.
+II. The process shown violates a certain conserved quantity. What is this quantity?",,,,,"I) A IS W- BOSON, B IS ELECTRON; II) LEPTON NUMBER",,,,Modern Physics,data/visuals/x4uvbk.webp
+1j599z6,LOST1 2020,2020,HS,Round 12,12,BONUS,Biology,Short Answer,"Shown in the image is the Wood-Ljungdahl pathway, an anabolic pathway within acetogens and methanogens that reduces carbon dioxide into acetyl-CoA. Answer the following three questions regarding this pathway:
+I. Based on the image, what is the electron donor in the first reduction of $\text{CO}_{2}$ to CO?
+II. The acetyl-CoA produced in this pathway can be converted to succinate, and furthermore carbohydrates via what other anabolic pathway that proceeds in specialized peroxisomes not present within animals?
+III. Unlike the reverse Krebs cycle, instead of requiring $\text{CO}_{2}$ and water, it requires $\text{CO}_{2}$ and what reducing agent to initiate the cycle?",,,,,I) HYDROGEN; II) GLYOXYLATE CYCLE; III) HYDROGEN,,,,Cell Biology & Biochemistry,data/visuals/1j599z6.webp
+1bqtbbv,LOST1 2020,2020,HS,Round 12,17,BONUS,Mathematics,Short Answer,"Shown in the image is the graph of a two-valued function along a certain interval of its domain. The point marked in red is a saddle point of the function. Identify whether each of the following two values, when evaluated at the point marked in red, are positive, negative, or zero.
+I. The magnitude of the gradient.
+II. The determinant of the Hessian matrix.",,,,,I) ZERO; II) NEGATIVE,,,,Geometry,data/visuals/1bqtbbv.webp
+1hiw69j,LOST1 2020,2020,HS,Round 12,20,BONUS,Chemistry,Short Answer,"Shown in the image is a wavefunction of a 2-dimensional square potential well. Answer the following three questions regarding the image:
+I. How many nodal planes does this wavefunction possess?
+II. What are the values of the quantum numbers in the x and y directions, respectively?
+III. What is the probability of finding an electron at x and y coordinates where x < 0.5 and y < 0.5?",,,,,"I) 6; II) 4, 4; III) 1/4",,,,Atomic Structure & Periodicity,data/visuals/1hiw69j.webp
+14ok3wj,LOST1 2020,2020,HS,Round 12,22,BONUS,Physics,Short Answer,"The diagram depicts a P-N junction. Answer the following three questions:
+I. The graphs A-C correspond to voltage, net charge density, electric field. Match each variable to its corresponding graph.
+II. Identify the region D.
+III. What is the term for the quasiparticle consisting of a combined electron and hole?",,,,,"I) A IS CHARGE, B IS ELECTRIC FIELD, C IS VOLTAGE; II) DEPLETION REGION; III) EXCITON",SPACE CHARGE REGION,,,Electricity & Magnetism,data/visuals/14ok3wj.webp
+q14b75,LOST1 2020,2020,HS,Round 12,24,BONUS,Biology,Short Answer,"Answer the following three questions about the image:
+I. What is the rate-limiting enzyme marked by 1?
+II. What general class of drugs inhibit enzyme 1?
+III. What is the compound marked by 2 from which all steroids and terpenes originate from?",,,,,I) HMG-CoA REDUCTASE; II) STATINS; III) MEVALONIC ACID,MEVALONATE,,,Cell Biology & Biochemistry,data/visuals/q14b75.webp
+xtr0qs,LOST1 2020,2020,HS,Round 12,25,BONUS,Earth and Space,Short Answer,"Depicted in the image is a series of spectral lines and their strength against temperature. Using the labeled letters of the curves, match each of the following four spectra with their spectral lines:
+1) Titanium oxide
+2) Ionized iron
+3) Helium
+4) Ionized helium.",,,,,1) F; 2) D; 3) B; 4) A,,,,Weather & Climate,data/visuals/xtr0qs.webp
+4tqjey,LOST1 2020,2020,HS,Round 13,2,BONUS,Biology,Short Answer,"The image depicts linear electron flow during the light reaction of photosynthesis in a rose. Answer the following two questions regarding this image:
+I. What is the name of the electron carrier labeled A, which functions to shuttle electrons in both linear and cyclic electron flow and what transition metal is coordinated within the protein?
+II. What is the name of the reduced form of the pair of central chlorophyll molecules in photosystem II labeled B, which are amongst the most powerful of oxidizing agents in its oxidized form?",,,,,"I) PLASTOCYANIN, COPPER; II) P680",,P680+,,Botany,data/visuals/4tqjey.webp
+1qvgjst,LOST1 2020,2020,HS,Round 13,3,BONUS,Chemistry,Multiple Choice,"When methyl vinyl ketone is treated with a gilman reagent and analyzed using infrared spectroscopy, which of the four IR spectrums shown could be the product?",Spectrum W,Spectrum X,Spectrum Y,Spectrum Z,X) SPECTRUM X,,,,Organic Chemistry,data/visuals/1qvgjst.webp
+147wcm9,LOST1 2020,2020,HS,Round 13,5,BONUS,Earth and Space,Short Answer,"Displayed is a X-ray photo of the Bullet Cluster, taken by the Chandra Observatory in 2005 and remains one of the most studied clusters due to it providing evidence for the existence of dark matter. Answer the following three questions regarding the bullet cluster:
+I. What galactic event is occurring in the Bullet Cluster?
+II. The Bullet Cluster provides wide evidence for dark matter by disproving what theory that hypothesizes that gravity acts differently in low acceleration environments?
+III. The dark matter within the galaxies is mainly studied via what phenomena which can be measured via the distortion of light coming from behind the Bullet Cluster?",,,,,I) GALACTIC COLLISION; II) MOND; III) GRAVITATIONAL LENSING,GALACTIC CANNIBALISM; MODIFIED NEWTONIAN DYNAMICS,,,Astronomy,data/visuals/147wcm9.webp
+fbxmgs,LOST1 2020,2020,HS,Round 13,9,BONUS,Chemistry,Short Answer,"Shown is a catalytic cycle for an organometallic coupling reaction, with the intermediates labelled 1 through 4. Answer the following three questions:
+I. What is the general name of this class of coupling reactions?
+II. What mechanistic step is represented by the transformation of intermediate 3 to 4?
+III. What is the oxidation state of palladium in intermediate 3?",,,,,I) SUZUKI COUPLING; II) TRANSMETALLATION; III) +2,,,,Electrochemistry,data/visuals/fbxmgs.webp
+1hn56tz,LOST1 2020,2020,HS,Round 13,13,BONUS,Physics,Short Answer,"Shown in the diagram is an electrical circuit consisting of a voltage source, resistor, capacitors and inductors. Answer the following three questions about this circuit.
+I. At the resonant frequency, what quantity is maximized?
+II. Determine the resonant frequency of this circuit.
+III. If the amplitude of oscillation of the voltage across C1 is 10V, what is the energy contained in the circuit?",,,,,I) IMPEDANCE; II) 1/4; III) 400 J,,,,Electricity & Magnetism,data/visuals/1hn56tz.webp
+ohcgc3,LOST1 2020,2020,HS,Round 13,14,BONUS,Biology,Short Answer,"Shown in the image is the exocytosis of a vesicle containing acetylcholine at a neuromuscular junction. Answer the following three questions about the image:
+I. What is the name of the protein marked A?
+II. What are the SNARE protein subtypes that the purple and pink strands represent respectively?
+III. Give whether protein A, pink, or purple SNARE protein detects calcium ion influx to trigger vesicle fusion.",,,,,"I) SYNAPTOTAGMIN; II) V-SNARE, T-SNARE; III) A",,,,Anatomy & Physiology,data/visuals/ohcgc3.webp
+1o0twya,LOST1 2020,2020,HS,Round 13,16,BONUS,Mathematics,Short Answer,"Depicted in the image are two circles, labeled $\omega_{1}$ and $\omega_{2}$, which intersect at points P and Q. A line is drawn through Q such that it intersects $\omega_{1}$ at R and $\omega_{2}$ at S. Given that angle PQS measures 60 degrees and the radius of $\omega_{1}$ is twice that of $\omega_{2}$, find the ratio of the lengths of segments PR to PS.",,,,,2:1,,,,Geometry,data/visuals/1o0twya.webp
+5a72zd,LOST1 2020,2020,HS,Round 13,17,BONUS,Earth and Space,Short Answer,"Shown in the image is a cross section of the Grand Canyon. Answer the following two questions regarding this image:
+I. The red circles highlight two unconformities. Give all the types of unconformities that S could be and R could be.
+II. Order F through K from youngest to oldest given that J is older than F",,,,,"I) S IS AN ANGULAR UNCONFORMITY AND A NONCONFORMITY, R IS A DISCONFORMITY; II) G, H, I, F, J, K",,,,Earth History & Fossils,data/visuals/5a72zd.webp
+1gd7g6a,LOST1 2020,2020,HS,Round 13,22,BONUS,Mathematics,Short Answer,Evaluate the definite integral depicted in the image.,,,,,π/4,,,,Calculus,data/visuals/1gd7g6a.webp
+173po2y,LOST1 2020,2020,HS,Round 13,25,BONUS,Physics,Short Answer,"The following drawing depicts the phase diagram of a superconductor. Answer the following three questions about the material depicted.
+I. What type of superconductor is represented here?
+II. What is the name for the vortices formed in phase A which allow magnetic field lines through?
+III. In superconductors, what is the term that describes the distance which a magnetic field can penetrate into its surface?",,,,,I) TYPE-II; II) QUANTUM VORTICES; III) LONDON PENETRATION DEPTH,ABRIKOSOV VORTICES,,,Electricity & Magnetism,data/visuals/173po2y.webp
