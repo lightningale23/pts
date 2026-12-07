@@ -76,7 +76,7 @@ entry and once as a reworded commit line):
 | `rate.html`, `js/rate.js` | Unlinked difficulty grid: a question per subject per 0.25 of rating, marked easier / OK / harder (see Difficulty) |
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
-| `data/questions.csv` | Science Bowl bank (~56.9k questions, ~102 sets) |
+| `data/questions.csv` | Science Bowl bank (~60.9k questions, ~104 sets) |
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.6k) |
 | `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
@@ -823,10 +823,13 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   sbreader.org/database (read 2026-12-07): `data/meta.json` lists every set (slug, name, count, `v`), each set is
   `data/bank/<slug>.json?v=<v>` (packets `{rl, r, q: [{n, qt, s, f, q, c: {W..Z}, a: {t, ac, rj}, im: [{f}]}]}`), pictures
   at `data/img/<f>`. Its tournament sets are all in the bank now except DOE ones (NSB Regs / MS Regs = the sample
-  sets, NSB Regionals 2002, CSUN Regional Practice, LADWP 2023 Finals, Science Bowl Subject Sets 1991–93). **Its big
-  practice databases stay out** (owner, 2026-12-07): Mira Loma Question Database, scibowl.com Submissions, Stuyvesant
-  Question Bank, ScibowlDB HW; the small ones are in (Question Exchange 2016, Tycho Practice, Evan Zhong Study Sets,
-  MIT MS Study Guides). Its NOSB sample questions (182, subjects wrong there) aren't in the OSB bank yet. Comparing its
+  sets, NSB Regionals 2002, CSUN Regional Practice, LADWP 2023 Finals, Science Bowl Subject Sets 1991–93). Its practice
+  databases (owner, 2026-12-07): the small ones are in (Question Exchange 2016, Tycho Practice, Evan Zhong Study Sets,
+  MIT MS Study Guides); of the big ones, Stuyvesant Question Bank and ScibowlDB HW are in as **Practice: Stuyvesant
+  Bank** and **Practice: ScibowlDB** (rounds = their subject groups, so stage "Other"; toss-ups numbered first and
+  bonuses after them, so no bonus pairs with a toss-up and players get a random same-subject bonus). Mira Loma Question
+  Database (~15k new, easy to medium, rough wording) and scibowl.com Submissions (~3.7k new, easy, trivia style) are
+  not imported yet; the owner will decide later. A practice bank imported later gets the same "Practice: " name. Its NOSB sample questions (182, subjects wrong there) aren't in the OSB bank yet. Comparing its
   keys with the bank's found ~60 wrong or garbled keys (fixed 2026-12-07); worth a rerun when it adds sets.
   Web imports have no packet folder, so review_queue / visual_bonuses don't apply to them (IMPORTED.md lists them).
 - Answer lines come in many spellings (ANSWR, ANWER, "ANSWER X)", "Answer-", "[ANSWER] 180", all-caps "ANSWER 2, 3, 1");
