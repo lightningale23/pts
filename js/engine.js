@@ -518,5 +518,5 @@ export function metaOf(q) {
   const parts = answerParts(q);
   return { id: q.id, subject: q.subject, type: q.type, format: q.format, set: q.set, round: q.round, num: q.num, level: q.level, image: q.image,
     // a question in parts ("1) ...; 2) ...") is typed, not tapped: one button would answer one part
-    ...(parts ? { parts: parts.length } : { pick: listPick(q) }) };
+    ...(parts ? { parts: parts.length, ...(typeof parts[0].label === 'string' ? { partLabels: parts.map(p => p.label) } : {}) } : { pick: listPick(q) }) };
 }

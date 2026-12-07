@@ -462,7 +462,7 @@ export class GameView {
     const right = d.parts && !d.correct && !d.override ? d.parts.filter(Boolean).length : 0;
     const note = d.override ? ' (ruling changed)' : d.close ? '. Close: check the answer below.'
       : d.unsimplified ? '. Right value, but not simplified.'
-      : right ? ` (${right} of ${d.parts.length} parts right: ${d.parts.map((ok, i) => `${i + 1} ${ok ? '✓' : '✗'}`).join(', ')})` : '';
+      : right ? ` (${right} of ${d.parts.length} parts right: ${d.parts.map((ok, i) => `${this.meta?.partLabels?.[i] ?? i + 1} ${ok ? '✓' : '✗'}`).join(', ')})` : '';
     this.status.innerHTML = `${who}<span class="${d.correct ? 'good' : 'bad'}">${verdict}${pts}</span>${said}${note}`;
     const mark = this.marks?.[this.marks.length - 1];
     if (mark && !d.override && d.kind === 'tossup') mark.classList.add(d.correct ? 'good' : 'bad');
@@ -705,7 +705,7 @@ export class GameView {
     const parts = enabled && this.meta?.parts;
     this.answer.placeholder = buttons ? 'Tap a letter'
       : pick ? (this.meta.pick.mode === 'order' ? 'Tap them in order' : 'Tap all that fit')
-      : parts ? `Answer all ${parts} parts, e.g. 1) … 2) …` : placeholder;
+      : parts ? `Answer all ${parts} parts, e.g. ${this.meta.partLabels ? 'A) … B) …' : '1) … 2) …'}` : placeholder;
     this.mcBox.hidden = !buttons;
     if (pick) this.drawPick(true); else this.pickBox.hidden = true;
     // on a phone or tablet, focusing the box would open the keyboard over the buttons

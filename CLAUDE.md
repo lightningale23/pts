@@ -311,7 +311,10 @@ has a Subcategory dropdown.
 - Questions in parts (most visual bonuses, ~115 bank bonuses): a key labeled `1) X; 2) Y`, `I) ...`,
   `1 – X`, `1: X` (labels 1, 2, 3... in order, the first at the start; "2.4", "2:1" and out-of-order
   matchings like "1. A 3. B 2. C" aren't parts) is split by `answerParts` (cached on the question,
-  `_parts`). Each part is checked on its own with `checkWhole`, against its slice of the question
+  `_parts`). A key with no numbered parts can be lettered `A) X B) Y` / `A. X B. Y` / `A: X` (report #65, 17 keys;
+  `KEY_LETTER`): parts labeled A, B, C (`meta.partLabels`, shown in the result line), the question sliced by its A./B.
+  labels, and typed numbers tried as part labels only if that gets every part right ("1: A, 2: T" inside part B).
+  An ACCEPT / DO NOT ACCEPT alternate written with a part's label ("A) N-SIMPLEX") goes to that part. Each part is checked on its own with `checkWhole`, against its slice of the question
   (`questionSlices`: statement lists, ordering) and the ACCEPT alternates most like it
   (`assignAccepts`); "X) TEXT" or a bare "W" part is strict multiple choice. The typed answer is
   split by the player's own labels ("1) h 2) m", "I. x II. y", skipped labels allowed), else by the
@@ -320,6 +323,9 @@ has a Subcategory dropdown.
   `parts` (booleans) and the view says "1 of 2 parts right: 1 ✓, 2 ✗". `metaOf` gives `parts: n`
   (no tap buttons then; the placeholder says "Answer all n parts"). `check_answers.mjs` and the dev
   page build full answers for these with `partAnswerForms`.
+- A misspelled key word blocks the right spelling when that spelling is a word elsewhere in the bank (`isOtherTerm`:
+  "Condenstate" rejected "condensate", report #64). 2026-12-07 sweep fixed ~35 such keys; rerun after big imports: for
+  each rare answer word, put in a common bank word one edit away and see if the checker rejects it, then check by hand.
 - When fixing a wrong ruling, add a test to `tests/checker.test.js` and re-run
   `check_answers.mjs` on both banks.
 

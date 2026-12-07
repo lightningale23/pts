@@ -361,6 +361,21 @@ test('ACCEPT alternates of a question in parts go with their part', () => {
   ok(t, 'tensional integrity, (Mg+T)/3'); ok(t, 'tensegrity; (T + Mg)/3'); no(t, 'tensegrity; (Mg - T)/3'); no(t, 'tensional integrity');
 });
 
+test('parts labeled A, B, C (report #65)', () => {
+  const q = parts('Answer the following two questions about light bulbs.\nA. Rank the following light bulb types from most energy-efficient to least energy-efficient:\n1) CFL\n2) Halogen\n3) LED\n4) Incandescent\nB. What is this coating made from?',
+    'A. 3), 1), 2), 4) B. Phosphors');
+  const r = checkAnswer(q, '3124, fluorescence');
+  assert.equal(r.correct, false);
+  assert.deepEqual(r.parts.map(p => [p.label, p.correct]), [['A', true], ['B', false]]);
+  ok(q, '3124, phosphors'); ok(q, 'a) 3, 1, 2, 4 b) phosphor'); ok(q, '1) 3124 2) phosphors'); ok(q, 'LED, CFL, halogen, incandescent; phosphors');
+  no(q, '1234, phosphors');
+  // alternates labeled with their part go to that part
+  const s = parts('A) What is this shape called?\nB) What is its dual?', 'A) SIMPLEX; B) TETRAHEDRON', { accept: 'A) N-SIMPLEX', reject: 'A) TETRAHEDRON' });
+  ok(s, 'simplex, tetrahedron'); ok(s, 'n-simplex; tetrahedron'); no(s, 'tetrahedron; tetrahedron');
+  // numbered lists inside a lettered part
+  ok(parts('A) Name the pairings. B) Identify nucleotides 1-4.', 'A) 1: WATSON-CRICK 2: HOOGSTEEN B) 1: A, 2: T 3: G 4: C'), '1: WATSON-CRICK 2: HOOGSTEEN; 1: A, 2: T 3: G 4: C');
+});
+
 test('a number word in the key takes the number', () => {
   ok(sa('Two'), '2'); ok(sa('TWO'), 'two'); no(sa('Two'), '3'); no(sa('TWO THIRDS'), '2');
 });

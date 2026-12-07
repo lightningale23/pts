@@ -583,10 +583,15 @@ const labelValue = s => (/^\d+$/.test(s) ? +s : ROMAN_VAL[s.toLowerCase()] || 0)
 // "1)", "1.", "1:", "1 –", "(1)", "I)", "II." — before whitespace or the end ("2.4", "2:1" aren't labels)
 const KEY_LABEL = /(^|[\s;,(])(\d|I{1,3}|IV|VI?)\s*(?:\)|\.(?=\s|$)|:(?=\s)|\s[–—-](?=\s))/g;
 const GIVEN_LABEL = /(^|[\s;,(])(\d|i{1,3}|iv|vi?)\s*(?:\)|\.(?!\d)|:(?!\d)|\s?[–—-](?=\s))/gi;
+// Lettered parts: "A) 1.0 x 10^4; B) PRODUCTS", "A. 3), 1), 2), 4) B. Phosphors" (report #65). Only when the
+// key isn't numbered, so a numbered list inside part A stays part of it.
+const KEY_LETTER = /(^|[\s;,(])([A-F])\s*(?:\)|\.(?=\s|$)|:(?=\s))/g;
+const GIVEN_LETTER = /(^|[\s;,(])([a-f])\s*(?:\)|\.(?!\d)|:(?!\d))/gi;
+const letterValue = s => 'abcdef'.indexOf(s.toLowerCase()) + 1;
 
 // Labels numbered 1, 2, 3... in order, the first at the very start: [{pos, end}] or null.
-function labelRun(text, re, k = 0) {
-  const found = [...String(text).matchAll(re)].map(m => ({ v: labelValue(m[2]), pos: m.index + m[1].length, end: m.index + m[0].length }));
+function labelRun(text, re, k = 0, value = labelValue) {
+  const found = [...String(text).matchAll(re)].map(m => ({ v: value(m[2]), pos: m.index + m[1].length, end: m.index + m[0].length }));
   if (!found.length || found[0].v !== 1 || String(text).slice(0, found[0].pos).replace(/[\s(]/g, '')) return null;
   const run = [found[0]];
   let skipped = false;
@@ -600,8 +605,8 @@ function labelRun(text, re, k = 0) {
 }
 
 // Labels in a typed answer: increasing part numbers (some may be skipped), the first at the start.
-function givenLabels(text, k) {
-  const found = [...String(text).matchAll(GIVEN_LABEL)].map(m => ({ v: labelValue(m[2]), pos: m.index + m[1].length, end: m.index + m[0].length }));
+function givenLabels(text, k, letters = false) {
+  const found = [...String(text).matchAll(letters ? GIVEN_LETTER : GIVEN_LABEL)].map(m => ({ v: (letters ? letterValue : labelValue)(m[2]), pos: m.index + m[1].length, end: m.index + m[0].length }));
   if (!found.length || found[0].v < 1 || found[0].v > k || String(text).slice(0, found[0].pos).replace(/[\s(]/g, '')) return null;
   const run = [found[0]];
   for (const f of found.slice(1)) {
@@ -614,10 +619,10 @@ function givenLabels(text, k) {
 // Where each part's question starts: "1) What is...? 2) Identify all of the following: 1) A 2) B".
 // A part label is followed by a question or an instruction, not a short list item.
 const ASKS = /^(?:what|which|who|whom|whose|where|when|why|how|identify|name|give|order|rank|match|describe|calculate|find|determine|provide|state|list|classify|assign|explain|is|are|does|do|would|will|can|could|if|in|by|for|true|consider|assuming|given|using|based|estimate|compute|evaluate|label|select|choose)\b/i;
-function questionSlices(text, k) {
+function questionSlices(text, k, letters = false) {
   const t = String(text || '');
-  const found = [...t.matchAll(/(^|[\s/?.:;"'”])(\d|I{1,3}|IV|VI?)\s*(?:\)|\.(?=\s)|:(?=\s))/g)]
-    .map(m => ({ v: labelValue(m[2]), pos: m.index + m[1].length, end: m.index + m[0].length }));
+  const found = [...t.matchAll(letters ? /(^|[\s/?.:;"'”])([A-F])\s*(?:\)|\.(?=\s)|:(?=\s))/g : /(^|[\s/?.:;"'”])(\d|I{1,3}|IV|VI?)\s*(?:\)|\.(?=\s)|:(?=\s))/g)]
+    .map(m => ({ v: (letters ? letterValue : labelValue)(m[2]), pos: m.index + m[1].length, end: m.index + m[0].length }));
   const asks = (f, i) => {
     const next = found[i + 1]?.pos ?? t.length;
     const seg = t.slice(f.end, next).trim();
@@ -639,13 +644,14 @@ export function answerParts(q) {
   if (!q || q._part || (q.choices && q.answerLetter)) return null;
   if (q._parts !== undefined && q._partsKey === q.answer + '\u0001' + q.accept) return q._parts;
   const key = String(q.answer || '');
-  const run = labelRun(key, KEY_LABEL);
+  let run = labelRun(key, KEY_LABEL), letters = false;
+  if (!run || run.length < 2) { run = labelRun(key, KEY_LETTER, 0, letterValue); letters = true; }
   let parts = null;
   if (run && run.length >= 2) {
     const answers = run.map((r, i) => key.slice(r.end, run[i + 1]?.pos ?? key.length).replace(/^[\s:]+|[\s;,]+$/g, '').replace(/(?<=[a-z)\]])\.$/i, '').trim());
     if (answers.every(Boolean)) {
-      const slices = questionSlices(q.question, answers.length);
-      parts = answers.map((answer, i) => partQuestion(q, answer, slices ? slices[i] : String(q.question || ''), i));
+      const slices = questionSlices(q.question, answers.length, letters);
+      parts = answers.map((answer, i) => partQuestion(q, answer, slices ? slices[i] : String(q.question || ''), i, letters));
       assignAccepts(parts, q.accept, q.reject);
     }
   }
@@ -656,8 +662,8 @@ export function answerParts(q) {
 
 // One part as a question of its own. "X) TBDMS" or a bare "W" is a multiple-choice part: the
 // letter or the option's text, like any multiple choice.
-function partQuestion(q, answer, question, i) {
-  const p = { _part: true, label: i + 1, question, answer, accept: '', reject: '', type: q.type, subject: q.subject };
+function partQuestion(q, answer, question, i, letters = false) {
+  const p = { _part: true, label: letters ? 'ABCDEF'[i] : i + 1, question, answer, accept: '', reject: '', type: q.type, subject: q.subject };
   const m = answer.match(/^\(?([WXYZ])\)?(?:\s*\)?\s*(.*))?$/);
   if (m && (/^\(?[WXYZ]\)/.test(answer) || !m[2]) && !/\b[WXYZ]\)/.test(m[2] || '')) {
     const letter = m[1];
@@ -681,7 +687,11 @@ function partQuestion(q, answer, question, i) {
 function assignAccepts(parts, accept, reject) {
   const textParts = parts.filter(p => !p.answerLetter && /[a-z]{2}/i.test(p.answer));
   for (const [field, list] of [['accept', splitList(accept || '')], ['reject', splitList(reject || '')]]) {
-    for (const alt of list) {
+    for (let alt of list) {
+      // "A) N-SIMPLEX", "2: HOOGSTEEN": labeled with its part
+      const m = alt.match(/^\(?([A-F]|\d|I{1,3}|IV|VI?)\s*[).:]\s+(\S.*)$/);
+      const own = m && parts.find(p => String(p.label) === m[1] || (typeof p.label === 'number' && labelValue(m[1]) === p.label));
+      if (own) { own[field] = own[field] ? `${own[field]}; ${m[2]}` : m[2]; continue; }
       const a = normalize(alt);
       if (!a) continue;
       let best = 0, at = [];
@@ -702,6 +712,7 @@ function assignAccepts(parts, accept, reject) {
 function checkParts(q, parts, givenRaw) {
   const raw = String(givenRaw ?? '').trim();
   const k = parts.length;
+  const letters = typeof parts[0].label === 'string';
   if (!raw) return { correct: false, reason: 'no answer', score: 0, parts: parts.map(p => ({ label: p.label, given: '', correct: false })) };
   const memo = new Map();
   const judge = (i, piece) => {
@@ -709,24 +720,29 @@ function checkParts(q, parts, givenRaw) {
     const key = `${i}\u0001${s}`;
     if (!memo.has(key)) {
       // "1 h 2 m 3 pearlite": a part's own number in front of it is a label
-      const bare = s.replace(new RegExp(`^(?:${i + 1}|${['i', 'ii', 'iii', 'iv', 'v', 'vi'][i]})\\s*[).:–—-]?\\s+(?=\\S)`, 'i'), '');
+      const own = letters ? 'abcdef'[i] : `${i + 1}|${['i', 'ii', 'iii', 'iv', 'v', 'vi'][i]}`;
+      const bare = s.replace(new RegExp(`^(?:${own})\\s*${letters ? '[).:]' : '[).:–—-]?'}\\s+(?=\\S)`, 'i'), '');
       memo.set(key, !!s && (checkWhole(parts[i], s).correct || (bare !== s && checkWhole(parts[i], bare).correct)));
     }
     return memo.get(key);
   };
   const result = pieces => {
-    const res = pieces.map((g, i) => ({ label: i + 1, given: g.replace(/^[\s;,/|&]+|[\s;,/|&]+$/g, '').trim(), correct: judge(i, g) }));
+    const res = pieces.map((g, i) => ({ label: parts[i].label, given: g.replace(/^[\s;,/|&]+|[\s;,/|&]+$/g, '').trim(), correct: judge(i, g) }));
     const n = res.filter(r => r.correct).length;
     return { correct: n === k, reason: n === k ? 'parts' : 'parts wrong', score: n / k, parts: res };
   };
 
   // 1. The player labeled the parts ("1) h 2) m 3) pearlite", "I. emission II. dark", "1) h 3) pearlite").
-  const run = givenLabels(raw, k);
-  if (run && run.length >= 2) {
+  // With lettered parts, numbers typed may be the parts ("1) x 2) y") or lists inside a part ("1: A, 2: T").
+  const byLabels = run => {
     const pieces = Array(k).fill('');
     run.forEach((r, i) => { pieces[r.v - 1] = raw.slice(r.end, run[i + 1]?.pos ?? raw.length); });
     return result(pieces);
-  }
+  };
+  const run = givenLabels(raw, k, letters);
+  if (run && run.length >= 2) return byLabels(run);
+  const numbered = letters && givenLabels(raw, k);
+  if (numbered && numbered.length >= 2) { const r = byLabels(numbered); if (r.correct) return r; }
 
   // 2. Otherwise the cut points: separators first (; newline |), then commas, "and", "/", spaces.
   // The split that gets the most parts right wins (parts stay in order, nothing is left out).
@@ -770,7 +786,7 @@ export function partAnswerForms(q, formsOf) {
   const each = parts.map(p => (p.answerLetter ? [p.answerLetter, p.answerText].filter(Boolean) : formsOf(p)));
   if (each.some(f => !f.length)) return [];
   const base = each.map(f => f[0]);
-  const out = [base.join('; '), base.map((f, i) => `${i + 1}) ${f}`).join(' ')];
+  const out = [base.join('; '), base.map((f, i) => `${parts[i].label}) ${f}`).join(' ')];
   each.forEach((f, i) => f.slice(1).forEach(alt => out.push(base.map((b, j) => (j === i ? alt : b)).join('; '))));
   return [...new Set(out)];
 }
