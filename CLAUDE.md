@@ -76,7 +76,7 @@ entry and once as a reworded commit line):
 | `rate.html`, `js/rate.js` | Unlinked difficulty grid: a question per subject per 0.25 of rating, marked easier / OK / harder (see Difficulty) |
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
-| `data/questions.csv` | Science Bowl bank (~53.4k questions, ~97 sets) |
+| `data/questions.csv` | Science Bowl bank (~56.9k questions, ~102 sets) |
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.6k) |
 | `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
@@ -157,7 +157,7 @@ Questions that come with a picture. They live apart from the bank in `data/visua
 competition's `bankFiles` in `js/config.js`, so they load with the bank (`normalizeRow` keeps
 `image`). Built 2026-11-11: 294 SB bonuses from 22 sets (160 from slide decks); 2026-11-16: 65 more
 moved in from the bank with `--from-bank` (below), 359 in all; 2026-11-21: 27 added by hand (SMH 2026,
-BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; 2026-12-04: TOMB 2026's 12 (pictures downloaded from the `IMAGE:` links in its `.ibp` files), 437 in all; 2026-12-04: LOST2 2021's 42 (cut from its round 11-13 slide PDFs), 479 in all; 2026-12-06: LOST1 2020's 33 (same way: its Round 11-13 "Visual Bonuses" slide PDFs from scibowl.live, the "Bonus N" label blanked out), 512 in all; OSB has none yet
+BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; 2026-12-04: TOMB 2026's 12 (pictures downloaded from the `IMAGE:` links in its `.ibp` files), 437 in all; 2026-12-04: LOST2 2021's 42 (cut from its round 11-13 slide PDFs), 479 in all; 2026-12-06: LOST1 2020's 33 (same way: its Round 11-13 "Visual Bonuses" slide PDFs from scibowl.live, the "Bonus N" label blanked out), 512 in all; 2026-12-07: 66 with pictures from sbreader.org (SBL 2020 34, LOST3 2026 16, LOST3 MS 2026 16) and DASONI 2 DE9 `1cnd7vo` moved in from the bank, 579 in all; OSB has none yet
 (`data/osb-visual-bonuses.csv` would be its file).
 - Site: the picture shows above the question from the moment it starts (also in listen mode) and
   stays after the answer; click to zoom (`zoomImage`/`visualFigure` in `js/game-view.js`).
@@ -820,6 +820,14 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   read in full 2026-12-06, all in the bank except CSUB and the SMH 2025 meme round), and
   isobowl.com (`/api/tournaments`, then `/api/tournaments/<_id>/rounds` and `.../rounds/<n>/questions`, JSON with
   `$$` math; rounds marked `sealed` aren't public yet: ISOBowl 2026 has only RR1, its RISE division's RR1 is the same).
+  sbreader.org/database (read 2026-12-07): `data/meta.json` lists every set (slug, name, count, `v`), each set is
+  `data/bank/<slug>.json?v=<v>` (packets `{rl, r, q: [{n, qt, s, f, q, c: {W..Z}, a: {t, ac, rj}, im: [{f}]}]}`), pictures
+  at `data/img/<f>`. Its tournament sets are all in the bank now except DOE ones (NSB Regs / MS Regs = the sample
+  sets, NSB Regionals 2002, CSUN Regional Practice, LADWP 2023 Finals, Science Bowl Subject Sets 1991–93). **Its big
+  practice databases stay out** (owner, 2026-12-07): Mira Loma Question Database, scibowl.com Submissions, Stuyvesant
+  Question Bank, ScibowlDB HW; the small ones are in (Question Exchange 2016, Tycho Practice, Evan Zhong Study Sets,
+  MIT MS Study Guides). Its NOSB sample questions (182, subjects wrong there) aren't in the OSB bank yet. Comparing its
+  keys with the bank's found ~60 wrong or garbled keys (fixed 2026-12-07); worth a rerun when it adds sets.
   Web imports have no packet folder, so review_queue / visual_bonuses don't apply to them (IMPORTED.md lists them).
 - Answer lines come in many spellings (ANSWR, ANWER, "ANSWER X)", "Answer-", "[ANSWER] 180", all-caps "ANSWER 2, 3, 1");
   `ANSWER_RE` in `packet_reader.py` (and `ANSWERISH` in `review_queue.py`) takes them all. A missed one ends up
@@ -894,10 +902,9 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
 
 ## Known issues and ideas
 
-- 15 bank bonuses point at a picture that isn't in the released packets (checked 2026-11-16):
+- 14 bank bonuses point at a picture that isn't in the released packets (checked 2026-11-16; sbreader.org has none of them either):
   SBST Spring `1bm7hh3` `1g0s7k5`, SBSTWO R14 `1i8ad5x` `ungkgw` `1r61b55` `1mls1xa`, Texas 2026
-  `zmccyh` `1qontkp`, ICSBT1 DE7 `11bbyhr` `z4l6b6`, NCB DE6 `wgpbvt`, ESBOT DE13 `1moj3wd`, DASONI 2
-  DE9 `1cnd7vo` (a video), Berkeley Fall 2023 `1adep69` (no slide in the Round 14 deck), SMH 2024
+  `zmccyh` `1qontkp`, ICSBT1 DE7 `11bbyhr` `z4l6b6`, NCB DE6 `wgpbvt`, ESBOT DE13 `1moj3wd`, Berkeley Fall 2023 `1adep69` (no slide in the Round 14 deck), SMH 2024
   `3hu2lv`. The owner hasn't decided whether to hide or drop them. The rest were moved to
   `data/visual-bonuses.csv` with pictures (see Visual bonuses).
 - Missing question numbers (sweeps of 2026-11-21 and 2026-12-04, every set re-read against the packets): what's left
@@ -915,8 +922,9 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
   (BASED B24, BUMS, NSI B20); DVMS "Round N Supplemental" rounds only have #19-23; packet slips (ESBOT DE12
   and WSBT Finals 2 have no bonus 19 / 18-19; MSJ R1's two unnumbered toss-ups are #18-19 with no
   bonus). Still open: visual bonuses whose released packet has no picture (SBST Spring, SBSTWO, NCB
-  DE6, ICSBT1 DE6, Texas Finals 1 #3, SSBT Playoff 4 #21 is only a Google Drive link) and LOST3's 18 / LOST3 MS's 19
-  image questions (`.ibp`, no picture links, unlike TOMB's). Packets often print a bonus as "TOSS-UP" or with the wrong number;
+  DE6, ICSBT1 DE6, SSBT Playoff 4 #21 is only a Google Drive link). LOST3 / LOST3 MS's image questions (`.ibp`, no
+  picture links) and the SBL 2020 visual bonuses got their pictures from sbreader.org (2026-12-07), and Texas Finals 1 #3
+  its text. Packets often print a bonus as "TOSS-UP" or with the wrong number;
   check the order in the packet (the second question after an answer is the bonus).
   OSB gaps (Blue Heron, Lake Sturgeon team sheets, NOSB 1999 scan) were left as they are: those
   files were imported by hand, skipping repeats and questions with doubtful answers ("What animals
@@ -926,11 +934,12 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
   PDF (`page.images` box at 200 dpi), append the row to `data/visual-bonuses.csv`, give it an ID with
   `visual_bonuses.assign_ids`, save it with `visual_bonuses.save_image`, tag the subcategory.
 - WSBT 2023 playoff/finals PDFs lost most math (equation objects). 2026-11-21: `hduwsc`, `k4eylm`, `7h6a04`,
-  `12g4avv`, `1tdy4f8`, `1wrrd36` rebuilt by hand (`1wrrd36`'s choice Z is a guess); `19og6b2` removed.
-- A few SB questions lost math in the PDF and couldn't be rebuilt without the packet (see Importing packets for where they are):
-  `1q82pr0`, `18yovb0`, `1tphgvm`, `1gr5dsd`, `j2xh4p`, `1ygds1a`, `phgmf4`, `1jqnhu1`. Some
-  Prometheus 2022/2023 choices with radicals (e.g. `92kdjr`, `1gz4zzj`) were rebuilt from where the
-  √ landed and are best guesses for the distractors.
+  `12g4avv`, `1tdy4f8`, `1wrrd36` rebuilt by hand (`1wrrd36`'s choice Z was a guess; sbreader.org has the same); `19og6b2` removed.
+- SB questions that lost math in the PDF: `1q82pr0`, `18yovb0`, `1tphgvm`, `j2xh4p`, `phgmf4`, `1jqnhu1` and `92kdjr`
+  were rebuilt from sbreader.org's text (2026-12-07; `phgmf4` and `1tphgvm` also had the question changed to fit the
+  key, see their notes). Still open: `1gr5dsd` (sbreader.org's choices look wrong too; the right ratio is 16√3/3 − 8) and
+  `1ygds1a` (not there; the right answer is 2g/11). Prometheus choices with radicals like `1gz4zzj`, rebuilt from where
+  the √ landed, match sbreader.org.
 
 ## Environment tips
 
