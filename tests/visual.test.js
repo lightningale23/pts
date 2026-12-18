@@ -64,7 +64,7 @@ test('"Visual bonuses only" gives just the visual bonuses, even with the checkbo
   }
 });
 
-test('a visual bonus gets the visual bonus time (30 seconds by default), other bonuses the bonus time', async () => {
+test('a visual bonus gets the visual bonus time (14 seconds by default), other bonuses the bonus time', async () => {
   const { mock } = await import('node:test');
   const { GameEngine } = await import('../js/engine.js');
   const timerFor = (q, extra = {}) => {
@@ -82,10 +82,10 @@ test('a visual bonus gets the visual bonus time (30 seconds by default), other b
     mock.timers.reset();
     return timers.find(t => t.kind === (s.typeMode === 'mixed' ? 'buzz' : 'answer'))?.ms;
   };
-  assert.equal(timerFor(vis1), 30000);
+  assert.equal(timerFor(vis1), 14000);
   assert.equal(timerFor(vis1, { visualTime: 45 }), 45000);
   assert.equal(timerFor(bon2), 20000);
-  assert.equal(timerFor(vis1, { typeMode: 'mixed' }), 30000, 'mixed mode: 30 seconds to buzz');
+  assert.equal(timerFor(vis1, { typeMode: 'mixed' }), 14000, 'mixed mode: 14 seconds to buzz');
   assert.equal(timerFor(bon2, { typeMode: 'mixed' }), 20000);
 });
 

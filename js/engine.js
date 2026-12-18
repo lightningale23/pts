@@ -226,7 +226,7 @@ export class GameEngine extends Emitter {
   // Time for a bonus: a visual bonus (one with a picture) gets its own, longer time.
   bonusSeconds() {
     const s = this.settings;
-    return this.q?.image ? (s.visualTime ?? 30) : s.bonusTime;
+    return this.q?.image ? (s.visualTime ?? 14) : s.bonusTime;
   }
 
   // A bonus read as a toss-up keeps the bonus's longer thinking time as its buzz window.

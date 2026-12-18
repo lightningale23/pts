@@ -19,7 +19,8 @@ export const DEFAULTS = {
   buzzWindow: 5,
   answerTime: 7,
   bonusTime: 20,
-  visualTime: 30,          // seconds for a visual bonus (one with a picture)
+  visualTime: 14,          // seconds for a visual bonus (one with a picture); was 30 before 2026-12-18
+  rulesV: 2,               // 2: visualTime default 14 (fill moves a saved 30, the old default, to it)
   tossupPts: 4,
   bonusPts: 10,
   interruptPenalty: 4,
@@ -59,11 +60,16 @@ export const WPM_MIN = 250, WPM_MAX = 1000;
 export const clampWpm = w => Math.max(WPM_MIN, Math.min(WPM_MAX, Math.round(+w) || 260));
 
 function fill(saved, D) {
+  const old = saved.rulesV || 1;
   const s = { ...D, ...saved, filters: { ...D.filters, ...(saved.filters || {}) } };
+  if (old < 2 && s.visualTime === 30) s.visualTime = D.visualTime;
+  s.rulesV = D.rulesV;
   s.wpm = clampWpm(s.wpm);
   if (s.typeMode === 'all') s.typeMode = 'mixed';
   return s;
 }
+
+export { fill as fillSettings };
 
 export function loadSettings() {
   const D = compDefaults();
