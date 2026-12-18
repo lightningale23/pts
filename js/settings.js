@@ -19,8 +19,8 @@ export const DEFAULTS = {
   buzzWindow: 5,
   answerTime: 7,
   bonusTime: 20,
-  visualTime: 14,          // seconds for a visual bonus (one with a picture); was 30 before 2026-12-18
-  rulesV: 2,               // 2: visualTime default 14 (fill moves a saved 30, the old default, to it)
+  visualTime: 30,          // seconds for a visual bonus (one with a picture)
+  visualAnswerTime: 14,    // seconds to answer after buzzing on a visual bonus (mixed mode)
   tossupPts: 4,
   bonusPts: 10,
   interruptPenalty: 4,
@@ -60,16 +60,11 @@ export const WPM_MIN = 250, WPM_MAX = 1000;
 export const clampWpm = w => Math.max(WPM_MIN, Math.min(WPM_MAX, Math.round(+w) || 260));
 
 function fill(saved, D) {
-  const old = saved.rulesV || 1;
   const s = { ...D, ...saved, filters: { ...D.filters, ...(saved.filters || {}) } };
-  if (old < 2 && s.visualTime === 30) s.visualTime = D.visualTime;
-  s.rulesV = D.rulesV;
   s.wpm = clampWpm(s.wpm);
   if (s.typeMode === 'all') s.typeMode = 'mixed';
   return s;
 }
-
-export { fill as fillSettings };
 
 export function loadSettings() {
   const D = compDefaults();
@@ -118,7 +113,7 @@ const TABS = [
 const TAB_KEY = 'pts.settingsTab.v1';
 
 // Timing and scoring numbers (Scoring tab), reset together by "Back to the defaults".
-const RULE_KEYS = ['buzzWindow', 'answerTime', 'bonusTime', 'visualTime', 'tossupPts', 'bonusPts', 'interruptPenalty', 'autoNext'];
+const RULE_KEYS = ['buzzWindow', 'answerTime', 'bonusTime', 'visualTime', 'visualAnswerTime', 'tossupPts', 'bonusPts', 'interruptPenalty', 'autoNext'];
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -472,6 +467,7 @@ export class SettingsPanel {
         num('answerTime', 'To answer after buzzing', 2, 60, 's'),
         num('bonusTime', 'For a bonus', 3, 120, 's', 'In mixed mode, how long players have to buzz after a bonus is read. In other modes, how long the bonus winner has to answer.'),
         facets.visuals ? num('visualTime', 'For a visual bonus', 3, 120, 's', 'The same, for a bonus that comes with a picture.') : null,
+        facets.visuals ? num('visualAnswerTime', 'To answer after buzzing on a visual bonus', 2, 120, 's', 'In mixed mode, how long you have to answer once you buzz on a bonus that comes with a picture.') : null,
         num('autoNext', 'Next question after', 0, 30, 's', 'Goes on to the next question by itself this many seconds after the answer. 0 = wait for Next.'),
         hint('0 for “Next question after” waits for you to press Next.')),
       group('Points',

@@ -226,7 +226,13 @@ export class GameEngine extends Emitter {
   // Time for a bonus: a visual bonus (one with a picture) gets its own, longer time.
   bonusSeconds() {
     const s = this.settings;
-    return this.q?.image ? (s.visualTime ?? 14) : s.bonusTime;
+    return this.q?.image ? (s.visualTime ?? 30) : s.bonusTime;
+  }
+
+  // Time to answer after a buzz: a visual bonus (mixed mode) gets its own, longer time.
+  answerSeconds() {
+    const s = this.settings;
+    return this.q?.image ? (s.visualAnswerTime ?? 14) : s.answerTime;
   }
 
   // A bonus read as a toss-up keeps the bonus's longer thinking time as its buzz window.
@@ -265,7 +271,7 @@ export class GameEngine extends Emitter {
     this.buzzFrac = body > 0 ? Math.min(1, Math.max(0, at - this.introLen) / body) : 1;
     this.phase = 'answering';
     this.emit('buzz', { pid, name: p.name, frac: this.buzzFrac, interrupt: this.interrupt, at });
-    this.startTimer('answer', this.settings.answerTime * 1000, () => this.submit(pid, '', true));
+    this.startTimer('answer', this.answerSeconds() * 1000, () => this.submit(pid, '', true));
     return true;
   }
 

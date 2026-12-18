@@ -164,8 +164,9 @@ BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385
   The header and lead-in say "Visual bonus". Settings → Questions → **Visual bonuses** checkbox
   (`filters.visuals`, default on; `visualsAllowed` in `js/questions.js`); off also stops a
   toss-up from pairing with its visual bonus (`bonusFor` picks another bonus). Owner: visual
-  bonuses get 14 seconds (2026-12-18; was 30) (`visualTime`, Scoring tab; `bonusSeconds` in the engine, also
-  the buzz window in mixed mode). Saved settings from before (`rulesV` < 2) holding the old default 30 load as 14 (`fill`). Questions → **Visual bonuses only** is `typeMode: 'visual'`
+  bonuses get 30 seconds (`visualTime`, Timing and scoring; `bonusSeconds` in the engine, also
+  the buzz window in mixed mode); after a buzz on one they get 14 seconds to answer (`visualAnswerTime`, owner
+  2026-12-18; `answerSeconds` in the engine; other questions `answerTime` 7). Questions → **Visual bonuses only** is `typeMode: 'visual'`
   (ignores the checkbox; listed only when the bank has visual bonuses). Rooms: the host's
   setting; players load the picture from `meta.image`. Questions page: Type → Visual bonus.
 - Building: `importer/visual_bonuses.py --sb ROOT [--only FOLDER]` (plus the first-batch zips and

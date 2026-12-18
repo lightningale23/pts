@@ -64,7 +64,7 @@ test('"Visual bonuses only" gives just the visual bonuses, even with the checkbo
   }
 });
 
-test('a visual bonus gets the visual bonus time (14 seconds by default), other bonuses the bonus time', async () => {
+test('a visual bonus gets the visual bonus time (30 seconds by default), other bonuses the bonus time', async () => {
   const { mock } = await import('node:test');
   const { GameEngine } = await import('../js/engine.js');
   const timerFor = (q, extra = {}) => {
@@ -82,11 +82,26 @@ test('a visual bonus gets the visual bonus time (14 seconds by default), other b
     mock.timers.reset();
     return timers.find(t => t.kind === (s.typeMode === 'mixed' ? 'buzz' : 'answer'))?.ms;
   };
-  assert.equal(timerFor(vis1), 14000);
+  assert.equal(timerFor(vis1), 30000);
   assert.equal(timerFor(vis1, { visualTime: 45 }), 45000);
   assert.equal(timerFor(bon2), 20000);
-  assert.equal(timerFor(vis1, { typeMode: 'mixed' }), 14000, 'mixed mode: 14 seconds to buzz');
+  assert.equal(timerFor(vis1, { typeMode: 'mixed' }), 30000, 'mixed mode: 30 seconds to buzz');
   assert.equal(timerFor(bon2, { typeMode: 'mixed' }), 20000);
+});
+
+test('after a buzz, a visual bonus gives 14 seconds to answer (mixed mode), other questions the answer time', async () => {
+  const { GameEngine } = await import('../js/engine.js');
+  const answerFor = (q, extra = {}) => {
+    const s = { wpm: 600, instant: true, typeMode: 'mixed', order: 'packet', filters: {}, buzzWindow: 5, answerTime: 7,
+      bonusTime: 20, tossupPts: 4, bonusPts: 10, interruptPenalty: 4, autoNext: 0, teams: false, announce: false, ...extra };
+    const eng = new GameEngine({ source: new QuestionSource([q], s), settings: s });
+    eng.q = q;
+    return eng.answerSeconds();
+  };
+  assert.equal(answerFor(vis1), 14);
+  assert.equal(answerFor(vis1, { visualAnswerTime: 20 }), 20);
+  assert.equal(answerFor(bon2), 7);
+  assert.equal(answerFor(tu1), 7);
 });
 
 test('a question in parts says how many parts and gets no tap buttons', () => {
