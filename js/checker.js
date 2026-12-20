@@ -348,6 +348,10 @@ function checkWhole(q, givenRaw) {
   const given = stripFiller(raw);
 
   const spec = parseAnswerSpec(q.answer, q.accept, q.reject);
+  for (const f of constantForms(q, baseAlternatives(q))) {
+    const n = normalize(f);
+    if (n && !spec.alts.includes(n)) spec.alts.push(n);
+  }
   if (!q.choices) {
     const implied = impliedWords(q.question);
     for (const a of [...spec.alts]) {
@@ -561,13 +565,36 @@ function isAllWord(t) {
 }
 
 // The keyed answer and its listed alternates, before any normalizing (so LaTeX survives).
-function rawAlternatives(q) {
+function baseAlternatives(q) {
   const main = hideRoots(q.answer)
     .replace(/[([][^()[\]]*\b(accept|do not accept|don't accept|reject|prompt)\b[^()[\]]*[)\]]/gi, ' ')
     .replace(/^\s*\(?[WXYZ]\)\s*/i, '')
     .replace(/\[[^\]]*\]/g, ' ').replace(/\((?:read|pronounced|say)\b[^)]*\)/gi, ' ');  // reading guides
   return [...main.split(/\s+\bOR\b\s+/), ...String(q.accept || '').split(/\s*[;|]\s*/)]
     .map(t => showRoots(t).trim()).filter(Boolean);
+}
+function rawAlternatives(q) {
+  const alts = baseAlternatives(q);
+  return [...alts, ...constantForms(q, alts)];
+}
+
+// The constant of integration is optional (report #70: "even MIT integration bee doesn't dock you
+// for not adding + C"): on a question about an integral, "x ln x - x" counts for "x*ln(x) - x + C"
+// and "-ln(cos x) + C" for "-ln(cos(x))". Not when the packet says DO NOT ACCEPT it without the C.
+const INTEGRAL_Q = /integra|antideriv|∫|\\int\b/i;
+const PLUS_C = /\s*\+\s*[Cc]\s*(\$?)\s*$/;
+function constantForms(q, alts) {
+  if (q.choices || !INTEGRAL_Q.test(q.question || '')) return [];
+  const out = [];
+  for (const a of alts) {
+    if (!/[a-z]/i.test(a.replace(PLUS_C, ''))) continue;            // an expression, not a number
+    out.push(PLUS_C.test(a) ? a.replace(PLUS_C, '$1') : /\$\s*$/.test(a) ? a.replace(/\$\s*$/, ' + C$') : `${a} + C`);
+  }
+  const rejects = [...String(q.reject || '').split(/\s*[;|]\s*/),
+    ...[...String(q.answer || '').matchAll(/\b(?:do not accept|don't accept|reject)\b\s*:?\s*([^)\]]*)/gi)].flatMap(m => m[1].split(/\s*[;,]\s*/))]
+    .map(r => r.trim()).filter(Boolean);
+  const rejected = f => rejects.some(r => normalize(r) === normalize(f) || sameExpression(r, f) === true);
+  return out.filter(f => !alts.includes(f) && !rejected(f));
 }
 
 // ── Questions in parts ──────────────────────────────────────────────────────

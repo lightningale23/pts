@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-20",
+    "items": [
+      "Listen mode reads the spoken version printed after some math instead of reading both (r = sin(2θ) [r equals sine of 2 theta] is now just r equals sine of 2 theta), says Greek letters by name (theta, delta) and reads 2 Ω as 2 ohms.",
+      "Integrals no longer need + C (x ln x − x is right for x ln(x) − x + C), and xlnx or sinx count as x ln x and sin x. Fixed: Packets 2026 Packet 3 #7 (cholesterol decreases membrane fluidity at high temperatures), TOMB 2026 DE3 #14 (isogonal counts), Texas 2026 DE2 #18 (θ = π/2), about 30 questions with broken math or stray text (most in LOST1 2020), and 18 practice-bank questions moved to their real subject."
+    ]
+  },
+  {
     "date": "2026-12-18",
     "items": [
       "In mixed mode you now get 14 seconds to answer after buzzing on a visual bonus (7 for other questions); change it on the settings' Scoring tab."

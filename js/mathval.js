@@ -40,6 +40,7 @@ export function toPlainMath(src, keepCase = false) {
     .replace(/\\(times|cdot)|[×·∙]/g, '*')
     .replace(/\\div|÷/g, '/')
     .replace(/[−–—]/g, '-')
+    .replace(/∛\s*(\d+(?:\.\d+)?|[a-z]+)/gi, 'cbrt($1)').replace(/∛/g, 'cbrt')
     .replace(/√\s*(\d+(?:\.\d+)?|[a-z]+)/gi, 'sqrt($1)')
     .replace(/√/g, 'sqrt')
     .replace(/[{}]/g, m => (m === '{' ? '(' : ')'))
@@ -198,6 +199,18 @@ function symbolTokens(src) {
         if (w.length > 4 && !GREEK_NAMES.has(low)) return null;
         const letters = GREEK_NAMES.has(low) ? [low] : [...w];
         letters.forEach((ch, k) => out.push({ t: 'var', v: k === letters.length - 1 ? `${ch}_${sub}` : ch }));
+        continue;
+      }
+      // A function written against its variables: "xlnx" = x ln x, "sinx", "2xcos(x)", "mgsintheta"
+      const inner = !FUNCS[low] && low !== 'pi' && !GREEK_NAMES.has(low) && !/^(?:a?(?:sinh|cosh|tanh)|arc)/.test(low) &&
+        /^([a-z]{0,3}?)(sqrt|cbrt|sin|cos|tan|ln|log)([a-z]*)$/.exec(low);
+      if (inner && (inner[3].length <= 3 || GREEK_NAMES.has(inner[3])) && (inner[1] || inner[3])) {
+        const k = inner[1].length, f = inner[2].length;
+        for (const ch of w.slice(0, k)) out.push({ t: 'var', v: ch });
+        out.push({ t: 'fn', v: inner[2] });
+        const rest = w.slice(k + f);
+        if (GREEK_NAMES.has(rest.toLowerCase())) out.push({ t: 'var', v: rest.toLowerCase() });
+        else for (const ch of rest) out.push({ t: 'var', v: ch });
         continue;
       }
       if (FUNCS[low] && (w === low || w === w.toUpperCase() || w === low[0].toUpperCase() + low.slice(1))) out.push({ t: 'fn', v: low });

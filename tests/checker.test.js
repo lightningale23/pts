@@ -412,3 +412,22 @@ test('a slash between words that share the rest of the answer means or (report #
   // a bare x/y can mean both
   no(sa('Cranial/Caudal'), 'cranial');
 });
+
+test('the constant of integration is optional on integral questions (report #70)', () => {
+  const integral = (answer, extra = {}) => sa(answer, { question: 'What is the indefinite integral of the natural log of x with respect to x?', subject: 'Mathematics', ...extra });
+  const q = integral('x*ln(x) - x + C');
+  ok(q, 'xlnx - x'); ok(q, 'x ln x - x'); ok(q, 'x ln(x) - x + C'); ok(q, 'x(lnx - 1)');
+  no(q, 'x ln x'); no(q, 'x ln x - x + 5'); no(q, 'ln x - x');
+  // a key without the C takes it too
+  ok(integral('-ln(cos(x))'), '-ln(cos x) + C');
+  // ...unless the packet says DO NOT ACCEPT the answer without it
+  const strict = integral('$e^{e^x}$ + C', { reject: '$e^{e^x}$' });
+  no(strict, 'e^(e^x)'); ok(strict, 'e^(e^x) + C');
+  // not on other questions
+  no(sa('x*ln(x) - x + C', { subject: 'Mathematics' }), 'x ln x - x');
+});
+
+test('a function written against its variable ("xlnx", "sinx")', () => {
+  const q = sa('x*sin(x)', { subject: 'Mathematics' });
+  ok(q, 'xsinx'); ok(q, 'x sinx'); no(q, 'xcosx');
+});

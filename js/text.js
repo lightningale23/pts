@@ -456,7 +456,36 @@ const extraWord = (t, next) => (PARTICLES.test(t) && /^[A-Z]/.test(next || '')) 
 // Characters a voice can choke on (a stray NUL stops some voices mid-word) or reads oddly.
 const LIGS = { 'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi', 'ﬄ': 'ffl', 'ﬅ': 'ft', 'ﬆ': 'st' };
 export function speakableText(s) {
-  return sayDegreesAndCharges(String(s || '')).replace(/[ﬀ-ﬆ]/g, c => LIGS[c] || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\ue000-\uf8ff]/g, '');
+  return sayGreek(sayDegreesAndCharges(String(s || ''))).replace(/[ﬀ-ﬆ]/g, c => LIGS[c] || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\ue000-\uf8ff]/g, '');
+}
+
+// Greek letters in plain text ("r = sin(2θ)", "α-helix", "ΔH") are said by name: some voices said
+// "Greek small letter theta" (report #68). After a number, Ω is ohms and μ before a unit is micro.
+const GREEK_SAY = {
+  α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', ϵ: 'epsilon', ζ: 'zeta', η: 'eta', θ: 'theta', ι: 'iota',
+  κ: 'kappa', λ: 'lambda', μ: 'mu', ν: 'nu', ξ: 'xi', π: 'pi', ρ: 'rho', σ: 'sigma', ς: 'sigma', τ: 'tau', υ: 'upsilon',
+  φ: 'phi', ϕ: 'phi', χ: 'chi', ψ: 'psi', ω: 'omega', Γ: 'gamma', Δ: 'delta', Θ: 'theta', Λ: 'lambda', Ξ: 'xi', Π: 'pi',
+  Σ: 'sigma', Φ: 'phi', Ψ: 'psi', Ω: 'omega', '∆': 'delta', 'µ': 'mu', 'Ω': 'omega',
+};
+const MICRO = { m: 'meter', g: 'gram', L: 'liter', l: 'liter', s: 'second', F: 'farad', C: 'coulomb', A: 'amp',
+  V: 'volt', N: 'newton', J: 'joule', W: 'watt', T: 'tesla', H: 'henry', M: 'molar', mol: 'mole' };
+// "5 Ω" → "5 ohms", "1 kΩ" → "1 kilohm", "9.6 μF" → "9.6 microfarads" (number = what comes before the unit)
+function unitName(unit, number) {
+  const one = /(^|[^\d.])1$/.test(number);
+  const name = unit.endsWith('Ω') ? `${{ k: 'kil', M: 'meg' }[unit[0]] || ''}ohm` : `micro${MICRO[unit.slice(1)]}`;
+  return one || name.endsWith('molar') ? name : name.replace(/y$/, 'ie') + 's';
+}
+const UNIT_TOKEN = /^([kM]?Ω|μ(?:mol|[mgLlsFCAVNJWTHM]))([,.;:)?!]*)$/;
+function sayGreek(s) {
+  if (!/[α-ωϵϕΓΔΘΛΞΠΣΦΨΩ∆µΩ]/.test(s)) return s;
+  s = s.replace(/µ/g, 'μ').replace(/Ω/g, 'Ω');
+  return s
+    .replace(/(\d+(?:\.\d+)?)\s*([kM]?Ω|μ(?:mol|[mgLlsFCAVNJWTHM]))(?![A-Za-z])/g, (_, d, u) => `${d} ${unitName(u, d)}`)
+    .replace(/[α-ωϵϕΓΔΘΛΞΠΣΦΨΩ∆µΩ]/g, (c, at, str) => {
+      const name = GREEK_SAY[c];
+      if (!name) return c;
+      return `${at > 0 && /[A-Za-z0-9]/.test(str[at - 1]) ? ' ' : ''}${name}${/[A-Za-z0-9]/.test(str[at + 1] || '') ? ' ' : ''}`;
+    });
 }
 
 // A guide or list respelling as the voice should get it. Voices read each hyphenated piece
@@ -557,10 +586,51 @@ const letterCount = s => (String(s).match(/[A-Za-zÀ-ÿ]/g) || []).length;
 const mathyText = s => {
   const t = String(s || '').trim();
   if (!t) return false;
-  return /[\d=+−–×÷^*/<>≤≥√π|]|(^|[^A-Za-z])-|-($|[^A-Za-z])|[A-Za-z]\(|^\(?[A-Za-z]{1,2}\)/.test(t) ||
+  return /[\d=+−–×÷·⋅^*/<>≤≥≪≫≈∝∼≡√∛π|⇌→←∑∏∫α-ωϵϕΓΔΘΛΞΠΣΦΨΩ∆µΩ]|^[()[\]{},]+[.;:]?$|\[[A-Za-z0-9+−-]{1,6}\]|^(?:ln|log|exp|a?(?:sin|cos|tan|sec|csc|cot)h?|arc(?:sin|cos|tan))$|(^|[^A-Za-z])-|-($|[^A-Za-z])|[A-Za-z]\(|^\(?[A-Za-z]{1,2}\)/.test(t) ||
     /^\(?(?:[A-Z][a-z]?){2,}\)?[,.;:]?$/.test(t) ||                     // a formula: HCl, NaOH
     /^\(?[A-Za-z]\)?[,.;:]?$/.test(t) || /^(squared|cubed|sqrt)[,.;:]?$/i.test(t);
 };
+// A guide with no "READ:" in front: plain words that say math, right after the math ("$\sqrt{3}$
+// [square root of three]", "r = sin(2θ) [r equals sine of 2 theta]"; ~600 questions, report #68).
+// It is read instead of the math, like a READ guide, so the voice doesn't say both.
+const SAYS_MATH = /\b(equals?|squared|cubed|over|times|plus|minus|sine|cosine|tangent|secant|cosecant|cotangent|a?(?:sin|cos|tan)h?|arc(?:sin|cos|tan)|ln|log|logarithm|root|sub|naught|nought|prime|quantity|factorial|divided|fraction|numerator|denominator|integral|derivative|partial|power|modulo|absolute|magnitude|inverse|infinity|alpha|beta|gamma|delta|epsilon|zeta|theta|kappa|lambda|mu|mew|nu|xi|rho|sigma|tau|phi|chi|psi|omega|pi|divides)\b/i;
+const saysMath = inner => /^[A-Za-z0-9 ,.'’-]+$/.test(inner.trim()) && SAYS_MATH.test(inner);
+// Is this token math the guide could be about? A lone "a" or "I" is a word unless the guide says it.
+const mathToken = (tok, guideWords) => !!tok && !tok.intro && !tok.lab &&
+  (tok.m || (mathyText(tok.t) && !(/^[aA][,.;:]?$/.test(tok.t) && !guideWords.has('a')) &&
+    !(/^I[,.;:]?$/.test(tok.t) && !guideWords.has('i') && !guideWords.has('one'))));
+const DIGIT_WORDS = { zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10' };
+// The math a guide covers starts where the guide does: "f(x) = $a^{x}$ [a to the x power]" is only
+// about $a^{x}$. Found by the guide's first word (past "the"); the whole run when nothing fits.
+// ("For $x^{3}$ ≡ 1 (mod 2401) [x cubed is equivalent to 1 modulo 2,401]": a short word that isn't
+// math, here "(mod", can sit inside what the guide covers, so a few tokens further back are looked at.)
+function guideStart(tokens, start, i, said, rewritten) {
+  const first = (said.toLowerCase().match(/[a-z]+|\d+/g) || []).find(w => w !== 'the');
+  if (!first) return start;
+  const want = DIGIT_WORDS[first] || first;
+  const fits = n => {
+    const sp = speakableText(spokenForm(tokens[n])).toLowerCase().trim();
+    if ((want === 'negative' || want === 'minus') && /^[-−–]/.test(sp)) return true;
+    if ((want === 'open' || want === 'quantity') && /^[([]/.test(sp)) return true;
+    const w = (sp.match(/[a-z]+|\d+/g) || ['']).find(x => x !== 'the') || '';
+    return w === want || (want.length === 1 && w[0] === want && /^\d/.test(w) === /^\d/.test(want));
+  };
+  for (let n = start; n < i; n++) if (fits(n)) return n;
+  // (the farthest fit: "3 $\text{Cu}^{2+}$ + 2 Al → 3 Cu + 2 $\text{Al}^{3+}$ [three C-U two plus ...]"; a word just
+  // before the math can be where it starts: "Calcium I (read: calcium one)")
+  let found = start;
+  for (let n = start - 1; n >= 0 && start - n <= 8; n--) {
+    if (tokens[n + 1].br || tokens[n].intro || tokens[n].lab || rewritten(n)) break;
+    const math = tokens[n].m || mathyText(tokens[n].t);
+    if (fits(n) && (math || n === start - 1)) found = n;
+    if (!math && !/^\(?[A-Za-z]{1,3}\)?$/.test(tokens[n].t)) break;
+  }
+  return found;
+}
+// A guide in capitals ("[NEGATIVE E SUB A OVER R]"): words in lowercase, which voices read as words
+// (some spell out capitals); single letters stay capitals, so "A" is the letter, not "a".
+const guideCase = said => (/[a-z]/.test(said) ? said : said.replace(/[A-Z]{2,}/g, w => w.toLowerCase()));
+
 // Remove a bracket that isn't read, keeping what's before and after it.
 function dropBracket(out, tokens, i, j, at, close) {
   const before = tokens[i].t.slice(0, at), lastTok = tokens[j].t;
@@ -573,6 +643,8 @@ function dropBracket(out, tokens, i, j, at, close) {
 // One spoken string per token, so speech can restart from the word where reading resumed.
 export function spokenTokens(tokens) {
   const out = tokens.map(t => speakableText(spokenForm(t)));
+  const base = out.slice();
+  const rewritten = n => out[n] !== base[n];             // already said by an earlier guide
   const guided = [];
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
@@ -598,7 +670,11 @@ export function spokenTokens(tokens) {
       i = j;
       continue;
     }
-    const reading = inner.match(/^\s*(?:(?:read|reads|say)\s*(?::|\bas\b\s*:?|\s(?=\S))|pronounced?\s*:?)\s*(.+?)\s*$/i);
+    let reading = inner.match(/^\s*(?:(?:read|reads|say)\s*(?::|\bas\b\s*:?|\s(?=\S))|pronounced?\s*:?)\s*(.+?)\s*$/i);
+    const saidWords = new Set((reading ? reading[1] : inner).toLowerCase().match(/[a-z]+|\d+/g) || []);
+    const unmarked = !reading && open[0] === '[' && saysMath(inner) &&
+      (mathyText(t.t.slice(0, open.index)) || (!t.t.slice(0, open.index).trim() && !t.br && mathToken(tokens[i - 1], saidWords)));
+    if (unmarked) reading = [inner, inner.trim()];
     let sayWord = false;
     if (reading) {
       const before = t.t.slice(0, open.index);
@@ -611,15 +687,43 @@ export function spokenTokens(tokens) {
         // (never past a list label like "2)" or the start of a line: those belong to other items)
         while (start > 0 && i - start < 30 && !tokens[start].br) {
           const prev = tokens[start - 1];
-          if (prev.intro || prev.lab || /^\(?(?:\d{1,2}|[IVX]{1,4}|[a-hWXYZ])[).:]$/.test(prev.t) || !(prev.m || mathyText(prev.t))) break;
+          if (!prev.glue && /^\(?(?:\d{1,2}|[IVX]{1,4}|[a-hWXYZ])[).:]$/.test(prev.t)) break;   // ("$O_{2}$(g)" is a phase)
+          const joins = unmarked && /^(and|or)$/.test(prev.t) && saidWords.has(prev.t) && start > 1 && mathToken(tokens[start - 2], saidWords);
+          if (rewritten(start - 1) || (!joins && !mathToken(prev, saidWords))) break;
           start--;
         }
       }
       // (a stressed syllable in capitals, "cyclo-hex-EEN", would be spelled out: lowercase it)
-      const said = reading[1].replace(/\S*[a-z]-[A-Z]{2,}\S*|\S*[A-Z]{2,}-[a-z]\S*/g, w => w.toLowerCase());
+      const said = guideCase(reading[1]).replace(/\S*[a-z]-[A-Z]{2,}\S*|\S*[A-Z]{2,}-[a-z]\S*/g, w => w.toLowerCase());
+      if (start < i) start = guideStart(tokens, start, i, said, rewritten);
+      // (an opening bracket just before goes with it: "( $\frac{1}{2}$, $-\frac{1}{4}$) [one-half comma ...]")
+      if (start < i && start > 0 && /^[([]$/.test(tokens[start - 1].t) && !rewritten(start - 1)) start--;
+      if (unmarked && !(start < i || mathyText(before))) continue;
+      // A guide of a word or two for the first symbol of longer math ("γ = 5/3 [gamma]") says only that symbol.
+      if (unmarked && start < i - 1 && said.split(/\s+/).length <= 2 &&
+          base.slice(start, i).join(' ').split(/\s+/).filter(Boolean).length > said.split(/\s+/).length + 1) {
+        const sym = (base[start].toLowerCase().match(/[a-z]+|\d+/) || [''])[0];
+        if (sym && sym === (said.toLowerCase().match(/[a-z]+|\d+/) || [''])[0]) {
+          out[start] = speakableText(said);
+          for (let n = i; n <= j; n++) out[n] = '';
+          out[i] = speakableText(`${before} ${after}`.trim());
+        }
+        i = j;
+        continue;
+      }
       if (start < i || mathyText(before)) {
+        // An equation in one token can start before the guide does: "$g(x)=\sqrt{x(x-7)}$ [square root of ...]"
+        // keeps "g(x) equals".
+        const firstSaid = (said.toLowerCase().match(/[a-z]+|\d+/g) || []).find(w => w !== 'the');
+        const startWords = start < i ? base[start].split(/\s+/) : [];
+        const k = firstSaid ? startWords.findIndex(w => w.toLowerCase().replace(/[^a-z0-9]/g, '') === (DIGIT_WORDS[firstSaid] || firstSaid)) : -1;
+        const lead = k > 0 && unmarked ? startWords.slice(0, k).join(' ').replace(/(^|\s)the$/i, '').trim() : '';
         for (let n = start; n <= j; n++) out[n] = '';
-        out[i] = speakableText(`${mathyText(before) ? '' : before} ${said}${after}`.trim());
+        if (/\bequals$/.test(lead) && start < i) out[start] = lead;
+        // ("The fraction cos2(x) ... [the fraction with numerator ...]": not "the the")
+        const prevWord = out.slice(0, i).filter(Boolean).pop() || '';
+        const say = /\bthe$/i.test(prevWord) ? said.replace(/^the\s+/i, '') : said;
+        out[i] = speakableText(`${mathyText(before) ? '' : before} ${say}${after}`.trim());
         i = j;
         continue;
       }
@@ -691,6 +795,14 @@ export function spokenTokens(tokens) {
     }
     out[j] = (out[j] ? out[j] + ' ' : '') + after;
     i = j;
+  }
+  // "2 Ω resistor", "5 μF": a unit after a number ("Ω" alone is omega); "1 Ω [ohm]" says it once
+  for (let i = 1; i < tokens.length; i++) {
+    const t = tokens[i], prev = tokens[i - 1];
+    const m = !t.m && !t.intro && !t.lab && out[i] && !prev.m && /\d$/.test(prev.t) && t.t.replace(/µ/g, 'μ').replace(/Ω/g, 'Ω').match(UNIT_TOKEN);
+    if (!m) continue;
+    out[i] = unitName(m[1], prev.t) + m[2];
+    if (/^\[ohms?\]/i.test(tokens[i + 1]?.t || '')) { out[i] += speakableText(tokens[i + 1].t.replace(/^\[ohms?\]/i, '')); out[i + 1] = ''; }
   }
   // "$30^{\circ}$C": the scale is the next token
   for (let i = 0; i + 1 < tokens.length; i++) {

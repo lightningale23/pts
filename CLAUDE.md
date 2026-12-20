@@ -115,6 +115,9 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   energy moved to their real subject (2026-11-30, report #41; `packet subject: Energy` in notes); 14 stay in Energy.
   Clements 2025's "Energy" slot is the same ("Scientists at <DOE lab> are..." on any topic): 28 math, biology, chemistry,
   classical physics and astronomy ones moved (2026-12-05, report #61); computing, nuclear/particle, materials stay in Energy.
+  The practice banks' subject is their source's group, which misfiles some: 2026-12-20 (report #67) 18 clear ones
+  moved (a sound question in Stuyvesant's Earth and Space, glycolysis in its Chemistry...; `packet subject: X` in notes).
+  Stuyvesant's specific-heat questions stay in Earth and Space (NY Regents Earth Science reference tables).
 - Multiple choice: options in `w`..`z`, answer `W) TEXT`. `mcKey` (`js/questions.js`) splits it; a dash after the letter
   is a minus sign when the option starts with one ("Z) -2"; it used to be eaten as a separator, report #40, ~90 answers).
 - `subcategory` (Genetics & Molecular Biology, Optics, Calculus...): packets don't print it, so
@@ -298,6 +301,10 @@ has a Subcategory dropdown.
   on case; subscripts stay part of variable names. A mismatch against one alternate blocks
   fuzzy matching against that alternate only.
 - Degree signs in LaTeX are understood (`60` = `$60^{\circ}$`).
+- On a question about an integral the constant of integration is optional both ways (`constantForms` in `js/checker.js`,
+  report #70): "x ln x - x" for "x*ln(x) - x + C", "-ln(cos x) + C" for "-ln(cos(x))", unless the packet's DO NOT ACCEPT
+  has the form without it (Lexington 2021 `cgfpgv`, `1s9za1m`). A function written against its variables reads as one
+  ("xlnx" = x ln x, "sinx", "mgsintheta"; `symbolTokens` in `js/mathval.js`); ∛ is a cube root.
 - A slash inside a phrase is "or" (`slashForms`, report #53): "Curie point/temperature" takes Curie point or Curie
   temperature, "back/reverse titration" either. A bare `X/Y` (ice/water, TOPEX/Poseidon, cranial/caudal) and anything with
   digits (units) stay whole: put its alternates in `accept`.
@@ -363,7 +370,16 @@ so old settings below 250 load as 250.
   written. The respelling code and `data/pronunciations.csv` stay; `dev.html` can turn it on
   to test. Don't turn it back on without the owner.
 - `[READ: ...]` guides for math/formulas are read instead of the symbols; reader
-  instructions ("[read slowly]") are not read.
+  instructions ("[read slowly]") are not read. A square-bracket guide with no READ in front
+  (~600 questions: "$\sqrt{3}$ [square root of three]", "r = sin(2θ) [r equals sine of 2 theta]", report #68) counts
+  too when it says math (`SAYS_MATH` words) right after math. What it replaces (`spokenTokens` in `js/text.js`): the
+  math run before it (`mathToken`; a lone "a"/"I" only if the guide says it; never a token an earlier guide already
+  rewrote), started where the guide's first word fits (`guideStart`: "f(x) = $a^{x}$ [a to the x power]" keeps
+  "f(x) ="; looks up to 8 short tokens back past "(mod", "Cu"); a guide of a word or two names just the first symbol
+  ("γ = 5/3 [gamma]"); an equation in one token keeps its left side ("g(x) equals").
+- Greek letters in plain text are said by name (`sayGreek`: θ → theta; some voices said "Greek small letter theta");
+  after a number Ω is ohms and μ before a unit is micro ("2 Ω", "5 μF" → 2 ohms, 5 microfarads; also as separate
+  tokens, and "1 Ω [ohm]" says it once).
 - Degrees are read as degrees ("25 degrees Celsius", "naught" for ΔH°), ion charges as
   charges ("Fe 3 plus"), not "to the".
 - Numbers the voice would guess at are given as words (`sayNumerals`, end of `spokenTokens` in `js/text.js`;
@@ -510,7 +526,10 @@ When the owner says "check the reports" / "fix the issues":
   packet printed twice rewritten to the missing combination (noted); inline ACCEPT / DO NOT ACCEPT moved to fields;
   same-round import duplicates removed (`-2` IDs and others). Not errors: CLASH #21A/B bonuses, OSB toss-up/bonus
   subjects not matching (NOSB 2018, Blue Heron and June Yin pair them that way), packet subject labels like
-  ICSBT1 DE6 T22 "Physics" for a CS question. Rerun after big imports: MC answer text vs option, `\[[A-Z]{2,3}\]`
+  ICSBT1 DE6 T22 "Physics" for a CS question. 2026-12-20 (report #69): sub/superscripts the PDF cut off their base
+  (`$^{0}$ $^{1}$ a $_{n+2}$`, a math chunk that is only `$_{...}$`/`$^{...}$` after a space, not an isotope like
+  `$^{13}$C`) and LOST1 2020's joke footnotes ("$^{2}$ Gideon is...") were fixed in ~30 rows, from sbreader.org's text
+  where it had them. Rerun after big imports: MC answer text vs option, `\[[A-Z]{2,3}\]`
   at the end of answers, `\d{4}-\d\d-\d\d 00:00:00` in xlsx-read sets, `*` at the end of choices. Also raw `\ce{`, `\readas{`, `\pron{` (2026-11-30: 23 NSBA4 / Packets 2026 rows; formulas →
   `$\text{...}$`, guides → `[READ: ...]`).
 

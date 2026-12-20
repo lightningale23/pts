@@ -66,7 +66,28 @@ test('respellings are given to the voice in a form it reads well', () => {
 
 test('a reading guide is read instead of the math it describes', () => {
   assert.equal(say('Find $x^2$ [read as: x squared] now.'), 'Find x squared now.');
-  assert.equal(say('the 3’ [three prime] end'), 'the 3’ [three prime] end');
+  assert.equal(say('the 3’ [three prime] end'), 'the three prime end');
+});
+
+test('a guide with no READ in front is read instead of the math before it (report #68)', () => {
+  assert.equal(say('The polar graph r = sin(2θ) [r equals sine of 2 theta] touches the unit circle'),
+    'The polar graph r equals sine of 2 theta touches the unit circle');
+  assert.equal(say('If it has a $\\sqrt{3}$ [square root of three] ratio'), 'If it has a square root of three ratio');
+  // only the math the guide says: "f(x) =" stays
+  assert.equal(say('the function f(x) = $a^{x}$ [a to the x power].'), 'the function f(x) = a to the x power.');
+  assert.equal(say('For $x^{3}$ ≡ 1 (mod 2401) [x cubed is equivalent to 1 modulo 2,401] how many'),
+    'For x cubed is equivalent to 1 modulo 2,401 how many');
+  assert.equal(say('-$E_{a}$/R and 1/A [NEGATIVE E SUB A OVER R AND 1 OVER A] are'), 'negative E sub A over R and 1 over A are');
+  // brackets that don't say math, or that follow words, are left alone
+  assert.equal(say('An ATP [adenosine triphosphate] molecule'), 'An ATP [adenosine triphosphate] molecule');
+  assert.equal(say('Evaluate [1919 divided by 2020] please'), 'Evaluate [1919 divided by 2020] please');
+});
+
+test('Greek letters in plain text are said by name, and Ω and μ after a number as units', () => {
+  assert.equal(say('between θ = 0 and an α-helix with ΔH'), 'between theta = 0 and an alpha-helix with delta H');
+  assert.equal(say('A 2 Ω resistor, a 1 kΩ one and 1 Ω [ohm].'), 'A 2 ohms resistor, a 1 kilohm one and 1 ohm.');
+  assert.equal(say('A 5 μF capacitor and a 10μC charge'), 'A 5 microfarads capacitor and a 10 microcoulombs charge');
+  assert.equal(say('the angular frequency Ω and friction μ'), 'the angular frequency omega and friction mu');
 });
 
 test('a READ guide for math written as plain text is read instead of it', () => {
