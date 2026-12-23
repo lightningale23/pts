@@ -34,7 +34,7 @@ from clean_questions import apply as clean_start  # noqa: E402
 from fix_latex import apply as fix_latex          # noqa: E402
 
 # Each bank with its visual questions (importer/visual_bonuses.py): a question in either is not queued.
-BANKS = {'sb': [ROOT / 'data' / 'questions.csv', ROOT / 'data' / 'visual-bonuses.csv'],
+BANKS = {'sb': [ROOT / 'data' / 'questions.csv', ROOT / 'data' / 'doe-questions.csv', ROOT / 'data' / 'visual-bonuses.csv'],
          'osb': [ROOT / 'data' / 'osb-questions.csv', ROOT / 'data' / 'osb-visual-bonuses.csv']}
 FIELDS = ['set', 'year', 'level', 'round', 'num', 'type', 'subject', 'format', 'question',
           'w', 'x', 'y', 'z', 'answer', 'accept', 'reject', 'notes']

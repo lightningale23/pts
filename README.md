@@ -6,8 +6,10 @@ no accounts, no server of its own. Every question lives in CSV files in this rep
 
 ## What's on the site
 
-**Questions.** About 53,400 Science Bowl questions from 97 sets, 512 visual bonuses with their
-pictures, and about 2,500 Ocean Science Bowl questions. The SB / OSB switch at the top picks the
+**Questions.** About 60,700 tournament questions, 27,900 official Department of Energy questions and
+24,000 from practice question banks for Science Bowl, 579 visual bonuses with their pictures, and about
+2,700 Ocean Science Bowl questions. The practice banks show on the Questions page only, unless a setting
+adds them to practice and rooms. The SB / OSB switch at the top picks the
 competition; each keeps its own settings, stats and scoring (OSB: 4 a toss-up, 6 a bonus, −4 a neg).
 
 **Practice**
@@ -21,7 +23,7 @@ competition; each keeps its own settings, stats and scoring (OSB: 4 a toss-up, 6
 - Modes: mixed (buzz on everything, the default), toss-ups then bonuses, toss-ups only, bonuses only,
   visual bonuses only.
 - Filters: subjects and subcategories (Optics, Calculus, Genetics…), short answer / multiple choice,
-  round stages (RR, early/mid/late DE), packets, high school / middle school.
+  round stages (RR, early/mid/late DE), packets, high school / middle school, practice question banks (off by default).
 - Visual bonuses show their picture from the start (click to zoom).
 - After each question: the full text with your buzz point marked, the difficulty, the set and round,
   I was right / I was wrong, Search Google, Save, Share (copies a link to the question), Report. Give up, Skip and Pause while it's read.
@@ -33,10 +35,11 @@ and questions in parts checked part by part. A key that was wrong on the packet 
 answer shows crossed out under it with the reason. On touch screens, multiple choice and list questions get
 tap buttons.
 
-**Difficulty.** Every question has a number (gold, like 4.37): roughly how many teams at an average
+**Difficulty.** Tournament questions have a number (gold, like 4.37): roughly how many teams at an average
 online invitational would get it right, d = 5·log10(1/share), so 0 is every team, 5 is 1 in 10, 10 is
 1 in 100. Rated by AI against a rubric (`importer/difficulty/RUBRIC.md`); sets and rounds show their
-average, adjusted for their mix of subjects, toss-ups and bonuses. The Questions page filters and sorts by it.
+average, adjusted for their mix of subjects, toss-ups and bonuses. The Questions page filters and sorts by it. Department of Energy questions and most practice banks
+aren't rated yet and show no number.
 
 **Other pages**
 - **Questions:** search and filter the whole bank (subject, subcategory, type, set, round, difficulty),
@@ -78,7 +81,7 @@ service worker.
 | `js/text.js`, `js/speech.js` | Question text for display and for speech; listen mode |
 | `js/net.js` | Rooms over WebRTC (PeerJS), with TURN relays for school networks |
 | `js/settings.js`, `js/stats.js`, `js/bookmarks.js` | Settings, stats page, saved questions |
-| `js/difficulty.js` | Stored difficulty ratings and the fallback model for unrated questions |
+| `js/difficulty.js` | Stored difficulty ratings (an unrated question shows none) |
 | `js/report.js`, `js/presence.js`, `js/changelog.js` | Report form and question links (Share), "● N online" badge, help-page changelog |
 | `sw.js` | Service worker that makes the site work offline |
 | `offline/` | Builds a download-and-unzip copy that runs from disk (`node build.mjs`) |
@@ -93,10 +96,12 @@ service worker.
 
 | File | What's in it |
 | --- | --- |
-| `data/questions.csv` | Science Bowl bank |
+| `data/questions.csv` | Science Bowl tournament questions |
+| `data/doe-questions.csv` | Official Department of Energy rounds: sample sets, old regionals (sets named `DOE ...`) |
+| `data/practice-questions.csv` | Practice question banks (sets named `Practice: ...`), left out of games unless turned on |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (same columns plus `image`) and their pictures |
 | `data/osb-questions.csv` | Ocean Science Bowl bank |
-| `data/difficulty.csv` | Every question's difficulty rating (`id,d`) |
+| `data/difficulty.csv` | Difficulty ratings (`id,d`) |
 
 Columns: `id,set,year,level,round,num,type,subject,format,question,w,x,y,z,answer,accept,reject,notes,subcategory`.
 
@@ -121,8 +126,9 @@ Columns: `id,set,year,level,round,num,type,subject,format,question,w,x,y,z,answe
   the bank and closes the reports it fixes.
 - **Reports:** the Report button opens a GitHub issue labeled `question-report` through the presence
   Worker; dev.html → Reports lists them.
-- **Difficulty:** new questions use the fallback model until rated with
-  `importer/difficulty/v2/batch_api.mjs` (Claude API).
+- **sbreader.org:** `importer/sbreader.py` turns a set from its JSON files into bank rows.
+- **Difficulty:** new questions show no number until rated with `importer/difficulty/v2/rate_cc.mjs`
+  (Claude Code) and `batch_api.mjs export`.
 
 ## Online services
 

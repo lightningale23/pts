@@ -15,7 +15,8 @@ export const DEFAULTS = {
   // Packets: setMode all | only (f.sets) | except (f.notSets); unset = 'only' when sets lists any (packetMode).
   // rounds: specific rounds, "Set|Round" keys (packetAllowed in questions.js).
   filters: { subjects: [], subcats: [], formats: [], sets: [], notSets: [], rounds: [], stages: [], level: '', yearMin: '', yearMax: '', missedOnly: false, unseenOnly: false, savedOnly: false,
-    visuals: true },        // visual bonuses: questions with a picture (data/visual-bonuses.csv)
+    visuals: true,           // visual bonuses: questions with a picture (data/visual-bonuses.csv)
+    practice: false },       // the big practice question banks (CONFIG practiceFiles): only on the Questions page unless on
   buzzWindow: 5,
   answerTime: 7,
   bonusTime: 20,
@@ -59,10 +60,16 @@ export function compDefaults(comp = COMP) {
 export const WPM_MIN = 250, WPM_MAX = 1000;
 export const clampWpm = w => Math.max(WPM_MIN, Math.min(WPM_MAX, Math.round(+w) || 260));
 
-function fill(saved, D) {
+// The practice banks' packets are named "Practice: ..." (also the start of their "Set|Round" keys).
+const isPracticeSet = name => String(name).startsWith('Practice: ');
+
+export function fill(saved, D) {
   const s = { ...D, ...saved, filters: { ...D.filters, ...(saved.filters || {}) } };
   s.wpm = clampWpm(s.wpm);
   if (s.typeMode === 'all') s.typeMode = 'mixed';
+  // Saved before the practice banks had their own switch, with one of them picked by name: that was asking for them.
+  const f = s.filters, was = saved.filters || {};
+  if (was.practice === undefined && ((packetMode(f) === 'only' && f.sets.some(isPracticeSet)) || f.rounds.some(isPracticeSet))) f.practice = true;
   return s;
 }
 
@@ -311,6 +318,11 @@ export class SettingsPanel {
         subcatGroups,
         el('button', { class: 'link-btn', type: 'button', onclick: () => { f.subcats = []; drawSubcats(); change(); } }, 'Clear subcategories'))) : null;
 
+    // Turning the practice banks off also drops them from the picked packets and rounds.
+    const setPractice = v => {
+      f.practice = v;
+      if (!v) for (const k of ['sets', 'notSets', 'rounds']) f[k] = f[k].filter(x => !isPracticeSet(x));
+    };
     const questions = el('div', {},
       group('Subjects',
         pickChips({
@@ -329,6 +341,8 @@ export class SettingsPanel {
       group(null,
         facets.visuals ? check(`Visual bonuses (${facets.visuals.toLocaleString()}, with a picture)`, () => f.visuals !== false, v => { f.visuals = v; }, 'filters',
           'Bonuses that come with a picture (a diagram, graph, photo...), shown while the question is read, like the handout in a real round.') : null,
+        facets.practice ? check(`Practice question banks (${facets.practice.toLocaleString()})`, () => f.practice === true, v => setPractice(v), 'filters',
+          'Big collections of practice questions, not from tournaments. Off: they are only on the Questions page.') : null,
         this.roomMode ? null : check('Only questions I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
         this.roomMode ? null : check("Skip questions I've already heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
         this.roomMode ? null : check('Only my saved questions', () => f.savedOnly, v => { f.savedOnly = v; if (v) f.missedOnly = false; })));
@@ -513,6 +527,7 @@ export class SettingsPanel {
       if (f.formats.length === 1) out.push(['questions', f.formats[0] === 'mc' ? 'Multiple choice' : 'Short answer', () => { f.formats = []; }]);
       if (f.level && facets.levels.length > 1) out.push(['questions', f.level === 'MS' ? 'Middle school' : 'High school', () => { f.level = ''; }]);
       if (facets.visuals && f.visuals === false && s.typeMode !== 'visual') out.push(['questions', 'No visual bonuses', () => { f.visuals = true; }]);
+      if (facets.practice && f.practice) out.push(['questions', 'Practice banks on', () => { setPractice(false); }]);
       if (!this.roomMode) {
         if (f.missedOnly) out.push(['questions', 'Missed', () => { f.missedOnly = false; }]);
         if (f.unseenOnly) out.push(['questions', 'Not heard yet', () => { f.unseenOnly = false; }]);

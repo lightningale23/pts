@@ -6,12 +6,12 @@
 // online invitational that would get the question right more than half the time, with nobody else
 // buzzing: d = 5·log10(1/f). 5 is about 1 team in 10, 10 about 1 in 100.
 //
-// Where the numbers come from: every question in the banks was rated against that rubric (by Claude;
-// importer/difficulty/v2/; combine.py merges each question's estimates into one number, not stuck on the
-// raters' half-point steps) and stored in data/difficulty.csv, which the site loads
-// (applyStored). Only a question without a stored rating (a new import) gets a number from the
-// linear model below: FEATURES describe the question and MODEL, fitted by importer/difficulty/fit.py
-// to the stored ratings, turns them into a number. The features that matter most:
+// Where the numbers come from: questions were rated against that rubric (by Claude; importer/difficulty/v2/)
+// and the numbers stored in data/difficulty.csv, which the site loads (applyStored). A question without a
+// stored rating has no number and shows none (owner, 2026-12-23: no made-up estimates on the site).
+// The linear model below used to fill those in; only the importer's tools and tests use it now. FEATURES
+// describe the question and MODEL, fitted by importer/difficulty/fit.py to the stored ratings, turns
+// them into a number. The features that matter most:
 //   niche       the question's technical words: rare in everyday English (js/english-words.js)
 //               AND rare in the bank (few questions ever mention them). Common-English words
 //               like "calendar" or "snail" don't count, however rare in the bank; neither do
@@ -312,16 +312,16 @@ export function rateDifficulty(questions, english, model = MODEL, ai = null, sto
   return difficultyJob(questions, english, model, ai, stored).finish();
 }
 
-// When every question has a stored rating, nothing needs working out: sets q.difficulty and
-// returns the averages; otherwise returns null (use difficultyJob, which fills in the rest).
+// Sets q.difficulty on the questions with a stored rating (the others keep none) and returns the
+// averages; null when none has one.
 export function applyStored(questions, stored) {
   const qs = questions.filter(Boolean);
-  if (!stored || !stored.size || !qs.length || !qs.every(q => stored.has(q.id))) return null;
-  for (const q of qs) q.difficulty = stored.get(q.id);
+  if (!stored || !qs.some(q => stored.has(q.id))) return null;
+  for (const q of qs) { const d = stored.get(q.id); if (typeof d === 'number') q.difficulty = d; }
   return averages(qs);
 }
 
-// The same in slices, so a big bank can be rated while the page stays responsive:
+// The model's ratings in slices (importer tools):
 // job.step(ms) works for about ms milliseconds and returns the result once done (else null);
 // job.finish() does the rest at once.
 export function difficultyJob(questions, english, model = MODEL, ai = null, stored = null) {
@@ -354,12 +354,14 @@ export function averages(questions, { raw = false } = {}) {
   const rated = questions.filter(q => typeof q.difficulty === 'number');
   const cellOf = q => `${q.subject}\u0001${q.type}`;
   const cells = new Map();
+  // The practice banks load later than the rest, so they're measured against the main bank: the
+  // averages of the other sets don't move when they arrive.
+  const main = rated.filter(q => !q.practice), base = main.length ? main : rated;
   let all = 0;
-  for (const q of rated) {
-    const c = cells.get(cellOf(q)) || [0, 0]; c[0] += q.difficulty; c[1]++; cells.set(cellOf(q), c);
-    all += q.difficulty;
-  }
-  const bank = rated.length ? all / rated.length : 0;
+  const count = q => { const c = cells.get(cellOf(q)) || [0, 0]; c[0] += q.difficulty; c[1]++; cells.set(cellOf(q), c); };
+  for (const q of base) { count(q); all += q.difficulty; }
+  if (base !== rated) { const known = new Set(cells.keys()); for (const q of rated) if (!known.has(cellOf(q))) count(q); }
+  const bank = base.length ? all / base.length : 0;
   const sets = new Map(), rounds = new Map(), rawSets = new Map(), rawRounds = new Map();
   const add = (m, k, d) => { const a = m.get(k) || [0, 0]; a[0] += d; a[1]++; m.set(k, a); };
   for (const q of rated) {

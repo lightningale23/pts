@@ -45,8 +45,13 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const API = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, '');
 
 // ── The bank (as rate.mjs builds it) ──
+// The Department of Energy rounds and the practice banks aren't rated yet (owner, 2026-12-23): only the practice
+// questions that already have a rating are here, so exports keep it. PTS_RATE_UNRATED=1 brings in the rest to rate them.
+const everything = process.env.PTS_RATE_UNRATED === '1';
+const ratedNow = new Set(read('data/difficulty.csv').split(/\r?\n/).map(l => l.split(',')[0]));
 const SB = [...parseQuestions(read('data/questions.csv')), ...parseQuestions(read('data/visual-bonuses.csv')),
-  ...parseQuestions(read('data/secret-questions.csv'))]   // the Konami-code questions keep their ratings
+  ...parseQuestions(read('data/secret-questions.csv')),   // the Konami-code questions keep their ratings
+  ...[...parseQuestions(read('data/practice-questions.csv')), ...parseQuestions(read('data/doe-questions.csv'))].filter(q => everything || ratedNow.has(q.id))]
   .filter(q => q.subject !== 'General Science');
 const OSB = parseQuestions(read('data/osb-questions.csv'));
 for (const q of SB) q.group = q.subject;

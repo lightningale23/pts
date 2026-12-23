@@ -47,5 +47,5 @@ test('every CDN file index.html uses is cached', () => {
 
 test('the bank files in config.js are cached', async () => {
   const { CONFIG } = await import('../js/config.js');
-  for (const c of Object.values(CONFIG.competitions)) for (const f of c.bankFiles) assert.ok(lists.DATA.includes(f), f);
+  for (const c of Object.values(CONFIG.competitions)) for (const f of [...c.bankFiles, ...(c.practiceFiles || [])]) assert.ok(lists.DATA.includes(f), f);
 });

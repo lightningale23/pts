@@ -148,8 +148,8 @@ neighbours each pass; `v3` batches in `v2/api-v3/`). Cost about $11.
 - ~100 questions have 2 ratings (their third request kept running out of room); a few have 4–7 (ones also used
   as hidden checks).
 - New questions: `batch_api.mjs rate --all` (needs `ANTHROPIC_API_KEY`, or the key alone in the gitignored
-  `v2/.api-key`), `status`, `collect`, `export`. Until then the site gives them the fallback model's number
-  (`js/difficulty.js` MODEL, `features.mjs` labels = `data/difficulty.csv`: held-out Spearman 0.61).
+  `v2/.api-key`), `status`, `collect`, `export`. Until then the site shows no number for them (since
+  2026-12-23; it used the fallback model's before: `js/difficulty.js` MODEL, `features.mjs` labels = `data/difficulty.csv`: held-out Spearman 0.61).
 
 ### v4: a stronger model on top (2026-11-24, what the site uses)
 

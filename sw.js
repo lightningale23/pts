@@ -6,7 +6,7 @@
 //    when there's no connection (or no answer within a few seconds).
 //  - Fonts and KaTeX from their CDNs: cache first (their URLs are versioned).
 //  - Everything else (rooms, presence, reports, GitHub) isn't touched and simply fails offline.
-// Installing caches everything needed to practice offline (~27 MB with the pictures). The cache
+// Installing caches everything needed to practice offline (~45 MB with the pictures). The cache
 // name only changes if its layout does; files in it are refreshed as they're fetched online.
 // When a module is added to js/, add it to SHELL (tests/sw.test.js checks).
 const CACHE = 'pts-offline-v1';
@@ -15,14 +15,14 @@ const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'js/app.js', 'js/bookmarks.js', 'js/changelog.js', 'js/checker.js', 'js/config.js', 'js/csv.js',
-  'js/difficulty.js', 'js/engine.js', 'js/english-words.js', 'js/export.js', 'js/game-view.js', 'js/gestures.js', 'js/mathval.js', 'js/net.js', 'js/presence.js', 'js/questions.js',
+  'js/difficulty.js', 'js/engine.js', 'js/export.js', 'js/game-view.js', 'js/gestures.js', 'js/mathval.js', 'js/net.js', 'js/presence.js', 'js/questions.js',
   'js/report.js', 'js/rounds.js', 'js/settings.js', 'js/sound.js', 'js/speech.js', 'js/stats.js',
   'js/text.js', 'js/util.js',
 ];
 // Big files: fetched at install only if not cached yet (online visits keep them fresh).
 const DATA = [
-  'data/questions.csv', 'data/visual-bonuses.csv', 'data/osb-questions.csv',
-  'data/sample-questions.csv', 'data/pronunciations.csv', 'data/changelog.json', 'data/ai-difficulty.csv', 'data/difficulty.csv',
+  'data/questions.csv', 'data/doe-questions.csv', 'data/practice-questions.csv', 'data/visual-bonuses.csv', 'data/osb-questions.csv',
+  'data/sample-questions.csv', 'data/pronunciations.csv', 'data/changelog.json', 'data/difficulty.csv',
 ];
 // Stylesheets from CDNs; the fonts they use are cached with them.
 const CDN_CSS = [

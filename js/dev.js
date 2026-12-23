@@ -68,7 +68,7 @@ async function loadBanks(force = false) {
     const t0 = performance.now();
     try {
       S.banks[key] = await loadQuestions({
-        ...CONFIG, bankFiles: c.bankFiles || CONFIG.bankFiles,
+        ...CONFIG, bankFiles: [...(c.bankFiles || CONFIG.bankFiles), ...(c.practiceFiles || [])],
         sheetCsvUrl: c.useSheet ? CONFIG.sheetCsvUrl : '', sheetId: c.useSheet ? CONFIG.sheetId : '',
       }, { force });
     } catch (e) { S.banks[key] = { questions: [], source: `failed: ${e.message}` }; }
@@ -1056,7 +1056,7 @@ tab('edit', 'Edit', pane => {
     head.replaceChildren(card('Edit the bank', el('p', { class: 'muted' }, 'Reading the question banks…')));
     await new Promise(r => setTimeout(r, 20));
     for (const [comp, c] of Object.entries(COMPS)) {
-      for (const file of c.bankFiles || CONFIG.bankFiles) {
+      for (const file of [...(c.bankFiles || CONFIG.bankFiles), ...(c.practiceFiles || [])]) {
         try {
           const r = await fetch(file);
           if (!r.ok) continue;

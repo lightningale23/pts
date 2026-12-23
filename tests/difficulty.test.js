@@ -123,6 +123,24 @@ test('stored ratings: (nearly) every question has one; the site uses them as the
   assert.equal(applyStored([{ id: 'not-rated', set: 'x', round: '1' }], stored), null);
 });
 
+test('a question without a stored rating shows none (no estimate), and its set neither', () => {
+  const rated = { ...sb.find(q => stored.has(q.id)) };
+  const un = { id: 'not-rated', set: 'DOE Set 1', round: 'Round 1', subject: rated.subject, type: rated.type };
+  const r = applyStored([rated, un], stored);
+  assert.equal(rated.difficulty, stored.get(rated.id));
+  assert.equal(un.difficulty, undefined);
+  assert.equal(r.sets.has('DOE Set 1'), false);
+  assert.equal(r.sets.has(rated.set), true);
+});
+
+test("averages: a practice bank's ratings don't move the other sets", () => {
+  const q = (set, difficulty, practice) => ({ set, round: '1', subject: 'Biology', type: 'tossup', difficulty, ...(practice ? { practice } : {}) });
+  const main = [q('A', 1), q('B', 3)];
+  const before = averages(main), after = averages([...main, q('Practice: X', 9, true)]);
+  assert.equal(after.sets.get('A'), before.sets.get('A'));
+  assert.equal(after.sets.get('Practice: X'), 9);
+});
+
 const { sets } = rateDifficulty(sb, english, undefined, null, stored);
 const byText = s => sb.find(q => q.question.includes(s));
 

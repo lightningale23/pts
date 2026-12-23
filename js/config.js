@@ -19,7 +19,7 @@ export const CONFIG = {
 
   // Question bank files stored in this repo. These are always loaded; the Google
   // Sheet (if set above) is added on top, so new questions can go in the sheet.
-  bankFiles: ['data/questions.csv', 'data/visual-bonuses.csv'],
+  bankFiles: ['data/questions.csv', 'data/doe-questions.csv', 'data/visual-bonuses.csv'],
 
   // Competitions players can switch between (the SB / OSB switch at the top of the page).
   // Each has its own question bank, settings, room settings and stats. 'defaults' replace
@@ -27,7 +27,11 @@ export const CONFIG = {
   competitions: {
     // data/visual-bonuses.csv: questions with a picture (column `image`), from importer/visual_bonuses.py
     // secretFiles: joke and philosophy questions, fetched only after the Konami code on the Help page (js/app.js).
-    sb: { name: 'Science Bowl', short: 'SB', bankFiles: ['data/questions.csv', 'data/visual-bonuses.csv'],
+    // data/doe-questions.csv: the Department of Energy's own sample and regional rounds (no difficulty ratings yet).
+    // practiceFiles: big practice question banks. They load after the rest and show on the Questions page;
+    // solo practice and rooms leave them out unless Settings → Questions → "Practice question banks" is on.
+    sb: { name: 'Science Bowl', short: 'SB', bankFiles: ['data/questions.csv', 'data/doe-questions.csv', 'data/visual-bonuses.csv'],
+      practiceFiles: ['data/practice-questions.csv'],
       secretFiles: ['data/secret-questions.csv'], useSheet: true },
     osb: {
       name: 'Ocean Science Bowl', short: 'OSB', bankFiles: ['data/osb-questions.csv'], useSheet: false,

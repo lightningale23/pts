@@ -8,8 +8,15 @@ import { listLabels, isOrderingQuestion } from './text.js';
 // lead-ins like "it's", more precise numbers that round to the answer, and typos.
 // When in doubt it accepts: practice should reward knowing the answer, not exact typing.
 
+// ½ typed or printed as one character is 1/2; after a whole number (3½) it's 7/2.
+const FRACTION = { '½': [1, 2], '¼': [1, 4], '¾': [3, 4], '⅓': [1, 3], '⅔': [2, 3], '⅕': [1, 5], '⅖': [2, 5], '⅗': [3, 5], '⅘': [4, 5], '⅙': [1, 6], '⅚': [5, 6], '⅛': [1, 8], '⅜': [3, 8], '⅝': [5, 8], '⅞': [7, 8] };
+const plainFractions = s => s.replace(/(\d+)?([½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/g, (m, whole, c) => {
+  const [n, d] = FRACTION[c];
+  return whole ? `${+whole * d + n}/${d}` : `${n}/${d}`;
+});
+
 export function normalize(s) {
-  return greekToNames(String(s ?? '').replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ\b|\\circ\b|\\degree\b/g, '°'))   // $60^{\circ}$ = 60°
+  return greekToNames(plainFractions(String(s ?? '')).replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ\b|\\circ\b|\\degree\b/g, '°'))   // $60^{\circ}$ = 60°
     .toLowerCase()
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/\\?\$/g, ' ')

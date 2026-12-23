@@ -29,7 +29,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from apply_review import problems, today   # noqa: E402
 
-FILES = {'data/questions.csv': 'sb', 'data/osb-questions.csv': 'osb', 'data/visual-bonuses.csv': 'sb'}
+FILES = {'data/questions.csv': 'sb', 'data/doe-questions.csv': 'sb', 'data/practice-questions.csv': 'sb', 'data/osb-questions.csv': 'osb', 'data/visual-bonuses.csv': 'sb'}
 MAIN = {'sb': 'data/questions.csv', 'osb': 'data/osb-questions.csv'}
 EDITABLE = ['set', 'year', 'level', 'round', 'num', 'type', 'subject', 'format', 'question',
             'w', 'x', 'y', 'z', 'answer', 'accept', 'reject', 'notes', 'subcategory']

@@ -188,6 +188,31 @@ export function sheetUrl(cfg) {
   return '';
 }
 
+function fetchText(file, force) {
+  const text = fetch(file, { cache: force ? 'reload' : 'default' }).then(res => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.text();
+  });
+  text.catch(() => {}); // reported by whoever awaits it
+  return text;
+}
+
+// The practice question banks (cfg.practiceFiles): loaded after the main bank, each question marked
+// `practice` so solo practice and rooms can leave it out (matchesFilters, filters.practice).
+export async function loadPractice(cfg, { force = false, known = new Map() } = {}) {
+  const hidden = new Set(cfg.excludeSubjects || []);
+  const out = [];
+  for (const text of (cfg.practiceFiles || []).map(file => fetchText(file, force))) {
+    for (const q of parseQuestions(await text)) {
+      if (known.has(q.id) || hidden.has(q.subject)) continue;
+      q.practice = true;
+      out.push(q);
+    }
+  }
+  assignStages(out, cfg.roundStages || {}, cfg.defaultRoundRobinRounds || 5);
+  return out;
+}
+
 // Loads the question bank files in the repo, plus the Google Sheet if one is set up,
 // and merges them (a question in both counts once). Falls back to the samples.
 export async function loadQuestions(cfg, { force = false } = {}) {
@@ -195,15 +220,14 @@ export async function loadQuestions(cfg, { force = false } = {}) {
   const sources = [];
   const warnings = [];
 
-  for (const file of cfg.bankFiles || []) {
+  const files = (cfg.bankFiles || []).map(file => [file, fetchText(file, force)]); // all at once, read in order
+  for (const [file, text] of files) {
     try {
-      const res = await fetch(file, { cache: force ? 'reload' : 'default' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const qs = parseQuestions(await res.text());
+      const qs = parseQuestions(await text);
       lists.push(qs);
       const visual = qs.length && qs.every(q => q.image);
       const secret = (cfg.secretFiles || []).includes(file);
-      sources.push(`${qs.length.toLocaleString()} ${visual ? 'visual bonuses' : secret ? 'secret questions' : 'from the question bank'}`);
+      sources.push(`${qs.length.toLocaleString()} ${visual ? 'visual bonuses' : secret ? 'secret questions' : /\bdoe-/.test(file) ? 'from official Department of Energy rounds' : 'from tournament packets'}`);
     } catch (err) {
       warnings.push(`Couldn't load ${file} (${err.message || err}).`);
     }
@@ -234,7 +258,7 @@ export async function loadQuestions(cfg, { force = false } = {}) {
   assignStages(questions, cfg.roundStages || {}, cfg.defaultRoundRobinRounds || 5);
   return {
     questions,
-    source: sources.join(' and '),
+    source: sources.join(', '),
     updated: Date.now(),
     warning: warnings.length ? warnings.join(' ') : undefined,
   };
@@ -390,7 +414,12 @@ export function packetAllowed(q, f) {
 // Visual bonuses (questions with a picture) are in unless the player turned them off.
 export const visualsAllowed = (q, f) => !q.image || f.visuals !== false;
 
+// The practice question banks stay out of solo practice and rooms unless turned on (filters.practice).
+// A question the player saved themselves still comes up in "Only my saved questions".
+export const practiceAllowed = (q, f) => !q.practice || f.practice === true || f.savedOnly === true;
+
 export function matchesFilters(q, f, ctx = {}) {
+  if (!practiceAllowed(q, f)) return false;
   if (!visualsAllowed(q, f)) return false;
   if (!subjectAllowed(q, f)) return false;
   if (f.formats?.length && !f.formats.includes(q.format)) return false;
@@ -459,11 +488,16 @@ const numericCompare = new Intl.Collator(undefined, { numeric: true }).compare;
 // Hands the engine one question at a time according to the settings.
 export class QuestionSource {
   constructor(all, settings, ctx = {}) {
+    this.setBank(all);
+    this.queue = [];      // explicitly requested questions (from the database page)
+    this.configure(settings, ctx);
+  }
+
+  // The questions to draw from; configure() again afterwards.
+  setBank(all) {
     this.all = all;
     this.byPair = new Map();
     for (const q of all) if (q.type === 'bonus') this.byPair.set(roundKey(q), q);
-    this.queue = [];      // explicitly requested questions (from the database page)
-    this.configure(settings, ctx);
   }
 
   configure(settings, ctx = {}) {

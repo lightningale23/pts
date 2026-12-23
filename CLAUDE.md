@@ -67,7 +67,7 @@ entry and once as a reworded commit line):
 | `js/speech.js` | Listen mode (Web Speech API), voice pace calibration, end of reading |
 | `js/net.js` | Rooms over WebRTC (PeerJS 1.5.5); relay (TURN) handling |
 | `js/settings.js`, `js/stats.js`, `js/bookmarks.js` | Settings (`DEFAULTS`, the tabbed panel; see Settings panel), stats page, saved questions |
-| `js/difficulty.js`, `data/difficulty.csv`, `js/english-words.js`, `importer/difficulty/`, `data/ai-difficulty.csv` | Difficulty: the stored rating of every question, the fallback model and its word list, the rating tools and rubric, the unused AI ladder's numbers (see Difficulty) |
+| `js/difficulty.js`, `data/difficulty.csv`, `js/english-words.js`, `importer/difficulty/`, `data/ai-difficulty.csv` | Difficulty: the stored ratings, the old fallback model and its word list (importer tools and tests only), the rating tools and rubric, the unused AI ladder's numbers (see Difficulty) |
 | `js/gestures.js` | Touch shortcuts on the question (see Touch shortcuts) |
 | `js/changelog.js`, `js/presence.js` | Help-page changelog; "● N online" badge |
 | `js/report.js` | The Report form on questions and the Share link (see Question reports) |
@@ -76,13 +76,15 @@ entry and once as a reworded commit line):
 | `rate.html`, `js/rate.js` | Unlinked difficulty grid: a question per subject per 0.25 of rating, marked easier / OK / harder (see Difficulty) |
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
-| `data/questions.csv` | Science Bowl bank (~60.9k questions, ~104 sets) |
-| `data/osb-questions.csv` | Ocean Science Bowl bank (~2.6k) |
+| `data/questions.csv` | Science Bowl tournament bank (~60.7k questions, ~110 sets) |
+| `data/doe-questions.csv` | Department of Energy rounds (~27.9k, sets named `DOE ...`), part of the bank, unrated (see DOE and practice banks) |
+| `data/practice-questions.csv` | Practice question banks (~24k, sets named `Practice: ...`), out of games unless turned on (see DOE and practice banks) |
+| `data/osb-questions.csv` | Ocean Science Bowl bank (~2.7k) |
 | `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
 | `data/pronunciations.csv` | Respellings for hard terms (unused while respellings are off) |
 | `data/changelog.json` | Changelog entries |
-| `importer/` | Packet readers and bank tools (see Importing); `visual_bonuses.py` finds visual bonus pictures |
+| `importer/` | Packet readers and bank tools (see Importing); `visual_bonuses.py` finds visual bonus pictures; `sbreader.py` turns a sbreader.org set's JSON into bank rows |
 | `worker/presence/` | Cloudflare Worker for the online badge, question reports and the dev page password |
 | `importer/guess_stats.mjs` | One-off guessing stats for players (owner, 2026-12-04; the results went to the owner as a PDF, not kept in the repo): W/X/Y/Z answer shares, select-all ("identify all") and ordering answer patterns, by subject, ending in a cheat sheet; prints markdown (`--out FILE`) |
 | `importer/lost2/` | LOST2 2021's proofread packet text (from the scan) and `fixes.py` (dropped / corrected questions with reasons) |
@@ -125,7 +127,7 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   `importer/subcategory_rules.py`, then a TF-IDF + logistic regression model per subject trained
   on the seeds; needs scikit-learn). Spot checks put it at roughly 85-95% right for SB, less for
   OSB. By default it only fills empty rows, so hand fixes in the CSV stay; `merge_into_bank.py`
-  runs it on new rows. General Science, OSB Geography and Theme have none. The list and display
+  runs it on new rows. For a big import run one process per subject at once (whole-bank runs are slow). General Science, OSB Geography and Theme have none. The list and display
   order live in `SUBCATEGORY_ORDER` (`js/questions.js`); keep it in step with the rules file
   (a test checks every subcategory in the banks is listed).
 - Math in LaTeX inside `$...$` (`$x^{2}$`, `$\text{CH}_{4}$`, `$\sqrt[3]{2}$`). A literal dollar sign is
@@ -151,7 +153,28 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   key only when it's still defensible (160hoqg). The ~500 hand-checked keys in `importer/answers/proposed-fixes.jsonl`
   are still not applied (owner, 2026-11-22: not in bulk); see `importer/answers/README.md`.
 - Checks: `node importer/check_answers.mjs data/questions.csv` must accept every official
-  answer; the only known failure is WSBT 2023 `m5uyxf` (a symbols-only option).
+  answer; the only known failure is WSBT 2023 `m5uyxf` (a symbols-only option). The DOE file has 11 and the practice file 5
+  ("IRON" typed for IRON(III), "X AND/OR Y" alternates and the like); more than that is new.
+
+## DOE and practice banks
+
+Owner, 2026-12-23: "import all the questions from sbreader.org ... all doe questions ... don't let the practice question
+banks show up while in rooms/solo practice, only the question bank, unless explicitly toggled on. don't rate the
+doe/practice bank questions just yet, and make unrated questions just show it without a rating".
+- **DOE** (`data/doe-questions.csv`, in `bankFiles`): ordinary questions, on in solo and rooms (about a third of the pool,
+  ~11k of them middle school). Sets: `DOE Set 1`-`17` (13 and 14 are one set, `DOE Set 13-14`), `DOE MS Set 1`-`16`, `DOE MS Sample Rounds`, `DOE CSUB Regionals`,
+  `DOE Regionals 2002`, `DOE CSUN Regionals`, `DOE LADWP Regionals 2023`, `DOE Subject Sets 1991`-`1993` (round = subject).
+  Years are blank where the packets print none.
+- **Practice banks** (`data/practice-questions.csv`, the competition's `practiceFiles`): `Practice: Mira Loma`, `Practice:
+  scibowl.com`, `Practice: Stuyvesant Bank`, `Practice: ScibowlDB`; round = subject group, `num` counts within it, and a
+  toss-up and bonus share a number only when the source pairs them. `addPractice` (`js/app.js`) fetches the file after
+  the main bank is up (`loadPractice`), marks each question `practice`, and appends them. `matchesFilters` drops them
+  unless `filters.practice` (Settings → Questions → **Practice question banks**, default off, solo and room host) or
+  "Only my saved questions". While it's off, Settings lists facets without them (`state.playFacets`; `renderPanel`). Old
+  settings that had a `Practice: ` packet ticked get it on (`fill`). A new practice bank goes in this file with a `Practice: ` name.
+- **Unrated questions show no number** (no model estimate on the site any more): no gold number on the card, no average for
+  a set with none rated, left out by the Difficulty slider, last when sorting by difficulty. `batch_api.mjs` skips
+  both files except practice questions already rated; to rate them later run the rating tools with `PTS_RATE_UNRATED=1`.
 
 ## Visual bonuses
 
@@ -228,8 +251,8 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   the digits then, but forcing them makes it noisier (Spearman with the v2 raters 0.744 vs ~0.765 for a v3 pass), so
   `export` mixes it in at `FINE_WEIGHT` 0.15 (best against the 7,079 rater questions: 0.804 → 0.805).
   (v3 alone: SB median 2.54, 99th percentile 6.35, max 9.09.) Anchors are rated too (tests allow ±2 of their published values). Details: RUBRIC.md → v3. `rateBank` (`js/app.js`)
-  fetches it; `applyStored` sets `q.difficulty` directly when the whole bank is covered (no model, no word list loaded).
-  It's in sw.js DATA and the offline build. `tests/difficulty.test.js` fails if more than 1% of a bank has no stored rating.
+  fetches it; `applyStored` sets `q.difficulty` on the questions it has.
+  It's in sw.js DATA and the offline build. `tests/difficulty.test.js` fails if more than 1% of the tournament or OSB bank has no stored rating.
 - **v4 (2026-11-24, what the site uses):** Haiku's errors were systematic (its passes agree at 0.95, with the v2
   raters at 0.80): easy answers behind research lead-ins rated high, routine math high, obscure names low. Now every
   question also has a rating from a stronger model, run on the owner's Claude subscription (owner: not the API):
@@ -237,10 +260,10 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   `--wait` retries after a usage limit, `--hours` caps the run, skips questions any strong model rated) → `v2/api-v5/
   cc-<model>/`; `batch_api.mjs export` mixes it in at `STRONG_WEIGHT` 0.75 (Opus's rating over Sonnet's). Sonnet rated
   all 44,910, Opus 251. Against the 7,231 v2 rater ratings: Spearman 0.805 → 0.860, mean error 0.79 → 0.64 (weights
-  0.6–0.8 all ~0.858). SB median 2.21, 99th percentile 6.7, max 10.05; OSB median 1.8. RUBRIC.md → v4. The API route
+  0.6–0.8 all ~0.858). SB median 2.0, 99th percentile 6.6, max 11.5; OSB median 1.7 (2026-12-23). RUBRIC.md → v4. The API route
   is also there (`rate --strong`, `validate --model`). New imports (owner, 2026-11-29: all on the subscription, no API):
   `rate_cc.mjs --model haiku` (the 3 Haiku passes through `claude -p`, into `api-v3/` as `cc-haiku-*.txt`), then
-  `rate_cc.mjs --model sonnet`, then `batch_api.mjs export`.
+  `rate_cc.mjs --model sonnet`, then `batch_api.mjs export` (`--parallel 16` took ~4,000 questions in ~15 minutes).
 - **Difficulty grid (owner, 2026-11-24; replaced the 80-question blind rating page of 2026-11-22):** `rate.html`
   (unlinked, no password, noindex; not in sw.js) loads both banks and `data/difficulty.csv` and shows a grid: rows every
   0.25 of stored rating (`STEP`, 0.00 up to the highest bin), columns the subjects (SB 6, OSB 7; SB/OSB toggle), one random
@@ -254,11 +277,10 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   `v2/api-v5/cc-opus/player-reports-<date>.txt` (`id rating`), then `batch_api.mjs export`; it counts as an Opus rating
   (0.75 of the number), so later exports keep it. Close as not changed when the bank's similar questions agree with the
   number (2026-11-30: hysteresis toss-ups all rate ~1.2–1.6).
-- **New imports have no stored rating**: the site falls back to the model for them (`difficultyJob(..., stored)`,
-  a stored rating always wins). Rate them for real with `rate_cc.mjs --model haiku`, then `--model sonnet` (both on
+- **New imports have no stored rating** and show none. Rate them with `rate_cc.mjs --model haiku`, then `--model sonnet` (both on
   the owner's subscription), then `batch_api.mjs export` (v4 above; the API route `batch_api.mjs rate --all` also works). Never with
   parallel Claude Code raters again (owner: that used up a week's usage for 16% of the bank).
-- Fallback model: `js/difficulty.js` features (`FEATURES`, `featuresOf`): niche = words rare in everyday English
+- Old fallback model (the site stopped using it 2026-12-23; importer tools and tests only): `js/difficulty.js` features (`FEATURES`, `featuresOf`): niche = words rare in everyday English
   (`js/english-words.js`) AND rare in the bank; answer niche, calculation size, MC/bonus/MS/stage, lists, parts,
   picture, subject, set-level means. `MODEL` is fitted by `importer/difficulty/fit.py` on the stored ratings
   (`features.mjs` → `fit.py [--write]`, labels = `data/difficulty.csv`; `--v2` the v2 ratings, `--hand` the old 444
@@ -267,7 +289,8 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   (`ladder.mjs`, `ladder_fit.py` → `data/ai-difficulty.csv`, features `ai`/`aiMissing`) and **pairwise** judging
   (gemma3:12b failed validation: Spearman 0.35, mostly picks the first question). Unused: MODEL gives `ai` no weight,
   `usesAi()` is false, the CSV stays header-only. Experimental; see RUBRIC.md → AI signals.
-- When the model is needed (~1 s for SB), `rateBank` runs `difficultyJob` in 30 ms slices after load; `applyRatings` fills
+- `rateBank` applies the stored ratings after load (`applyStored`; averages are measured against the main bank, so they
+  don't move when the practice banks arrive); `applyRatings` fills
   the Set/Round dropdowns ("MIT 2025 (950) · 4.81"), the Settings Packets list (`.diff-slot`), the Questions/Saved
   pages, the summary line ("MIT 2025 4.81 · Round 3 5.02") and the practice header. Practice shows it only after
   the reveal (`#q-diff`, `showDifficulty`), like the set/round/# line (owner: hidden while reading; `.qsource.later`,
@@ -829,27 +852,21 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   proofread text and `fixes.py`, the dropped and corrected questions with reasons); a scan is only worth importing that way; skip meme/joke rounds and questions whose equations/diagrams are images; visual
   bonuses don't go in the bank but in `data/visual-bonuses.csv` (see Visual bonuses);
   short set names like `MIT 2025`, keep names the owner chose before.
-- **Don't import the official DOE National Science Bowl sample sets** (owner, 2026-12-04): the HS and MS "Sample
-  Questions" sets on science.osti.gov (also mirrored on ISOBowl) are almost all not in the bank, and stay out.
-  Exception (owner, 2026-12-06: "also add the nationals sets"): the old DOE national rounds that scibowl.live and the
-  Prometheus archive call "NESB" are in as **NSB Nationals**. The DOE regional rounds ("CSUB") are still out.
+- **Department of Energy questions are in** (owner, 2026-12-23, reversing the 2026-12-04 "don't import the sample sets"):
+  see DOE and practice banks. The old national rounds ("NESB") are the sets **NSB Nationals** and NSB Nationals 2005.
 - Where else packets are (2026-12-04 web search): scibowl.stanford.edu/tournaments (the current list, with packet
-  links), the old Prometheus archive now at oly.mehvix.com (`file_structure.js` lists its PDFs; all in the bank now, except
-  "CSUB", DOE-written regional rounds; "NESB" is NSB Nationals), scibowl.live/packets (a React app: the packet list is a
+  links), the old Prometheus archive now at oly.mehvix.com (`file_structure.js` lists its PDFs; all in the bank now; "NESB" is NSB Nationals), scibowl.live/packets (a React app: the packet list is a
   `JSON.parse('[{"slug":...,"name":...,"packets":[pdf urls]}]')` inside its `assets/index-*.js`, PDFs on lebot.djiang.xyz;
-  read in full 2026-12-06, all in the bank except CSUB and the SMH 2025 meme round), and
+  read in full 2026-12-06, all in the bank except the SMH 2025 meme round), and
   isobowl.com (`/api/tournaments`, then `/api/tournaments/<_id>/rounds` and `.../rounds/<n>/questions`, JSON with
   `$$` math; rounds marked `sealed` aren't public yet: ISOBowl 2026 has only RR1, its RISE division's RR1 is the same).
   sbreader.org/database (read 2026-12-07): `data/meta.json` lists every set (slug, name, count, `v`), each set is
   `data/bank/<slug>.json?v=<v>` (packets `{rl, r, q: [{n, qt, s, f, q, c: {W..Z}, a: {t, ac, rj}, im: [{f}]}]}`), pictures
-  at `data/img/<f>`. Its tournament sets are all in the bank now except DOE ones (NSB Regs / MS Regs = the sample
-  sets, NSB Regionals 2002, CSUN Regional Practice, LADWP 2023 Finals, Science Bowl Subject Sets 1991–93). Its practice
-  databases (owner, 2026-12-07): the small ones are in (Question Exchange 2016, Tycho Practice, Evan Zhong Study Sets,
-  MIT MS Study Guides); of the big ones, Stuyvesant Question Bank and ScibowlDB HW are in as **Practice: Stuyvesant
-  Bank** and **Practice: ScibowlDB** (rounds = their subject groups, so stage "Other"; toss-ups numbered first and
-  bonuses after them, so no bonus pairs with a toss-up and players get a random same-subject bonus). Mira Loma Question
-  Database (~15k new, easy to medium, rough wording) and scibowl.com Submissions (~3.7k new, easy, trivia style) are
-  not imported yet; the owner will decide later. A practice bank imported later gets the same "Practice: " name. Its NOSB sample questions (182, subjects wrong there) aren't in the OSB bank yet. Comparing its
+  at `data/img/<f>`. Everything there is in the
+  banks as of 2026-12-23 (tournament, DOE, practice and NOSB sample sets). To check for new sets, compare `meta.json` with
+  IMPORTED.md, then `importer/sbreader.py FILE --set NAME` → `merge_into_bank.py`. It rewords math ("the quantity 2 plus
+  i" → "(2 + i)"), so an exact match misses repeats: compare fuzzily, by answer and round slot too. It marks no
+  subcategories, and its "energy" subject is a mix. Comparing its
   keys with the bank's found ~60 wrong or garbled keys (fixed 2026-12-07); worth a rerun when it adds sets.
   Web imports have no packet folder, so review_queue / visual_bonuses don't apply to them (IMPORTED.md lists them).
 - Answer lines come in many spellings (ANSWR, ANWER, "ANSWER X)", "Answer-", "[ANSWER] 180", all-caps "ANSWER 2, 3, 1");
@@ -897,7 +914,7 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
 `sw.js` (registered at the end of `boot()` in `js/app.js` on http(s) only; `?nosw` skips it) makes the
 site work with no internet after one online visit; that's how the iPhone/iPad home-screen app works
 offline (Help → Without internet). Install caches `SHELL` (page, css, every js module, icons), `DATA`
-(the banks, ~14 MB, only if not cached yet), KaTeX and Google Fonts CSS with their woff2 files, and
+(the banks, ~36 MB raw, ~11 MB over the wire, only if not cached yet), KaTeX and Google Fonts CSS with their woff2 files, and
 every picture named in `data/visual-bonuses.csv` (~12 MB). Own files are network first (6 s timeout
 when a copy exists; non-navigation requests use `cache: 'no-cache'` so the browser's HTTP cache, 10 min on GitHub Pages,
 can't mix an old script with a new page), so online visits get the latest site and questions and refresh the cache (an

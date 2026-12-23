@@ -431,3 +431,9 @@ test('a function written against its variable ("xlnx", "sinx")', () => {
   const q = sa('x*sin(x)', { subject: 'Mathematics' });
   ok(q, 'xsinx'); ok(q, 'x sinx'); no(q, 'xcosx');
 });
+
+test('fractions typed or printed as one character (½, 3½)', () => {
+  const q = answer => normalizeRow({ set: 's', round: '1', num: '1', type: 'TOSS-UP', subject: 'Mathematics', question: 'What is it?', answer });
+  for (const [key, given] of [['½', '1/2'], ['½', '0.5'], ['½', '½'], ['1/2', '½'], ['3.5', '3½'], ['2¾', '11/4'], ['¼ cup', '1/4 cup']]) assert.equal(checkAnswer(q(key), given).correct, true, `${key} <- ${given}`);
+  assert.equal(checkAnswer(q('½'), '2').correct, false);
+});

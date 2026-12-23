@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseQuestions, mcKey } from '../js/questions.js';
 
-const BANKS = ['data/questions.csv', 'data/osb-questions.csv', 'data/visual-bonuses.csv'];
+const BANKS = ['data/questions.csv', 'data/doe-questions.csv', 'data/practice-questions.csv', 'data/osb-questions.csv', 'data/visual-bonuses.csv'];
 
 test('joke rounds the owner removed stay out of the banks (Princess Anne, Roundshare 2024)', () => {
   for (const file of BANKS) {

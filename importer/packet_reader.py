@@ -58,6 +58,7 @@ SUBJECTS = [
     ('CELL BIOLOGY & BIOCHEMISTRY', 'Biology'), ('CELL BIOLOGY AND BIOCHEMISTRY', 'Biology'),
     ('ECOLOGY & ETHOLOGY', 'Biology'), ('ECOLOGY AND ETHOLOGY', 'Biology'),
     ('GENETICS & EVOLUTION', 'Biology'), ('GENETICS AND EVOLUTION', 'Biology'), ('PLANTS', 'Biology'),
+    ('ANIMAL ANATOMY & PHYSIOLOGY', 'Biology'), ('CELL BIOLOGY', 'Biology'), ('ECO/ETHO/TAX', 'Biology'),   # Mitosisphere
 ]
 # Longest first so "MATH AND CS" wins over "MATH" and "ESS" over "ES".
 SUBJECTS.sort(key=lambda t: -len(t[0]))
