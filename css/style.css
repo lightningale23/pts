@@ -643,6 +643,7 @@ fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
 .diff { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .set-list .diff { margin-left: 6px; font-size: 0.85rem; }
 .diff[data-d] { cursor: help; }
+.diff.nr { color: var(--muted); font-weight: 700; }
 /* The hover card on difficulty numbers (installDifficultyTips in js/difficulty.js). */
 .diff-tip {
   position: fixed; z-index: 70; max-width: min(230px, calc(100vw - 16px)); padding: 6px 10px 7px;

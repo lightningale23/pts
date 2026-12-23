@@ -8,7 +8,7 @@
 //
 // Where the numbers come from: questions were rated against that rubric (by Claude; importer/difficulty/v2/)
 // and the numbers stored in data/difficulty.csv, which the site loads (applyStored). A question without a
-// stored rating has no number and shows none (owner, 2026-12-23: no made-up estimates on the site).
+// stored rating shows NR, "Not rated" on hover (owner, 2026-12-23: no made-up estimates on the site).
 // The linear model below used to fill those in; only the importer's tools and tests use it now. FEATURES
 // describe the question and MODEL, fitted by importer/difficulty/fit.py to the stored ratings, turns
 // them into a number. The features that matter most:
@@ -317,7 +317,7 @@ export function rateDifficulty(questions, english, model = MODEL, ai = null, sto
 export function applyStored(questions, stored) {
   const qs = questions.filter(Boolean);
   if (!stored || !qs.some(q => stored.has(q.id))) return null;
-  for (const q of qs) { const d = stored.get(q.id); if (typeof d === 'number') q.difficulty = d; }
+  for (const q of qs) q.difficulty = stored.get(q.id) ?? null;   // null = not rated; undefined = ratings not loaded yet
   return averages(qs);
 }
 
@@ -405,9 +405,13 @@ export function difficultyTip(d, { what = 'question', extra = '' } = {}) {
   return { head, band: band.charAt(0).toUpperCase() + band.slice(1), teams, note: [what === 'question' ? '' : SET_NOTE, extra].filter(Boolean).join(' ') };
 }
 
+export const NOT_RATED = 'NR';
+
 // The gold difficulty number. what: 'question' | 'round' | 'set'. Hovering it (tapping on a touch
-// screen) shows a card with the band and the share of teams (installDifficultyTips).
+// screen) shows a card with the band and the share of teams (installDifficultyTips). null = not rated: a gray
+// NR whose card says so; undefined = not known (yet): no badge.
 export function difficultyBadge(d, { what = 'question', extra = '' } = {}) {
+  if (d === null) return el('span', { class: 'diff nr', 'aria-label': 'Not rated', dataset: { d: 'nr' } }, NOT_RATED);
   if (typeof d !== 'number') return null;
   const t = difficultyTip(d, { what, extra });
   const text = `${t.head ? `${t.head} difficulty` : 'Difficulty'} ${formatDifficulty(d)}: ${t.band.toLowerCase()}, ${t.teams} get it right.${t.note ? ` ${t.note}` : ''}`;
@@ -423,8 +427,9 @@ export function installDifficultyTips(doc = document) {
   const hide = () => { current = null; tip.hidden = true; };
   const show = badge => {
     const d = +badge.dataset.d;
-    const t = difficultyTip(d, { what: badge.dataset.what, extra: badge.dataset.extra });
-    tip.replaceChildren(
+    const t = badge.dataset.d === 'nr' ? null : difficultyTip(d, { what: badge.dataset.what, extra: badge.dataset.extra });
+    if (!t) tip.replaceChildren('Not rated');
+    else tip.replaceChildren(
       el('div', { class: 'diff-tip-head' }, el('b', { class: 'diff' }, formatDifficulty(d)), el('span', {}, t.band), t.head ? el('small', {}, t.head) : ''),
       el('div', { class: 'diff-tip-teams' }, t.teams),
       t.note ? el('div', { class: 'diff-tip-note' }, t.note) : '');

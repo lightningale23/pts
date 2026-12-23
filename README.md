@@ -40,7 +40,7 @@ tap buttons.
 online invitational would get it right, d = 5·log10(1/share), so 0 is every team, 5 is 1 in 10, 10 is
 1 in 100. Rated by AI against a rubric (`importer/difficulty/RUBRIC.md`); sets and rounds show their
 average, adjusted for their mix of subjects, toss-ups and bonuses. The Questions page filters and sorts by it. Department of Energy questions and most practice banks
-aren't rated yet and show no number.
+aren't rated yet and show NR (not rated).
 
 **Other pages**
 - **Questions:** search and filter the whole bank (subject, subcategory, type, set, round, difficulty),
@@ -83,7 +83,7 @@ service worker.
 | `js/text.js`, `js/speech.js` | Question text for display and for speech; listen mode |
 | `js/net.js` | Rooms over WebRTC (PeerJS), with TURN relays for school networks |
 | `js/settings.js`, `js/stats.js`, `js/bookmarks.js` | Settings, stats page, saved questions |
-| `js/difficulty.js` | Stored difficulty ratings (an unrated question shows none) |
+| `js/difficulty.js` | Stored difficulty ratings (an unrated question shows NR) |
 | `js/report.js`, `js/presence.js`, `js/changelog.js` | Report form and question links (Share), "● N online" badge, help-page changelog |
 | `sw.js` | Service worker that makes the site work offline |
 | `offline/` | Builds a download-and-unzip copy that runs from disk (`node build.mjs`) |
@@ -129,7 +129,7 @@ Columns: `id,set,year,level,round,num,type,subject,format,question,w,x,y,z,answe
 - **Reports:** the Report button opens a GitHub issue labeled `question-report` through the presence
   Worker; dev.html → Reports lists them.
 - **sbreader.org:** `importer/sbreader.py` turns a set from its JSON files into bank rows.
-- **Difficulty:** new questions show no number until rated with `importer/difficulty/v2/rate_cc.mjs`
+- **Difficulty:** new questions show NR until rated with `importer/difficulty/v2/rate_cc.mjs`
   (Claude Code) and `batch_api.mjs export`.
 
 ## Online services

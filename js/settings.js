@@ -439,7 +439,7 @@ export class SettingsPanel {
           }),
           el('span', {}, setNodes(name), ' ', el('span', { class: 'n' }, `· ${n.toLocaleString()}`),
             // the set's difficulty; app.js fills the slot once the bank has been rated
-            difficultyBadge(facets.difficulty?.sets.get(name), { what: 'set' }) || el('span', { class: 'diff-slot', dataset: { set: name } })),
+            difficultyBadge(facets.difficulty ? facets.difficulty.sets.get(name) ?? null : undefined, { what: 'set' }) || el('span', { class: 'diff-slot', dataset: { set: name } })),
           packetsLink(name, true))));
       if (!shown.length) setList.append(hint('No packets match.'));
     };

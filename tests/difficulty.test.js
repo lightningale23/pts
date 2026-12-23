@@ -119,16 +119,16 @@ test('stored ratings: (nearly) every question has one; the site uses them as the
   const some = sb.slice(0, 50).map(q => ({ ...q }));
   const r = applyStored(some, stored);
   assert.ok(r && r.sets.size >= 1);
-  assert.deepEqual(some.map(q => q.difficulty), some.map(q => stored.get(q.id)));
+  assert.deepEqual(some.map(q => q.difficulty), some.map(q => stored.get(q.id) ?? null));
   assert.equal(applyStored([{ id: 'not-rated', set: 'x', round: '1' }], stored), null);
 });
 
-test('a question without a stored rating shows none (no estimate), and its set neither', () => {
+test('a question without a stored rating is null: NR, no estimate, and its set has no average', () => {
   const rated = { ...sb.find(q => stored.has(q.id)) };
   const un = { id: 'not-rated', set: 'DOE Set 1', round: 'Round 1', subject: rated.subject, type: rated.type };
   const r = applyStored([rated, un], stored);
   assert.equal(rated.difficulty, stored.get(rated.id));
-  assert.equal(un.difficulty, undefined);
+  assert.equal(un.difficulty, null);
   assert.equal(r.sets.has('DOE Set 1'), false);
   assert.equal(r.sets.has(rated.set), true);
 });

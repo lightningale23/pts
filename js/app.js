@@ -13,7 +13,7 @@ import { setVocabulary, buildVocabulary } from './checker.js';
 import { richText, plainText, setPronunciations, useRespellings } from './text.js';
 import { setupChangelog } from './changelog.js';
 import { startPresence } from './presence.js';
-import { difficultyBadge, formatDifficulty, roundKey, parseIdNumbers, applyStored, installDifficultyTips } from './difficulty.js';
+import { difficultyBadge, formatDifficulty, NOT_RATED, roundKey, parseIdNumbers, applyStored, installDifficultyTips } from './difficulty.js';
 import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
 import { setName, setNodes, sourceNodes, packetsLink, compareSets } from './sets.js';
@@ -500,7 +500,7 @@ function fillDb() {
 // Set filter: every set with its size and, once rated, its difficulty. The choice is kept.
 function fillDbSets() {
   const sets = $('#db-set'), prev = sets.value;
-  const setDiff = s => (state.ratings?.sets.has(s) ? ` · ${formatDifficulty(state.ratings.sets.get(s))}` : '');
+  const setDiff = s => (state.ratings ? ` · ${state.ratings.sets.has(s) ? formatDifficulty(state.ratings.sets.get(s)) : NOT_RATED}` : '');
   sets.replaceChildren(el('option', { value: '' }, 'All'), ...state.facets.sets.map(([s, n]) => el('option', { value: s }, `${setName(s)} · ${n.toLocaleString()} questions${setDiff(s)}`)));
   sets.value = [...sets.options].some(o => o.value === prev) ? prev : '';
 }
@@ -532,7 +532,7 @@ function fillDbRounds() {
       el('optgroup', { label: 'Stage' }, stageOpts(stages)),
       el('optgroup', { label: 'Round' }, rounds.map(([r, n]) => {
         const d = state.ratings?.rounds.get(roundKey(set, r));
-        return opt(`r:${r}`, `${roundLabel(r)} (${n.toLocaleString()})${d != null ? ` · ${formatDifficulty(d)}` : ''}`);
+        return opt(`r:${r}`, `${roundLabel(r)} (${n.toLocaleString()})${state.ratings ? ` · ${d != null ? formatDifficulty(d) : NOT_RATED}` : ''}`);
       })));
   }
   sel.value = [...sel.options].some(o => o.value === prev) ? prev : '';
@@ -580,7 +580,7 @@ function renderDb() {
   });
   // The slider's columns show the difficulties of what the other filters leave; then its range applies.
   drawDiffHist(byId ? [] : matching);
-  const hits = diff ? matching.filter(q => q.difficulty >= diff[0] && q.difficulty <= diff[1]) : matching;
+  const hits = diff ? matching.filter(q => typeof q.difficulty === 'number' && q.difficulty >= diff[0] && q.difficulty <= diff[1]) : matching;
   // Packet order: each set's rounds in the tournament's order (semifinals before finals), each round by number,
   // the toss-up before its bonus (visual bonuses live in their own file, so they'd otherwise come last).
   const sort = $('#db-sort').value;
@@ -635,8 +635,8 @@ function renderDb() {
     : 'No questions found',
     // with a set picked: how hard the set (and the round) is
     ...(!byId && set ? [
-      el('span', { class: 'diff-ctx' }, setNodes(set), ' ', difficultyBadge(state.ratings?.sets.get(set), { what: 'set' })),
-      round && state.ratings ? el('span', { class: 'diff-ctx' }, `${roundLabel(round)} `, difficultyBadge(state.ratings.rounds.get(roundKey(set, round)), { what: 'round' })) : null,
+      el('span', { class: 'diff-ctx' }, setNodes(set), ' ', difficultyBadge(state.ratings ? state.ratings.sets.get(set) ?? null : undefined, { what: 'set' })),
+      round && state.ratings ? el('span', { class: 'diff-ctx' }, `${roundLabel(round)} `, difficultyBadge(state.ratings.rounds.get(roundKey(set, round)) ?? null, { what: 'round' })) : null,
       packetsLink(set),
     ].filter(Boolean) : []));
   $('#db-per').value = String(db.per);
@@ -1388,7 +1388,7 @@ function useBank(res, comp) {
 }
 
 // Difficulty ratings (js/difficulty.js): stored for each rated question in data/difficulty.csv. Questions
-// without one (Department of Energy rounds, most practice banks, new imports) just show no number.
+// without one (Department of Energy rounds, most practice banks, new imports) show NR (not rated).
 let storedRatings = null;
 const loadStored = () => (storedRatings ||= fetch('data/difficulty.csv').then(r => (r.ok ? r.text() : '')).then(parseIdNumbers).catch(() => new Map()));
 
@@ -1412,7 +1412,7 @@ function applyRatings(r) {
   fillDbSets();
   fillDbRounds();
   for (const slot of $$('.diff-slot[data-set]')) {
-    const badge = difficultyBadge(r.sets.get(slot.dataset.set), { what: 'set' });
+    const badge = difficultyBadge(r.sets.get(slot.dataset.set) ?? null, { what: 'set' });
     if (badge) slot.replaceWith(badge);
   }
   if (!$('#view-questions').hidden) renderDb();

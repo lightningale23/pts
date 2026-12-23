@@ -577,7 +577,8 @@ export class GameView {
   difficultyOf(q) {
     if (typeof q?.difficulty === 'number') return q.difficulty;
     const own = this.hooks.lookup?.(q?.id);
-    return typeof own?.difficulty === 'number' ? own.difficulty : null;
+    if (typeof own?.difficulty === 'number') return own.difficulty;
+    return q?.difficulty === null || own?.difficulty === null ? null : undefined;   // null: not rated (NR)
   }
 
   // Listen mode: the whole question appears now, with a mark where each buzz came and the

@@ -197,8 +197,8 @@ doe/practice bank questions just yet, and make unrated questions just show it wi
   "Only my saved questions" (`extrasAllowed` in `js/questions.js`, both switches). While a switch is off, Settings lists
   facets without those questions (`playFacets` in `js/app.js`). Old settings that had one of their packets ticked get the
   switch on (`fill`, `EXTRA_SETS` in `js/settings.js`: names start `DOE ` / `Practice: `). Tests: `tests/practice-banks.test.js`. A new practice bank goes in this file with a `Practice: ` name.
-- **Unrated questions show no number** (no model estimate on the site any more): no gold number on the card, no average for
-  a set with none rated, left out by the Difficulty slider, last when sorting by difficulty. `batch_api.mjs` skips
+- **Unrated questions show a gray NR**, "Not rated" on hover (owner, 2026-12-23; no model estimate on the site any more):
+  `q.difficulty` is null once the ratings have loaded (`applyStored`; undefined before that = no badge), sets and rounds with none rated show NR too; left out by the Difficulty slider, last when sorting by difficulty. `batch_api.mjs` skips
   both files except practice questions already rated; to rate them later run the rating tools with `PTS_RATE_UNRATED=1`.
 
 ## Visual bonuses
@@ -302,7 +302,7 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   `v2/api-v5/cc-opus/player-reports-<date>.txt` (`id rating`), then `batch_api.mjs export`; it counts as an Opus rating
   (0.75 of the number), so later exports keep it. Close as not changed when the bank's similar questions agree with the
   number (2026-11-30: hysteresis toss-ups all rate ~1.2–1.6).
-- **New imports have no stored rating** and show none. Rate them with `rate_cc.mjs --model haiku`, then `--model sonnet` (both on
+- **New imports have no stored rating** and show NR. Rate them with `rate_cc.mjs --model haiku`, then `--model sonnet` (both on
   the owner's subscription), then `batch_api.mjs export` (v4 above; the API route `batch_api.mjs rate --all` also works). Never with
   parallel Claude Code raters again (owner: that used up a week's usage for 16% of the bank).
 - Old fallback model (the site stopped using it 2026-12-23; importer tools and tests only): `js/difficulty.js` features (`FEATURES`, `featuresOf`): niche = words rare in everyday English
