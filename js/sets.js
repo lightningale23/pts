@@ -2,8 +2,8 @@ import { el } from './util.js';
 
 // What each packet set is called on the site, when it was held, and where its packets are online.
 // The name in the bank files never changes: players' packet choices, picked rounds and saved questions hold it.
-// Here it gets the tournament's number and the year it was held. Whatever isn't in the bank's own name stands in
-// parentheses, which the page draws in another color: "BASH (2025)", "AVES (2) 2026".
+// Here it gets the tournament's number and the year it was held. Whatever isn't in the bank's own name is marked with
+// parentheses in this table; they aren't shown, the page draws that part in another color: BASH 2025, AVES 2 2026.
 //   'Name in the bank': [packets' address, shown name (when it isn't the same), year held (when the bank's year column is wrong or empty)]
 // '' as the address = no public packets known. A new set needs a line here (tests/sets.test.js).
 // Dates: scibowl.stanford.edu/tournaments, isobowl.com, the packets' own files; DOE years: science.osti.gov.
@@ -22,7 +22,7 @@ const SETS = {
   'BASED 2025': [`${DRIVE}1bYeVvloGyqFsAz3TZ5cAlTehkEzkGQf7`],
   BASH: [`${DRIVE}1rYTln5rOWSPeAa3-OEK_eEGbUNcb4W8-`, 'BASH (2025)', 2025],
   'BASIS Peoria': [`${LIVE}basis-peoria-rounds`],
-  'BTHS 2025': [`${DRIVE}17CvnsTwOrde25C_GdXJjapoF9y37HKwc`, 'BTHS (1, 2024)', 2024],             // October 27, 2024
+  'BTHS 2025': [`${DRIVE}17CvnsTwOrde25C_GdXJjapoF9y37HKwc`, 'BTHS (1 2024)', 2024],             // October 27, 2024
   'BTHS Fall 2025': [`${DOC}1NVRNr-nRXVQW6AefNX6r7MeJBYF2Tjc5p6SzFgllOz0/edit`, 'BTHS Fall (2) 2025'],
   'BUMS 2026': [`${DRIVE}1HDMEgswmUXrrlmNEmn5zommGRd8Wijg1`],
   'Berkeley Fall 2023': [`${DRIVE}19x6F0gK_ziVAbzL1qE4PGgsJn1Bt_hcs`],
@@ -30,8 +30,8 @@ const SETS = {
   'CAST 2021': [`${DRIVE}1Kdss_MJHBrtIOfvzkrA7aPzyPtSaa6lr`],
   'CLASH 2026': [`${DRIVE}1A_K1nvnxtUkv27bHmG5_g16fo6cOJj49`],
   'CLASH MS 2026': [`${DRIVE}1LSzWzBinzqIvYLl9jiKA2NdQprJ_HY9H`],
-  CSBL: [`${DRIVE}1L7iFkKdPA65qulB_iQQoBN_k3u82hlu_`, 'CSBL (2, 2021–22)', 2021],                  // the league with playoffs
-  'CSBL 2': [`${DRIVE}1L7iFkKdPA65qulB_iQQoBN_k3u82hlu_`, 'CSBL (1, 2021)', 2021],                 // files dated Feb 20, 2021: the first one
+  CSBL: [`${DRIVE}1L7iFkKdPA65qulB_iQQoBN_k3u82hlu_`, 'CSBL (2 2021–22)', 2021],                  // the league with playoffs
+  'CSBL 2': [`${DRIVE}1L7iFkKdPA65qulB_iQQoBN_k3u82hlu_`, 'CSBL (1 2021)', 2021],                 // files dated Feb 20, 2021: the first one
   'CUT 2026': [`${DRIVE}1LfLPcoBuy_6xa2i5OmpLG2OQQVB3doqO`],
   'Carmel 2017': [''],
   'Carmel 2018': [''],
@@ -112,7 +112,7 @@ const SETS = {
   'Roundshare 2024': [''],
   'Roundshare Archive': ['https://oly.mehvix.com/'],
   'SBL 2020': [`${LIVE}sbl`],
-  'SBST Spring': [`${DRIVE}1hVHVKod55JAXRHfQ6BC6o9GfFJPUfM1j`, 'SBST Spring (1, 2020)', 2020],
+  'SBST Spring': [`${DRIVE}1hVHVKod55JAXRHfQ6BC6o9GfFJPUfM1j`, 'SBST Spring (1 2020)', 2020],
   SBSTWO: [`${DRIVE}1HM8ZJIab1wlFIfY0nuruKbSdQqCTUz20`, 'SBSTWO (2021)', 2021],
   'SCB 2025': [`${DRIVE}1L3mTHcjmVeCcpPPlpb0xPyG9quj-ITlP`],
   'SMH 2024': [`${DRIVE}1fTrzbuWpyHYsNQ-5-Bk_B6v_tF5dz4Az`],
@@ -167,11 +167,12 @@ for (const [n, y] of Object.entries(MS_YEARS)) SETS[`DOE MS Set ${n}`] = [MS + (
 const infoOf = name => (Object.hasOwn(SETS, name) ? SETS[name] : null);
 export const knownSets = () => Object.keys(SETS);
 
-// The set's name as shown, as plain text ("BASH (2025)"). A set not listed keeps its own name.
-export const setName = name => infoOf(name)?.[1] || name || '';
+const marked = name => infoOf(name)?.[1] || name || '';
+// The set's name as shown, as plain text ("BASH 2025"). A set not listed keeps its own name.
+export const setName = name => (infoOf(name) ? marked(name).replace(/[()]/g, '') : marked(name));
 // The same for the page: what was added to the bank's name is in its own color.
-export const setNodes = name => setName(name).split(/(\([^)]*\))/).filter(Boolean)
-  .map(part => (part.startsWith('(') ? el('span', { class: 'set-added' }, part) : part));
+export const setNodes = name => marked(name).split(/(\([^)]*\))/).filter(Boolean)
+  .map(part => (infoOf(name) && part.startsWith('(') ? el('span', { class: 'set-added' }, part.slice(1, -1)) : part));
 export const packetsUrl = name => infoOf(name)?.[0] || '';
 // The year it was held, when the bank's own year column doesn't have it right ('' otherwise).
 export const yearHeld = name => String(infoOf(name)?.[2] || '');
@@ -183,7 +184,7 @@ export const setMatches = (name, needle) => {
 export const compareSets = (a, b) => setName(a).localeCompare(setName(b), undefined, { numeric: true, sensitivity: 'base' });
 
 const roundText = r => (/^\d+$/.test(String(r)) ? `Round ${r}` : r);
-// "BASH (2025), Round 3, #14" (more: extra pieces for the end)
+// "BASH 2025, Round 3, #14" (more: extra pieces for the end)
 const restOf = (q, more) => [q.round ? roundText(q.round) : '', q.num ? `#${q.num}` : '', ...more].filter(Boolean);
 export const sourceText = (q, ...more) => [setName(q.set), ...restOf(q, more)].filter(Boolean).join(', ');
 export const sourceNodes = (q, ...more) => [...setNodes(q.set), (q.set ? ['', ...restOf(q, more)] : restOf(q, more)).join(', ')].filter(Boolean);

@@ -165,7 +165,8 @@ other color if it's added). also have them link to the packets if possible".
   is** (players' packet choices, picked rounds, stats, review queue and IMPORTED.md use it); every place that shows a set
   uses `setName` (text) / `setNodes` (page) / `sourceText` / `sourceNodes`, never `q.set` itself. dev.html and question
   reports keep the bank's name.
-- Anything added or corrected is in parentheses, blue on the page (`.set-added`, `--added`): "BASH (2025)", "AVES (2) 2026".
+- Anything added or corrected is blue on the page (`.set-added`, `--added`), no parentheses (owner, 2026-12-23: "just keep the
+  colors"). The table marks that part with parentheses ("AVES (2) 2026"), which `setName`/`setNodes` strip.
   Exception: Packets 2026 shows as "Yale 2026".
 - Numbers only where the tournament counts itself (AVES 2, NSI2, BTHS 3...) or the order is certain (CSBL). Yearly ones
   (MIT, Stanford, Berkeley, Texas, SMH, Iolani, DAST, MOSFET) go by year alone. Don't guess either one.

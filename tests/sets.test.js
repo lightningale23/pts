@@ -20,7 +20,7 @@ test('shown names are different from each other and keep to the format', () => {
   assert.equal(new Set(names).size, names.length);
   for (const s of knownSets()) {
     const n = setName(s);
-    assert.match(n, /^[^()]+(\([^()]+\)[^()]*)?$/, n);
+    assert.match(n, /^[^()]+$/, n);
     if (yearHeld(s)) assert.ok(n.includes(yearHeld(s)), `${n} should say ${yearHeld(s)}`);
     const url = packetsUrl(s);
     if (url) assert.equal(new URL(url).protocol, 'https:', s);
@@ -28,14 +28,14 @@ test('shown names are different from each other and keep to the format', () => {
 });
 
 test('names carry the number and the year held', () => {
-  assert.equal(setName('BASH'), 'BASH (2025)');
-  assert.equal(setName('AVES 2026'), 'AVES (2) 2026');
-  assert.equal(setName('DOE MS Set 14'), 'DOE MS Set 14 (2020)');
+  assert.equal(setName('BASH'), 'BASH 2025');
+  assert.equal(setName('AVES 2026'), 'AVES 2 2026');
+  assert.equal(setName('DOE MS Set 14'), 'DOE MS Set 14 2020');
   assert.equal(setName('MIT 2025'), 'MIT 2025');
   assert.equal(setName('Some New Set'), 'Some New Set');
   assert.equal(setName('constructor'), 'constructor');
   assert.equal(packetsUrl('Some New Set'), '');
-  assert.equal(sourceText({ set: 'BASH', round: '3', num: '14' }), 'BASH (2025), Round 3, #14');
+  assert.equal(sourceText({ set: 'BASH', round: '3', num: '14' }), 'BASH 2025, Round 3, #14');
   assert.equal(sourceText({ set: '', round: 'RR1', num: '' }), 'RR1');
 });
 
