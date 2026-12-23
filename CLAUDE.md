@@ -77,7 +77,7 @@ entry and once as a reworded commit line):
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
 | `data/questions.csv` | Science Bowl tournament bank (~60.7k questions, ~110 sets) |
-| `data/doe-questions.csv` | Department of Energy rounds (~27.9k, sets named `DOE ...`), part of the bank, unrated (see DOE and practice banks) |
+| `data/doe-questions.csv` | Department of Energy rounds (~27.9k, sets named `DOE ...`), unrated, out of games unless turned on (see DOE and practice banks) |
 | `data/practice-questions.csv` | Practice question banks (~24k, sets named `Practice: ...`), out of games unless turned on (see DOE and practice banks) |
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.7k) |
 | `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
@@ -161,8 +161,9 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
 Owner, 2026-12-23: "import all the questions from sbreader.org ... all doe questions ... don't let the practice question
 banks show up while in rooms/solo practice, only the question bank, unless explicitly toggled on. don't rate the
 doe/practice bank questions just yet, and make unrated questions just show it without a rating".
-- **DOE** (`data/doe-questions.csv`, in `bankFiles`): ordinary questions, on in solo and rooms (about a third of the pool,
-  ~11k of them middle school). Sets: `DOE Set 1`-`17` (13 and 14 are one set, `DOE Set 13-14`), `DOE MS Set 1`-`16`, `DOE MS Sample Rounds`, `DOE CSUB Regionals`,
+- **DOE** (`data/doe-questions.csv`, in `bankFiles`, each marked `q.doe`): ~11k of them middle school. **Off by default** in
+  solo and rooms (owner, 2026-12-23, asked whether to keep them on): Settings → Questions → **Department of Energy
+  questions** (`filters.doe`), same rules as the practice banks below. Sets: `DOE Set 1`-`17` (13 and 14 are one set, `DOE Set 13-14`), `DOE MS Set 1`-`16`, `DOE MS Sample Rounds`, `DOE CSUB Regionals`,
   `DOE Regionals 2002`, `DOE CSUN Regionals`, `DOE LADWP Regionals 2023`, `DOE Subject Sets 1991`-`1993` (round = subject).
   Years are blank where the packets print none.
 - **Practice banks** (`data/practice-questions.csv`, the competition's `practiceFiles`): `Practice: Mira Loma`, `Practice:
@@ -170,8 +171,9 @@ doe/practice bank questions just yet, and make unrated questions just show it wi
   toss-up and bonus share a number only when the source pairs them. `addPractice` (`js/app.js`) fetches the file after
   the main bank is up (`loadPractice`), marks each question `practice`, and appends them. `matchesFilters` drops them
   unless `filters.practice` (Settings → Questions → **Practice question banks**, default off, solo and room host) or
-  "Only my saved questions". While it's off, Settings lists facets without them (`state.playFacets`; `renderPanel`). Old
-  settings that had a `Practice: ` packet ticked get it on (`fill`). A new practice bank goes in this file with a `Practice: ` name.
+  "Only my saved questions" (`extrasAllowed` in `js/questions.js`, both switches). While a switch is off, Settings lists
+  facets without those questions (`playFacets` in `js/app.js`). Old settings that had one of their packets ticked get the
+  switch on (`fill`, `EXTRA_SETS` in `js/settings.js`: names start `DOE ` / `Practice: `). Tests: `tests/practice-banks.test.js`. A new practice bank goes in this file with a `Practice: ` name.
 - **Unrated questions show no number** (no model estimate on the site any more): no gold number on the card, no average for
   a set with none rated, left out by the Difficulty slider, last when sorting by difficulty. `batch_api.mjs` skips
   both files except practice questions already rated; to rate them later run the rating tools with `PTS_RATE_UNRATED=1`.

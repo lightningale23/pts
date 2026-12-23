@@ -224,10 +224,12 @@ export async function loadQuestions(cfg, { force = false } = {}) {
   for (const [file, text] of files) {
     try {
       const qs = parseQuestions(await text);
+      const doe = /\bdoe-/.test(file);
+      if (doe) for (const q of qs) q.doe = true; // left out of games unless filters.doe is on
       lists.push(qs);
       const visual = qs.length && qs.every(q => q.image);
       const secret = (cfg.secretFiles || []).includes(file);
-      sources.push(`${qs.length.toLocaleString()} ${visual ? 'visual bonuses' : secret ? 'secret questions' : /\bdoe-/.test(file) ? 'from official Department of Energy rounds' : 'from tournament packets'}`);
+      sources.push(`${qs.length.toLocaleString()} ${visual ? 'visual bonuses' : secret ? 'secret questions' : doe ? 'from official Department of Energy rounds' : 'from tournament packets'}`);
     } catch (err) {
       warnings.push(`Couldn't load ${file} (${err.message || err}).`);
     }
@@ -414,12 +416,14 @@ export function packetAllowed(q, f) {
 // Visual bonuses (questions with a picture) are in unless the player turned them off.
 export const visualsAllowed = (q, f) => !q.image || f.visuals !== false;
 
-// The practice question banks stay out of solo practice and rooms unless turned on (filters.practice).
+// The Department of Energy rounds and the practice question banks stay out of solo practice and rooms
+// unless turned on (filters.doe, filters.practice; both off by default).
 // A question the player saved themselves still comes up in "Only my saved questions".
-export const practiceAllowed = (q, f) => !q.practice || f.practice === true || f.savedOnly === true;
+export const extrasAllowed = (q, f) => f.savedOnly === true
+  || ((!q.practice || f.practice === true) && (!q.doe || f.doe === true));
 
 export function matchesFilters(q, f, ctx = {}) {
-  if (!practiceAllowed(q, f)) return false;
+  if (!extrasAllowed(q, f)) return false;
   if (!visualsAllowed(q, f)) return false;
   if (!subjectAllowed(q, f)) return false;
   if (f.formats?.length && !f.formats.includes(q.format)) return false;

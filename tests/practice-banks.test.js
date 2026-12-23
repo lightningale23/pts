@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { normalizeRow, matchesFilters, parseQuestions, QuestionSource, loadPractice } from '../js/questions.js';
-import { DEFAULTS, fill } from '../js/settings.js';
+import { normalizeRow, matchesFilters, parseQuestions, QuestionSource, loadPractice, loadQuestions } from '../js/questions.js';
+import { DEFAULTS, EXTRA_SETS, fill } from '../js/settings.js';
 import { CONFIG } from '../js/config.js';
 
 const row = (set, num, type) => normalizeRow({ set, round: '1', num: String(num), type, subject: 'Physics', question: `${set} ${num} ${type}?`, answer: 'X' });
@@ -29,6 +29,29 @@ test('a practice question the player saved comes up in "Only my saved questions"
   const ctx = { saved: new Set([practice[0].id]) };
   assert.equal(new QuestionSource(all, settings({ savedOnly: true }), ctx).size, 1);
   assert.equal(matchesFilters(practice[0], settings({ missedOnly: true }).filters, { missed: new Set([practice[0].id]) }), false);
+});
+
+test('Department of Energy questions have their own switch, off by default', () => {
+  const doe = [1, 2].flatMap(n => [row('DOE Set 1', n, 'TOSS-UP'), row('DOE Set 1', n, 'BONUS')]);
+  for (const q of doe) q.doe = true;
+  const size = (filters, ctx) => new QuestionSource([...all, ...doe], settings(filters), ctx).size;
+  assert.equal(DEFAULTS.filters.doe, false);
+  assert.equal(size({}), 4);
+  assert.equal(size({ doe: true }), 8);
+  assert.equal(size({ practice: true }), 10);
+  assert.equal(size({ doe: true, practice: true }), 14);
+  assert.equal(size({ savedOnly: true }, { saved: new Set([doe[0].id]) }), 1);
+  assert.equal(new QuestionSource([...all, ...doe], { ...settings({}), typeMode: 'tb' }).bonusFor({ ...main[0], num: '99' })?.doe, undefined);
+  assert.equal(fill({ filters: { sets: ['DOE Set 1'] } }, DEFAULTS).filters.doe, true);
+  assert.equal(fill({ filters: { sets: ['MIT 2025'] } }, DEFAULTS).filters.doe, false);
+});
+
+test('every question in the DOE file is in a "DOE " set, and only those; loading marks them', async t => {
+  const { bankFiles } = CONFIG.competitions.sb;
+  t.mock.method(globalThis, 'fetch', async f => new Response(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')));
+  const { questions } = await loadQuestions({ ...CONFIG, bankFiles });
+  assert.ok(questions.filter(q => q.doe).length > 27000);
+  for (const q of questions) assert.equal(q.doe === true, q.set.startsWith(EXTRA_SETS.doe), q.id);
 });
 
 test('settings saved with a practice bank picked by name keep reading it', () => {

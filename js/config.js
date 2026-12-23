@@ -27,7 +27,8 @@ export const CONFIG = {
   competitions: {
     // data/visual-bonuses.csv: questions with a picture (column `image`), from importer/visual_bonuses.py
     // secretFiles: joke and philosophy questions, fetched only after the Konami code on the Help page (js/app.js).
-    // data/doe-questions.csv: the Department of Energy's own sample and regional rounds (no difficulty ratings yet).
+    // data/doe-questions.csv: the Department of Energy's own sample and regional rounds (no difficulty ratings yet);
+    // loaded with the bank, but left out of games unless Settings → Questions → "Department of Energy questions" is on.
     // practiceFiles: big practice question banks. They load after the rest and show on the Questions page;
     // solo practice and rooms leave them out unless Settings → Questions → "Practice question banks" is on.
     sb: { name: 'Science Bowl', short: 'SB', bankFiles: ['data/questions.csv', 'data/doe-questions.csv', 'data/visual-bonuses.csv'],

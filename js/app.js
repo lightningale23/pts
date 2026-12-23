@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { $, $$, el, escapeHtml, store, randomCode, grabSlider } from './util.js';
-import { loadQuestions, loadPractice, practiceAllowed, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
+import { loadQuestions, loadPractice, extrasAllowed, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
 import { GameEngine } from './engine.js';
 import { GameView, starButton, visualFigure, reportButton, shareButton, packetAnswerLine } from './game-view.js';
 import { Bookmarks } from './bookmarks.js';
@@ -123,9 +123,9 @@ const view = new GameView({
 });
 
 const panel = new SettingsPanel($('#settings-panel'), { onChange: onSettingsChange });
-// Settings lists the practice banks' packets, subjects and counts only while they're turned on.
+// Settings lists the DOE rounds' and practice banks' packets, subjects and counts only while they're turned on.
 let shownFacets = null;
-const settingsFacets = s => (s.filters.practice ? state.facets : state.playFacets);
+const settingsFacets = s => playFacets(s.filters);
 function renderPanel(s) { shownFacets = settingsFacets(s); panel.render(s, shownFacets); }
 
 function onSettingsChange(s, what) {
@@ -201,6 +201,7 @@ function summaryLines(s) {
     f.stages?.length ? `Rounds: ${f.stages.map(k => STAGE_LABEL[k]).join(', ')}` : (f.rounds?.length ? '' : 'All rounds'),
     f.rounds?.length ? `Specific rounds: ${f.rounds.map(k => { const i = k.indexOf('|'), r = k.slice(i + 1); return `${k.slice(0, i)} ${/^\d+$/.test(r) ? `Round ${r}` : r}`; }).join(', ')}` : '',
     state.facets.visuals && s.typeMode !== 'visual' ? (f.visuals === false ? 'No visual bonuses' : 'Visual bonuses on (with their pictures)') : '',
+    f.doe && state.facets.doe ? 'Department of Energy questions included' : '',
     f.practice && state.facets.practice ? 'Practice question banks included' : '',
     s.typeMode === 'mixed'
       ? `Scoring: +${s.tossupPts} per question, −${s.interruptPenalty} per neg`
@@ -966,7 +967,7 @@ function drawStats() {
   renderStats($('#stats-root'), {
     comp: state.comp, compName: Object.keys(COMPS).length > 1 ? COMPS[state.comp].name : '',
     lookup: id => state.byId?.get(id),
-    missedCount: (ids => { let n = 0; for (const q of state.questions) if (ids.has(q.id) && practiceAllowed(q, { practice: state.settings.filters.practice })) n++; return n; })(Stats.missedIds()),
+    missedCount: (ids => { let n = 0; for (const q of state.questions) if (ids.has(q.id) && extrasAllowed(q, { ...state.settings.filters, savedOnly: false })) n++; return n; })(Stats.missedIds()),
     onPracticeMissed() {
       state.settings.filters.missedOnly = true;
       state.settings.filters.savedOnly = false;
@@ -1338,9 +1339,8 @@ async function addPractice(res, comp) {
   }
   if (state.banks[comp] !== res) return;   // reloaded meanwhile
   res.practice = extra.length;
-  res.playFacets = facetsOf(res);
   res.questions = [...res.questions, ...extra];
-  res.facets = null;
+  res.facets = res.playFacets = null;
   res.source += `, ${extra.length.toLocaleString()} from practice question banks`;
   if (res.ratings) res.ratings = applyStored(res.questions, await loadStored()) || res.ratings;
   if (state.comp !== comp || state.banks[comp] !== res) return;
@@ -1358,7 +1358,21 @@ async function addPractice(res, comp) {
   updatePoolCount();
 }
 
-const facetsOf = res => (res.facets ||= Object.assign(computeFacets(res.questions), { practice: typeof res.practice === 'number' ? res.practice : 0 }));
+const facetsOf = res => (res.facets ||= Object.assign(computeFacets(res.questions), extraCounts(res)));
+const extraCounts = res => ({ practice: typeof res.practice === 'number' ? res.practice : 0, doe: res.questions.reduce((n, q) => n + (q.doe ? 1 : 0), 0) });
+
+// What Settings lists: everything but the DOE rounds and practice banks that are off. Worked out once per
+// bank and choice, so the same choice gives the same object (onSettingsChange compares them).
+function playFacets(f) {
+  const res = state.banks[state.comp], all = state.facets;
+  const pick = { doe: f.doe === true || !all?.doe, practice: f.practice === true || !all?.practice };
+  if (!res || (pick.doe && pick.practice)) return all;
+  const key = `${pick.doe}|${pick.practice}`, made = (res.playFacets ||= new Map());
+  if (!made.has(key)) made.set(key, Object.assign(computeFacets(res.questions.filter(q => extrasAllowed(q, pick))), { doe: all.doe, practice: all.practice }));
+  const out = made.get(key);
+  if (state.ratings) out.difficulty = state.ratings;
+  return out;
+}
 
 // Points the page at a loaded bank: the questions, the lookup, the answer checker's words, the lists.
 function useBank(res, comp) {
@@ -1368,11 +1382,8 @@ function useBank(res, comp) {
   setVocabulary(() => qsForVocab.flatMap(q => [q.answer, q.accept, ...(q.choices || [])]));
   (window.requestIdleCallback || (fn => setTimeout(fn, 1500)))(() => buildVocabulary());
   state.facets = facetsOf(res);
-  // What Settings lists while the practice banks are off: everything but them.
-  state.playFacets = res.playFacets || state.facets;
-  state.playFacets.practice = state.facets.practice;
   state.ratings = res.ratings || null;
-  for (const f of [state.facets, state.playFacets]) if (state.ratings) f.difficulty = state.ratings;
+  if (state.ratings) state.facets.difficulty = state.ratings;
   $('#help-source').textContent = `${res.questions.length.toLocaleString()} ${COMPS[comp].name} questions loaded: ${res.source}. Each question shows its packet and round.`;
 }
 
@@ -1394,7 +1405,8 @@ async function rateBank(res, comp) {
 
 function applyRatings(r) {
   state.ratings = r;
-  state.facets.difficulty = state.playFacets.difficulty = r;
+  state.facets.difficulty = r;
+  for (const f of state.banks[state.comp]?.playFacets?.values() || []) f.difficulty = r;
   setDiffScale(state.questions.reduce((m, q) => Math.max(m, q.difficulty || 0), 0));
   // Set and round lists (keeping what's picked), then the open pages.
   fillDbSets();

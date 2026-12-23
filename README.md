@@ -8,8 +8,8 @@ no accounts, no server of its own. Every question lives in CSV files in this rep
 
 **Questions.** About 60,700 tournament questions, 27,900 official Department of Energy questions and
 24,000 from practice question banks for Science Bowl, 579 visual bonuses with their pictures, and about
-2,700 Ocean Science Bowl questions. The practice banks show on the Questions page only, unless a setting
-adds them to practice and rooms. The SB / OSB switch at the top picks the
+2,700 Ocean Science Bowl questions. The Department of Energy questions and practice banks show on the
+Questions page only, unless settings add them to practice and rooms. The SB / OSB switch at the top picks the
 competition; each keeps its own settings, stats and scoring (OSB: 4 a toss-up, 6 a bonus, −4 a neg).
 
 **Practice**
@@ -23,7 +23,8 @@ competition; each keeps its own settings, stats and scoring (OSB: 4 a toss-up, 6
 - Modes: mixed (buzz on everything, the default), toss-ups then bonuses, toss-ups only, bonuses only,
   visual bonuses only.
 - Filters: subjects and subcategories (Optics, Calculus, Genetics…), short answer / multiple choice,
-  round stages (RR, early/mid/late DE), packets, high school / middle school, practice question banks (off by default).
+  round stages (RR, early/mid/late DE), packets, high school / middle school, Department of Energy questions and practice question banks
+  (both off by default).
 - Visual bonuses show their picture from the start (click to zoom).
 - After each question: the full text with your buzz point marked, the difficulty, the set and round,
   I was right / I was wrong, Search Google, Save, Share (copies a link to the question), Report. Give up, Skip and Pause while it's read.
@@ -97,7 +98,7 @@ service worker.
 | File | What's in it |
 | --- | --- |
 | `data/questions.csv` | Science Bowl tournament questions |
-| `data/doe-questions.csv` | Official Department of Energy rounds: sample sets, old regionals (sets named `DOE ...`) |
+| `data/doe-questions.csv` | Official Department of Energy rounds: sample sets, old regionals (sets named `DOE ...`), left out of games unless turned on |
 | `data/practice-questions.csv` | Practice question banks (sets named `Practice: ...`), left out of games unless turned on |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (same columns plus `image`) and their pictures |
 | `data/osb-questions.csv` | Ocean Science Bowl bank |
