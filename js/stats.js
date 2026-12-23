@@ -1,3 +1,4 @@
+import { sourceText, sourceNodes, packetsLink } from './sets.js';
 import { el, store, pct, timeAgo } from './util.js';
 import { SUBJECT_ORDER } from './questions.js';
 
@@ -66,7 +67,7 @@ function summarize(recs) {
 function sourceOf(r, lookup) {
   const q = (!r.round || !r.num) && lookup ? lookup(r.qid) : null;
   const set = r.set || q?.set, round = r.round || q?.round, num = r.num || q?.num;
-  return [set, round ? (/^\d+$/.test(round) ? `Round ${round}` : round) : '', num ? `#${num}` : ''].filter(Boolean).join(', ');
+  return { set, round, num };
 }
 
 export function renderStats(root, { onPracticeMissed, onReset, onDownload, missedCount, comp = 'sb', compName = '', lookup = null }) {
@@ -151,15 +152,15 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
     el('p', { class: 'stat-note' }, 'The line marks your average across all subjects. Numbers in parentheses are correct buzzes.')) : null;
 
   const label = { correct: 'Correct', incorrect: 'Wrong', neg: 'Neg', dead: 'Not buzzed', skipped: 'Skipped', none: 'Someone else' };
-  const recent = el('ol', { class: 'history-list' }, recs.slice(-40).reverse().map(r => { const src = sourceOf(r, lookup); return el('li', {},
+  const recent = el('ol', { class: 'history-list' }, recs.slice(-40).reverse().map(r => { const from = sourceOf(r, lookup), src = sourceText(from); return el('li', {},
     el('details', {}, el('summary', {},
       el('span', { class: `res ${r.result}` }),
-      el('span', { class: 'sum' }, el('b', {}, r.subject), src ? el('span', { class: 'src' }, src) : null, el('span', { class: 'qt' }, r.qtext ? r.qtext.slice(0, 120) : r.qid)),
+      el('span', { class: 'sum' }, el('b', {}, r.subject), src ? el('span', { class: 'src' }, sourceNodes(from)) : null, el('span', { class: 'qt' }, r.qtext ? r.qtext.slice(0, 120) : r.qid)),
       el('span', { class: 'pts' }, `${label[r.result] || r.result} · ${timeAgo(r.ts)}`)),
     el('div', { class: 'body' },
       r.given ? el('p', {}, 'You said: ', el('span', { class: 'ans' }, r.given)) : null,
       r.answer ? el('p', {}, 'Answer: ', el('span', { class: 'ans' }, r.answer)) : null,
-      el('p', { class: 'meta' }, [src, r.type === 'bonus' ? 'Bonus' : 'Toss-up', r.mode === 'room' ? 'room' : 'solo'].filter(Boolean).join(', '))))); }));
+      el('p', { class: 'meta' }, [src, r.type === 'bonus' ? 'Bonus' : 'Toss-up', r.mode === 'room' ? 'room' : 'solo'].filter(Boolean).join(', '), ' ', packetsLink(from.set))))); }));
 
   root.replaceChildren(
     el('div', { class: 'stats-top' }, el('h1', {}, compName ? `Stats: ${compName}` : 'Stats'), el('p', { class: 'lede', style: 'margin:0' }, `${all.points} points across ${recs.length} questions, saved in this browser.`), actions),

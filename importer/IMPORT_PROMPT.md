@@ -50,7 +50,7 @@ I added new Science Bowl packets to my packet folder. Import them into my practi
    - If the checker itself is wrong in a general way, fix `js/checker.js`, add a test to `tests/checker.test.js`, and re-run the check on the whole bank so nothing else breaks.
 6. Write the real bank, run `npm test`, serve the site (`python3 -m http.server`), and look at the new sets in the Questions tab.
 7. Run `python importer/review_queue.py --sb ROOT --only "FOLDER"` (or `--osb`) for each new folder so the questions left out show up on dev.html's Review tab with screenshots. Then `python importer/visual_bonuses.py --sb ROOT --only "FOLDER"`: it adds the folder's visual bonuses to `data/visual-bonuses.csv` with their pictures (from the packet, or from a slide deck in the folder) and takes them out of the review queue. Open the `visual-report.html` it writes and check each picture belongs to its question.
-8. Update `importer/IMPORTED.md` and `data/changelog.json`, commit (list the sets in the message, plus the `Changelog:` line), and push to `main`.
+8. Add a line for each new set in `js/sets.js` (packet link, the tournament's number and the year it was held; see CLAUDE.md, Set names and packet links). Update `importer/IMPORTED.md` and `data/changelog.json`, commit (list the sets in the message, plus the `Changelog:` line), and push to `main`.
 9. Report:
    - a table per set: questions added, rounds
    - packets or questions skipped or dropped, and why

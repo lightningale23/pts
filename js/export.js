@@ -1,6 +1,7 @@
 import { $, el, escapeHtml } from './util.js';
 import { richText, plainText } from './text.js';
 import { packetAnswer } from './questions.js';
+import { setName, sourceText } from './sets.js';
 
 // Download questions (Saved page, This session, Stats → past questions) as a PDF (the browser's
 // print dialog: "Save as PDF"), a Word file, plain text, a spreadsheet or flashcards.
@@ -19,7 +20,7 @@ export const MISSED = new Set(['incorrect', 'neg', 'dead', 'gaveup']);
 
 const roundName = r => (/^\d+$/.test(String(r)) ? `Round ${r}` : r);
 const kind = q => (q.type === 'bonus' ? (q.image ? 'Visual bonus' : 'Bonus') : (q.image ? 'Visual toss-up' : 'Toss-up'));
-export const sourceLine = q => [q.set, q.round ? roundName(q.round) : '', q.num ? `#${q.num}` : ''].filter(Boolean).join(', ');
+export const sourceLine = q => sourceText(q);
 export const headLine = q => [q.subject, kind(q), q.format === 'mc' ? 'Multiple choice' : 'Short answer'].filter(Boolean).join(' · ');
 // "W) TEXT" for multiple choice, else the key as written.
 export const answerOf = q => (q.choices && q.answerLetter ? `${q.answerLetter}) ${q.answerText}` : q.answer || '');
@@ -85,7 +86,7 @@ export function toCsv(items, opts) {
   const esc = v => (/[",\n\r]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ''));
   const rows = items.map((it, i) => {
     const q = it.q, ch = q.choices || [];
-    const r = [i + 1, q.id, q.subject, kind(q), q.format === 'mc' ? 'Multiple choice' : 'Short answer', q.set, q.round ? roundName(q.round) : '', q.num,
+    const r = [i + 1, q.id, q.subject, kind(q), q.format === 'mc' ? 'Multiple choice' : 'Short answer', setName(q.set), q.round ? roundName(q.round) : '', q.num,
       plainLines(q.question).join('\n'), ...[0, 1, 2, 3].map(k => (ch[k] ? plainText(ch[k]) : ''))];
     if (o.answers !== 'none') r.push(plainText(answerOf(q)), plainText(q.accept));
     if (mine) r.push(it.given || '', RESULT[it.result] || '');

@@ -76,6 +76,7 @@ service worker.
 | `js/config.js` | Site settings: banks, competitions, room and relay settings, online badge and report addresses |
 | `js/app.js` | Pages, routing, keyboard, wiring |
 | `js/questions.js` | Loading banks, IDs, subcategories, filters, ordering, bonus pairing |
+| `js/sets.js` | Each set's shown name (number and year held) and the link to its packets |
 | `js/engine.js` | Reading, buzzing, timers, scoring, negs, overrides |
 | `js/game-view.js` | The reading stage, buzzer, after-question view |
 | `js/checker.js`, `js/mathval.js` | Answer checking; math compared by value |

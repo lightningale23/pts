@@ -1,5 +1,6 @@
 import { csvToObjects } from './csv.js';
 import { hash, shuffle, store } from './util.js';
+import { yearHeld, compareSets } from './sets.js';
 import { assignStages, STAGES, compareRounds, comparePacketOrder } from './rounds.js';
 
 // Current DOE categories first; legacy ones (pre-2011 packets) are kept as-is.
@@ -140,6 +141,7 @@ export function normalizeRow(r) {
     image: pick(r, 'image', 'picture'),
   };
   if (!q.image) delete q.image;
+  q.year = yearHeld(q.set) || q.year;
   if (!q.year) { const m = q.set.match(/\b(19|20)\d{2}\b/); if (m) q.year = m[0]; }
 
   // Multiple choice: work out the correct letter + text.
@@ -323,7 +325,7 @@ export function facets(questions) {
     subjects: sortedSubjects.map(s => [s, subjects.get(s)]),
     subcats: sortedSubjects.filter(s => subcats.has(s))
       .map(s => [s, [...subcats.get(s)].sort((a, b) => subcatOrder(s, a[0], b[0]))]),
-    sets: [...count(q => q.set)].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true, sensitivity: 'base' })), // A–Z, 2 before 10
+    sets: [...count(q => q.set)].sort((a, b) => compareSets(a[0], b[0])), // A–Z, 2 before 10
     levels: [...count(q => q.level)],
     stages: STAGES.map(([k, label]) => [k, label, questions.filter(q => q.stage === k).length]).filter(x => x[2]),
     rounds: roundsBySet(questions),

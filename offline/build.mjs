@@ -94,7 +94,7 @@ write(rel('app', 'fonts.css'), fontCss);
 const OFFLINE_CSS = `
 /* Offline app: hide what needs the internet */
 .offline .tabs a[data-route="rooms"], .offline .report-btn, .offline .share-btn, .offline #online, .offline #ping,
-.offline a[href^="https://www.google.com/search"], .offline #reload-questions { display: none !important; }
+.offline a[href^="https://www.google.com/search"], .offline #reload-questions, .offline .packets-link { display: none !important; }
 `;
 write(rel('app', 'style.css'), fs.readFileSync(path.join(ROOT, 'css', 'style.css'), 'utf8') + OFFLINE_CSS);
 for (const icon of ['apple-touch-icon.png', 'icon-192.png']) {

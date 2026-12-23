@@ -60,6 +60,7 @@ entry and once as a reworded commit line):
 | `js/app.js` | Pages, routing, keyboard, wiring |
 | `js/questions.js` | Loading banks, `normalizeRow` (IDs), subcategory list, filters, ordering, bonus pairing |
 | `js/rounds.js` | Round stages (RR / early, mid, late DE) and the order of rounds (`compareRounds`, `comparePacketOrder`) |
+| `js/sets.js` | Shown set names (number, year held) and packet links (see Set names and packet links) |
 | `js/engine.js` | `GameEngine`: reading, buzzing, timers, scoring, negs, overrides |
 | `js/game-view.js` | Reading stage, buzzer lamp/timer ring, after-question view, Search Google button (`searchText`: the whole question and choices, brackets and guides kept, no length cap) |
 | `js/checker.js`, `js/mathval.js` | Answer checking; math answers evaluated and compared by value |
@@ -155,6 +156,28 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
 - Checks: `node importer/check_answers.mjs data/questions.csv` must accept every official
   answer; the only known failure is WSBT 2023 `m5uyxf` (a symbols-only option). The DOE file has 11 and the practice file 5
   ("IRON" typed for IRON(III), "X AND/OR Y" alternates and the like); more than that is new.
+
+## Set names and packet links
+
+Owner, 2026-12-23: "rename the sets to have both their number and the year they were hosted (put in parenthesis or some
+other color if it's added). also have them link to the packets if possible".
+- `js/sets.js` has a line per set: packets' address, shown name, year held. **The `set` column in the banks stays as it
+  is** (players' packet choices, picked rounds, stats, review queue and IMPORTED.md use it); every place that shows a set
+  uses `setName` (text) / `setNodes` (page) / `sourceText` / `sourceNodes`, never `q.set` itself. dev.html and question
+  reports keep the bank's name.
+- Anything added or corrected is in parentheses, blue on the page (`.set-added`, `--added`): "BASH (2025)", "AVES (2) 2026".
+  Exception: Packets 2026 shows as "Yale 2026".
+- Numbers only where the tournament counts itself (AVES 2, NSI2, BTHS 3...) or the order is certain (CSBL). Yearly ones
+  (MIT, Stanford, Berkeley, Texas, SMH, Iolani, DAST, MOSFET) go by year alone. Don't guess either one.
+- The bank name's year was wrong for DASONI 2 2025 (April 2026), MOSFET 2021 (December 2020) and BTHS 2025 (October 2024).
+  "CSBL 2" is the first CSBL (files dated Feb 2021), "CSBL" the 2021-22 one. `yearHeld` overrides the `year` column (sorting).
+- Links (`packetsLink`): the organizers' Drive folder when it opens without signing in, else isobowl.com, scibowl.live or
+  sbreader.org (`/sets/<slug>/`). All checked 2026-12-23. scibowl.live's "Moose" folder holds DAST 2021, so MOOSE uses sbreader.
+  Many Drive links came from the public folder on scibowl.stanford.edu/tournaments. Hidden in the offline app.
+- Still open: no year for BASIS Peoria, GWHS, MEHS, Walton, NOHO Scrim, DOE CSUB / CSUN Regionals; no link for the Carmel
+  sets, Lexington 2016, Mitosisphere 2026, NASTI 2026, NOHO Scrim, Roundshare 2024, Blue Heron, Lake Sturgeon, June Yin,
+  NOSB 1999 Practice, NOSB Practice 2017, NOSB Practice Set (asked the owner).
+- A new set needs a line here (`tests/sets.test.js` fails without one; `['']` when nothing is known).
 
 ## DOE and practice banks
 

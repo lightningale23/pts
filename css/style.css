@@ -23,6 +23,7 @@
   --energy: #a77d00;
   --other: #6b7280;
   --geo: #b0476f;
+  --added: #1f6f96;  /* what we added to a set's name: BASH (2025) */
   --gold: #a67400;   /* difficulty numbers */
 
   --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
@@ -46,6 +47,7 @@
   --bad: #ef6f62;
   --focus: #6ea5ff;
   --bio: #6cc06f; --chem: #b98ae6; --phys: #6ea5ff; --math: #f08a5d; --es: #3cc4c0; --energy: #e2b434; --other: #9aa3ad; --geo: #e57fa6;
+  --added: #78bfe0;
   --gold: #f5c542;
   color-scheme: dark;
 }
@@ -54,6 +56,7 @@
     --paper: #0e151c; --surface: #152029; --surface-2: #1d2a35; --ink: #e4ebe8; --muted: #95a2ad; --rule: #2a3946;
     --lamp: #ffb52e; --lamp-glow: rgba(255, 181, 46, 0.35); --ok: #4cc28a; --bad: #ef6f62; --focus: #6ea5ff;
     --bio: #6cc06f; --chem: #b98ae6; --phys: #6ea5ff; --math: #f08a5d; --es: #3cc4c0; --energy: #e2b434; --other: #9aa3ad; --geo: #e57fa6;
+    --added: #78bfe0;
     --gold: #f5c542;
     color-scheme: dark;
   }
@@ -483,6 +486,14 @@ fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
 .round-set .chips { padding: 2px 0 8px; }
 .pool-count { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
 .set-list .n { color: var(--muted); }
+/* Set names (js/sets.js): the number or year we added, and the link to the set's packets online. */
+.set-added { color: var(--added); }
+.packets-link { color: var(--muted); font-size: 0.85rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.packets-link:hover, .packets-link:focus-visible { color: var(--added); text-decoration: underline; }
+.db-item .top .src + .packets-link { margin-left: -4px; }
+.db-summary .packets-link { margin-left: 12px; }
+.set-list .packets-link { margin-left: auto; padding: 0 6px; font-size: 1rem; }
+@media (pointer: coarse) { .set-list .packets-link { padding: 4px 12px; margin-block: -4px; } }
 
 .scoreboard { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .scoreboard th { text-align: left; font-weight: 700; color: var(--muted); font-size: 0.85rem; padding: 0 4px 6px; border-bottom: 1px solid var(--rule); }

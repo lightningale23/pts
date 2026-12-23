@@ -3,6 +3,7 @@ import { SUBJECT_SHORT, SUBCATEGORY_SHORT, subcatKey, packetMode, roundPickKey }
 import { ttsSupported, englishVoices, speechRate } from './speech.js';
 import { CONFIG } from './config.js';
 import { difficultyBadge } from './difficulty.js';
+import { setName, setNodes, setMatches, packetsLink } from './sets.js';
 import { gesturesOn, setGesturesOn } from './gestures.js';
 
 const KEY = 'pts.settings.v2';
@@ -376,7 +377,7 @@ export class SettingsPanel {
         count.textContent = k ? ` · ${k} picked` : ` · ${plural(list.length, 'round')}`;
       };
       drawCount();
-      const chips = el('div', { class: 'chips', role: 'group', 'aria-label': `${set} rounds` });
+      const chips = el('div', { class: 'chips', role: 'group', 'aria-label': `${setName(set)} rounds` });
       const fill = () => {
         if (chips.childElementCount) return;
         chips.replaceChildren(...list.map(([round, n]) => {
@@ -396,7 +397,7 @@ export class SettingsPanel {
       };
       if (open) fill();
       return el('details', { class: 'round-set', open, ontoggle: e => { if (e.target.open) fill(); } },
-        el('summary', {}, set, count), chips);
+        el('summary', {}, setNodes(set), count), chips);
     };
     const drawRounds = () => {
       roundTitle.textContent = roundLabel();
@@ -405,10 +406,9 @@ export class SettingsPanel {
       const mode = packetMode(f);
       const only = mode === 'only' && f.sets.length ? new Set(f.sets) : null;
       const except = mode === 'except' ? new Set(f.notSets) : null;
-      const needle = roundNeedle.toLowerCase();
       const names = facets.sets.map(([name]) => name).filter(name => facets.rounds.has(name) &&
         (picked.has(name) || ((!only || only.has(name)) && !except?.has(name))) &&
-        (!needle || name.toLowerCase().includes(needle)));
+        setMatches(name, roundNeedle));
       const openAll = names.length <= 3;
       roundGroups.replaceChildren(...names.map(name => roundGroup(name, openAll || picked.has(name))));
       if (!names.length) roundGroups.append(hint('No packets match.'));
@@ -427,7 +427,7 @@ export class SettingsPanel {
     const tickList = () => (packetMode(f) === 'except' ? f.notSets : f.sets);
     const setTicks = list => { if (packetMode(f) === 'except') f.notSets = list; else f.sets = list; };
     let setNeedle = '';
-    const shownSets = () => facets.sets.filter(([name]) => name.toLowerCase().includes(setNeedle.toLowerCase()));
+    const shownSets = () => facets.sets.filter(([name]) => setMatches(name, setNeedle));
     const setList = el('div', { class: 'set-list' });
     const drawSets = () => {
       const ticks = tickList();
@@ -437,9 +437,10 @@ export class SettingsPanel {
             type: 'checkbox', checked: ticks.includes(name),
             onchange: e => { setTicks(e.target.checked ? [...tickList(), name] : tickList().filter(x => x !== name)); setsChanged(); },
           }),
-          el('span', {}, name, ' ', el('span', { class: 'n' }, `(${n})`),
+          el('span', {}, setNodes(name), ' ', el('span', { class: 'n' }, `· ${n.toLocaleString()}`),
             // the set's difficulty; app.js fills the slot once the bank has been rated
-            difficultyBadge(facets.difficulty?.sets.get(name), { what: 'set' }) || el('span', { class: 'diff-slot', dataset: { set: name } })))));
+            difficultyBadge(facets.difficulty?.sets.get(name), { what: 'set' }) || el('span', { class: 'diff-slot', dataset: { set: name } })),
+          packetsLink(name, true))));
       if (!shown.length) setList.append(hint('No packets match.'));
     };
     const tickNote = hint('');
@@ -542,7 +543,7 @@ export class SettingsPanel {
         if (f.savedOnly) out.push(['questions', 'Saved', () => { f.savedOnly = false; }]);
       }
       const mode = packetMode(f);
-      if (mode === 'only' && f.sets.length) out.push(['packets', f.sets.length === 1 ? f.sets[0] : `Only ${f.sets.length} packets`, () => { f.setMode = 'all'; }]);
+      if (mode === 'only' && f.sets.length) out.push(['packets', f.sets.length === 1 ? setName(f.sets[0]) : `Only ${f.sets.length} packets`, () => { f.setMode = 'all'; }]);
       if (mode === 'except' && f.notSets.length) out.push(['packets', `All but ${plural(f.notSets.length, 'packet')}`, () => { f.setMode = 'all'; }]);
       if (f.stages.length && stageChips) out.push(['packets', f.stages.map(k => stageLabel.get(k) || k).join(', '), () => { f.stages = []; }]);
       if (f.rounds.length) out.push(['packets', plural(f.rounds.length, 'round'), () => { f.rounds = []; }]);

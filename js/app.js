@@ -16,6 +16,7 @@ import { startPresence } from './presence.js';
 import { difficultyBadge, formatDifficulty, roundKey, parseIdNumbers, applyStored, installDifficultyTips } from './difficulty.js';
 import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
+import { setName, setNodes, sourceNodes, packetsLink, compareSets } from './sets.js';
 
 // Science Bowl or Ocean Science Bowl: picked with the SB / OSB switch, remembered per browser.
 const COMPS = CONFIG.competitions || { sb: { name: 'Science Bowl', short: 'SB', bankFiles: CONFIG.bankFiles, useSheet: true } };
@@ -199,7 +200,7 @@ function summaryLines(s) {
     typeLabel + (f.formats.length === 1 ? (f.formats[0] === 'mc' ? ', multiple choice only' : ', short answer only') : ''),
     packetSummary(f),
     f.stages?.length ? `Rounds: ${f.stages.map(k => STAGE_LABEL[k]).join(', ')}` : (f.rounds?.length ? '' : 'All rounds'),
-    f.rounds?.length ? `Specific rounds: ${f.rounds.map(k => { const i = k.indexOf('|'), r = k.slice(i + 1); return `${k.slice(0, i)} ${/^\d+$/.test(r) ? `Round ${r}` : r}`; }).join(', ')}` : '',
+    f.rounds?.length ? `Specific rounds: ${f.rounds.map(k => { const i = k.indexOf('|'), r = k.slice(i + 1); return `${setName(k.slice(0, i))} ${/^\d+$/.test(r) ? `Round ${r}` : r}`; }).join(', ')}` : '',
     state.facets.visuals && s.typeMode !== 'visual' ? (f.visuals === false ? 'No visual bonuses' : 'Visual bonuses on (with their pictures)') : '',
     f.doe && state.facets.doe ? 'Department of Energy questions included' : '',
     f.practice && state.facets.practice ? 'Practice question banks included' : '',
@@ -218,7 +219,7 @@ function packetSummary(f) {
   const mode = packetMode(f);
   const list = (mode === 'except' ? f.notSets : f.sets) || [];
   if (mode === 'all' || !list.length) return 'All packets';
-  const names = list.length <= 4 ? list.join(', ') : `${list.length} packets`;
+  const names = list.length <= 4 ? list.map(setName).join(', ') : `${list.length} packets`;
   return mode === 'except' ? `All packets except ${names}` : `Only these packets: ${names}`;
 }
 
@@ -482,7 +483,6 @@ function setLobbyStatus(text, isError = false) {
 // ── Question database page ──────────────────────────────────────────────
 const PER_PAGE = [10, 20, 50, 100];
 const db = { page: 0, per: PER_PAGE.includes(+store.get('pts.dbPerPage', 20)) ? +store.get('pts.dbPerPage', 20) : 20, pages: 1, focus: null };
-const numOrder = new Intl.Collator(undefined, { numeric: true }).compare;
 
 function initDb() { $('#db-subject').value = ''; fillDb(); }
 
@@ -501,7 +501,7 @@ function fillDb() {
 function fillDbSets() {
   const sets = $('#db-set'), prev = sets.value;
   const setDiff = s => (state.ratings?.sets.has(s) ? ` · ${formatDifficulty(state.ratings.sets.get(s))}` : '');
-  sets.replaceChildren(el('option', { value: '' }, 'All'), ...state.facets.sets.map(([s, n]) => el('option', { value: s }, `${s} (${n})${setDiff(s)}`)));
+  sets.replaceChildren(el('option', { value: '' }, 'All'), ...state.facets.sets.map(([s, n]) => el('option', { value: s }, `${setName(s)} · ${n.toLocaleString()} questions${setDiff(s)}`)));
   sets.value = [...sets.options].some(o => o.value === prev) ? prev : '';
 }
 
@@ -612,7 +612,7 @@ function renderDb() {
         el('span', { class: 'subj' }, q.subject),
         q.subcat ? el('span', { class: 'subcat' }, q.subcat) : null,
         el('span', { class: 'kind' }, `${kindName(q)}, ${q.format === 'mc' ? 'multiple choice' : 'short answer'}`)),
-      el('span', { class: 'where' }, idLabel(q), sourceLink(q)),
+      el('span', { class: 'where' }, idLabel(q), sourceLink(q), packetsLink(q.set)),
       difficultyBadge(q.difficulty),
       shareButton(q, 'tiny'), reportButton(q, { where: 'questions' }, 'tiny'), starButton(q)),
     q.image ? visualFigure(q) : null,
@@ -634,9 +634,10 @@ function renderDb() {
     ? `Showing ${first.toLocaleString()}–${last.toLocaleString()} of ${hits.length.toLocaleString()} question${hits.length === 1 ? '' : 's'}`
     : 'No questions found',
     // with a set picked: how hard the set (and the round) is
-    ...(!byId && set && state.ratings ? [
-      el('span', { class: 'diff-ctx' }, `${set} `, difficultyBadge(state.ratings.sets.get(set), { what: 'set' })),
-      round ? el('span', { class: 'diff-ctx' }, `${roundLabel(round)} `, difficultyBadge(state.ratings.rounds.get(roundKey(set, round)), { what: 'round' })) : null,
+    ...(!byId && set ? [
+      el('span', { class: 'diff-ctx' }, setNodes(set), ' ', difficultyBadge(state.ratings?.sets.get(set), { what: 'set' })),
+      round && state.ratings ? el('span', { class: 'diff-ctx' }, `${roundLabel(round)} `, difficultyBadge(state.ratings.rounds.get(roundKey(set, round)), { what: 'round' })) : null,
+      packetsLink(set),
     ].filter(Boolean) : []));
   $('#db-per').value = String(db.per);
   $('#db-pager-top').replaceChildren(...pagerControls(pages, 'top'));
@@ -666,9 +667,9 @@ function sortQuestions(qs, sort) {
   const by = {
     easy: (a, b) => (a.difficulty ?? 99) - (b.difficulty ?? 99),
     hard: (a, b) => (b.difficulty ?? -1) - (a.difficulty ?? -1),
-    new: (a, b) => year(b) - year(a) || numOrder(a.set, b.set),
-    old: (a, b) => (year(a) || 9999) - (year(b) || 9999) || numOrder(a.set, b.set),
-    set: (a, b) => numOrder(a.set, b.set),
+    new: (a, b) => year(b) - year(a) || compareSets(a.set, b.set),
+    old: (a, b) => (year(a) || 9999) - (year(b) || 9999) || compareSets(a.set, b.set),
+    set: (a, b) => compareSets(a.set, b.set),
     subject: (a, b) => (subj.get(a.subject) ?? 99) - (subj.get(b.subject) ?? 99),
   }[sort];
   if (by) qs.sort(by);   // stable: ties stay in packet order
@@ -733,13 +734,12 @@ function setDiffScale(max) {
 // A card's "Set, Round, #num": a button that shows that round of that set, in order,
 // on the page that holds this question.
 function sourceLink(q) {
-  const text = [q.set, q.round ? roundLabel(q.round) : '', q.num ? `#${q.num}` : ''].filter(Boolean).join(', ');
-  if (!q.set) return el('span', { class: 'src' }, text);
+  if (!q.set) return el('span', { class: 'src' }, sourceNodes(q));
   return el('button', {
     class: 'src src-link', type: 'button',
-    title: q.round ? `Show all of ${q.set}, ${roundLabel(q.round)}` : `Show all of ${q.set}`,
+    title: q.round ? `Show all of ${setName(q.set)}, ${roundLabel(q.round)}` : `Show all of ${setName(q.set)}`,
     onclick: () => showInRound(q),
-  }, text);
+  }, sourceNodes(q));
 }
 
 function showInRound(q) {
@@ -849,7 +849,7 @@ function drawSaved() {
       el('span', { class: 'head' },
         el('span', { class: 'subj' }, q.subject),
         el('span', { class: 'kind' }, `${kindName(q)}, ${q.format === 'mc' ? 'multiple choice' : 'short answer'}`)),
-      el('span', { class: 'where' }, idLabel(q), el('span', { class: 'src' }, [q.set, q.round ? roundLabel(q.round) : '', q.num ? `#${q.num}` : '', `saved ${new Date(b.ts).toLocaleDateString()}`].filter(Boolean).join(', '))),
+      el('span', { class: 'where' }, idLabel(q), el('span', { class: 'src' }, sourceNodes(q, `saved ${new Date(b.ts).toLocaleDateString()}`)), packetsLink(q.set)),
       difficultyBadge(state.byId?.get(q.id)?.difficulty),
       shareButton(q, 'tiny'), reportButton(q, { where: 'saved' }, 'tiny'), starButton(q)),
     q.image ? visualFigure(q) : null,

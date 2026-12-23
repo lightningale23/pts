@@ -6,6 +6,7 @@ import { Bookmarks } from './bookmarks.js';
 import { openReport, wasReported, questionLink } from './report.js';
 import { difficultyBadge, formatDifficulty } from './difficulty.js';
 import { packetAnswer } from './questions.js';
+import { sourceNodes, sourceText, packetsLink } from './sets.js';
 
 const RING = 282.74; // circumference of the timer ring (r = 45)
 
@@ -192,7 +193,7 @@ export class GameView {
     this.stage.dataset.subject = '';
     this.prepareHeader();
     if (!d.announce) this.showHeader('all');
-    $('#q-source').textContent = [m.set, m.round ? (/^\d+$/.test(m.round) ? `Round ${m.round}` : m.round) : '', m.num ? `#${m.num}` : ''].filter(Boolean).join(', ');
+    $('#q-source').replaceChildren(...sourceNodes(m), ...(packetsLink(m.set) ? [' ', packetsLink(m.set)] : []));
     $('#q-diff').hidden = true;   // shown once the question has been read (on_reveal)
     $('#q-source').classList.add('later');   // so is where it's from (in place but invisible, so nothing moves)
     this.qtext.replaceChildren();
@@ -867,7 +868,8 @@ export class GameView {
         packetAnswerLine(q),
         mine.given ? el('p', {}, 'You said: ', el('span', { class: 'ans' }, mine.given)) : null,
         others.length ? el('p', { class: 'meta' }, others.join('; ')) : null,
-        el('p', { class: 'meta' }, [q.subject, q.set, q.round ? (/^\d+$/.test(q.round) ? `Round ${q.round}` : q.round) : '', q.num ? `#${q.num}` : ''].filter(Boolean).join(', '),
+        el('p', { class: 'meta' }, `${q.subject}${sourceText(q) ? ', ' : ''}`, sourceNodes(q),
+          ' ', packetsLink(q.set),
           ' ', difficultyBadge(this.difficultyOf(q)),
           ' ', shareButton(q, 'tiny'),
           ' ', reportButton(q, { given: mine.given, ruled: mine.given ? (mine.result === 'correct' ? 'right' : 'wrong') : '' }, 'tiny'),

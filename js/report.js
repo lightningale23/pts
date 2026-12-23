@@ -5,6 +5,7 @@
 import { $, el, store, NO_AUTOCORRECT } from './util.js';
 import { CONFIG } from './config.js';
 import { plainText } from './text.js';
+import { sourceText } from './sets.js';
 
 const KEY = 'pts.reported.v1';   // { [questionId]: time reported }, so the button can say "Reported"
 
@@ -117,7 +118,7 @@ export function openReport(q, { given = '', ruled = '', where = 'practice', onDo
   });
   const status = el('p', { class: 'report-status', role: 'status' });
   const send = el('button', { class: 'btn primary', type: 'submit' }, 'Send report');
-  const src = [q.set, q.round ? (/^\d+$/.test(q.round) ? `Round ${q.round}` : q.round) : '', q.num ? `#${q.num}` : ''].filter(Boolean).join(', ');
+  const src = sourceText(q);
   form.append(
     el('h2', {}, 'Report a problem'),
     el('p', { class: 'meta' }, `${q.subject || ''} ${q.type === 'bonus' ? 'bonus' : 'toss-up'}${src ? `, ${src}` : ''} (ID ${q.id})`),

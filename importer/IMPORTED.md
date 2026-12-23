@@ -83,7 +83,7 @@ inner folder with the same name. Add a row for every folder you import.
 | 8 (NOHO SCRIM 4-8) | NOHO Scrim |
 | Copy of Copy of Lexington+Makorn - 4.pdf | Discord Winter |
 | Copy of Copy of Round 3 Summer Tournament.pdf | Discord Summer 2019 |
-| Packets (xlsx spreadsheets, tournament unknown) | Packets 2026 |
+| Packets (xlsx spreadsheets) | Packets 2026 (Yale Science Bowl, January 17, 2026: its Packets 1 and 2 are sbreader.org's `yale-2026`; shown on the site as Yale 2026) |
 | Packets (2026 MIT Science Bowl Invitational) | MIT 2026 |
 | NASTI1 [2026] — Packets | NASTI 2026 (from the owner's CSV of the set, checked against the PDFs; the PDFs' text has no spaces, so don't rerun review_queue on this folder; visual bonuses' pictures cut from Semifinals/Finals PDFs by hand) |
 | THUMB Packet Release | THUMB 2025 (Sep 2025; toss-ups only, as released) |
