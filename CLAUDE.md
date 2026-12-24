@@ -78,7 +78,7 @@ entry and once as a reworded commit line):
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
 | `data/questions.csv` | Science Bowl tournament bank (~60.7k questions, ~110 sets) |
-| `data/doe-questions.csv` | Department of Energy rounds (~27.9k, sets named `DOE ...`), unrated, out of games unless turned on (see DOE and practice banks) |
+| `data/doe-questions.csv` | Department of Energy rounds (~27.9k, sets named `DOE ...`), out of games unless turned on (see DOE and practice banks) |
 | `data/practice-questions.csv` | Practice question banks (~24k, sets named `Practice: ...`), out of games unless turned on (see DOE and practice banks) |
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.7k) |
 | `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
@@ -203,9 +203,12 @@ doe/practice bank questions just yet, and make unrated questions just show it wi
   "Only my saved questions" (`extrasAllowed` in `js/questions.js`, both switches). While a switch is off, Settings lists
   facets without those questions (`playFacets` in `js/app.js`). Old settings that had one of their packets ticked get the
   switch on (`fill`, `EXTRA_SETS` in `js/settings.js`: names start `DOE ` / `Practice: `). Tests: `tests/practice-banks.test.js`. A new practice bank goes in this file with a `Practice: ` name.
+- **Both are rated** (owner, 2026-12-24, like the tournament bank: 3 Haiku + Sonnet; ~47,800 questions, roughly a fifth of a week of the
+  owner's plan, ~2 hours of running). Median DOE HS 1.3, DOE MS 0.9, practice ~1.5 (tournament HS 2.1). `averages` measures them
+  against the tournament sets (`q.doe`/`q.practice` stay out of the yardstick), so those don't move.
 - **Unrated questions show a gray NR**, "Not rated" on hover (owner, 2026-12-23; no model estimate on the site any more):
-  `q.difficulty` is null once the ratings have loaded (`applyStored`; undefined before that = no badge), sets and rounds with none rated show NR too; left out by the Difficulty slider, last when sorting by difficulty. `batch_api.mjs` skips
-  both files except practice questions already rated; to rate them later run the rating tools with `PTS_RATE_UNRATED=1`.
+  `q.difficulty` is null once the ratings have loaded (`applyStored`; undefined before that = no badge), sets and rounds with none rated show NR too; left out by the Difficulty slider, last when sorting by difficulty. Now only new
+  imports, and 5 visual bonuses still under General Science (`ahp469` `a0q0sr` `9mbejr` `x9irgy` `1ybqthg`), which the site hides.
 
 ## Visual bonuses
 
@@ -294,7 +297,12 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   0.6–0.8 all ~0.858). SB median 2.0, 99th percentile 6.6, max 11.5; OSB median 1.7 (2026-12-23). RUBRIC.md → v4. The API route
   is also there (`rate --strong`, `validate --model`). New imports (owner, 2026-11-29: all on the subscription, no API):
   `rate_cc.mjs --model haiku` (the 3 Haiku passes through `claude -p`, into `api-v3/` as `cc-haiku-*.txt`), then
-  `rate_cc.mjs --model sonnet`, then `batch_api.mjs export` (`--parallel 16` took ~4,000 questions in ~15 minutes).
+  `rate_cc.mjs --model sonnet`, then `batch_api.mjs export` (4,000 questions take ~8 minutes with Haiku at `--parallel 24` and Sonnet at 4 side by side).
+  **The versions are pinned** in `rate_cc.mjs` (`VERSION`): the plain name `sonnet` had moved to a newer version that rates the same
+  questions 0.7 lower, so ~5,600 questions (2026-11-29/30, 12-23) came out ~0.3 too easy until they were redone on 2026-12-24. Before
+  changing one, rate ~240 old questions with it and compare; the "hidden checks" bias a run prints should be about −0.4 (Sonnet) / −0.45 (Haiku).
+  Long runs: `--ids FILE`, `--until TIME`, `--wait 3`; do blocks of ~4,000 and commit each (the cloud container sleeps when idle and
+  kills the run). `claude -p --output-format stream-json --verbose` prints a `rate_limit_event` with the session and week used.
 - **Difficulty grid (owner, 2026-11-24; replaced the 80-question blind rating page of 2026-11-22):** `rate.html`
   (unlinked, no password, noindex; not in sw.js) loads both banks and `data/difficulty.csv` and shows a grid: rows every
   0.25 of stored rating (`STEP`, 0.00 up to the highest bin), columns the subjects (SB 6, OSB 7; SB/OSB toggle), one random

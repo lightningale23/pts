@@ -151,6 +151,13 @@ neighbours each pass; `v3` batches in `v2/api-v3/`). Cost about $11.
   `v2/.api-key`), `status`, `collect`, `export`. Until then the site shows no number for them (since
   2026-12-23; it used the fallback model's before: `js/difficulty.js` MODEL, `features.mjs` labels = `data/difficulty.csv`: held-out Spearman 0.61).
 
+### DOE and practice banks (2026-12-24)
+
+47,830 questions with the v4 method through `rate_cc.mjs` (3 Haiku passes + Sonnet; ≈ $57 at API prices, 5-minute prompt cache).
+Checked first: 1 Haiku pass + Sonnet would agree with the v2 raters at 0.853 (3 passes: 0.858), Sonnet alone 0.845; the owner kept 3.
+The `sonnet` alias had moved to a newer version: on 240 questions from November it rated 0.67 lower (the version used then: +0.11), so
+the versions are pinned and the 5,594 questions it had rated (2026-11-29/30, 12-23) were redone (+0.33 on average).
+
 ### v4: a stronger model on top (2026-11-24, what the site uses)
 
 Haiku's three passes agree with each other at 0.95 but with the 7,231 v2 rater ratings only at 0.80, so its mistakes

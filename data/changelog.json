@@ -2,6 +2,7 @@
   {
     "date": "2026-12-24",
     "items": [
+      "Department of Energy and practice bank questions (about 48,000) now have difficulty numbers like the rest, so you can sort and filter them by difficulty too. About 5,600 newer tournament questions (Carmel, Lexington 2016, Mitosisphere and MOOSE MS among them) had come out a little too easy and moved up by about 0.3.",
       "About 4,000 questions now show their math properly typeset (½, √, π, x², H₂O, reaction arrows) instead of as plain or broken text, and Listen mode says more of it (≤, ±, ÷, more Greek letters). Answers to math and chemistry questions are easier to type: pi/3, 5pi/3 or 1 +- sqrt(3) or H2O all count, and leaving out the π no longer does (2 isn't 2π)."
     ]
   },
@@ -11,7 +12,7 @@
       "Set names now show the tournament's number and the year it was held. Anything we added is in blue, like the 2025 in BASH 2025 or the 2 in AVES 2 2026. A few years were wrong and are fixed (DASONI 2 was 2026, the first MOSFET was 2020, the first BTHS was 2024), and Packets 2026 is now called Yale 2026. Most sets also link to their packets: press Packets ↗ next to a question's set, or ↗ in the settings' packet list.",
       "About 52,000 new questions. New tournament sets: Carmel 2017 to 2020 with their tryout packets, Lexington 2016, Mitosisphere 2026 (all biology) and MOOSE MS 2026. Official Department of Energy rounds: the 17 high school and 16 middle school sample sets and old regionals (sets starting with DOE). Two big practice question banks, Mira Loma and scibowl.com. Also about 170 NOSB sample questions and about 95 questions earlier imports had missed.",
       "Department of Energy questions (sets starting with DOE) and the four practice question banks (sets starting with Practice:) are only on the Questions page. To hear them in solo practice or a room, tick them on the settings' Questions tab.",
-      "Questions that haven't been rated yet (Department of Energy rounds and most practice banks) show NR (not rated) instead of an estimated difficulty.",
+      "Questions that haven't been rated yet show NR (not rated) instead of an estimated difficulty.",
       "Fractions typed or printed as one character (½, 3½) are read as numbers, so ½, 1/2 and 0.5 all match."
     ]
   },
