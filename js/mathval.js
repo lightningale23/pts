@@ -23,7 +23,8 @@ export function toPlainMath(src, keepCase = false) {
   s = s.replace(/\\?\$/g, ' ')
     .replace(/\\(left|right|displaystyle|,|;|!|quad)/g, '')
     .replace(/\\text\{([^{}]*)\}/g, '$1')
-    .replace(/\\mathrm\{([^{}]*)\}/g, '$1');
+    .replace(/\\math(?:rm|bf|it)\{([^{}]*)\}/g, '$1')
+    .replace(/~/g, ' ');
   // \frac{a}{b} and \sqrt[n]{x} / \sqrt{x}, innermost first
   for (let i = 0; i < 6; i++) {
     const before = s;

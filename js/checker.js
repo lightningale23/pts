@@ -1,5 +1,5 @@
 import { evaluateLoose, roundsTo, sameExpression, greekToNames, mathSteps } from './mathval.js';
-import { listLabels, isOrderingQuestion } from './text.js';
+import { listLabels, isOrderingQuestion, plainMath, MATH_SPLIT } from './text.js';
 
 // Answer checking for Science Bowl answers.
 // Handles: multiple-choice letters or option text, ACCEPT / DO NOT ACCEPT notes,
@@ -16,14 +16,16 @@ const plainFractions = s => s.replace(/(\d+)?([½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛
 });
 
 export function normalize(s) {
-  return greekToNames(plainFractions(String(s ?? '')).replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ\b|\\circ\b|\\degree\b/g, '°'))   // $60^{\circ}$ = 60°
+  return greekToNames(plainFractions(String(s ?? '').replace(/∆/g, 'Δ').replace(/µ/g, 'μ')).replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ\b|\\circ\b|\\degree\b/g, '°'))   // $60^{\circ}$ = 60°
     .toLowerCase()
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/\\?\$/g, ' ')
     .replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/²/g, '^2').replace(/³/g, '^3').replace(/±/g, '+-')
     .replace(/(^|\s)([a-z])\*(?=\s|$)/g, '$1$2 star')  // "Sagittarius A*" is not "Sagittarius A"
-    .replace(/\\(times|cdot)/g, ' x ')
+    .replace(/\\(times|cdot)/g, ' x ').replace(/\\pm(?![a-z])|\+\/-/g, '+-')
+    .replace(/[₀-₉]/g, c => c.charCodeAt(0) - 0x2080)
     .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')   // thousands separators
+    .replace(/<?[-−–]+>|<?=>/g, ' ')            // a typed arrow is the key's → (dropped below)
     .replace(/[−–—]/g, '-')
     .replace(/[×]/g, 'x')
     .replace(/[^a-z0-9.\-+/^% ]/g, ' ')
@@ -81,9 +83,22 @@ const splitList = s => String(s).split(/\s*[;|]\s*/)
   .flatMap(part => (NUMBER_LIST.test(part.trim()) ? [part] : splitCommas(part)))
   .map(x => x.trim()).filter(Boolean);
 
-// The [3] in "\\sqrt[3]{2}" is part of the math, not a note: hidden while notes are taken out.
-export const hideRoots = s => String(s || '').replace(/\\sqrt\[([^\]]*)\]/g, '\\sqrt\u0003$1\u0004');
-export const showRoots = s => String(s).replace(/\u0003/g, '[').replace(/\u0004/g, ']');
+// Brackets inside $...$ ("$\\sqrt[3]{2}$", the interval "$[-8, -5]$") are part of the math, not a note:
+// hidden while notes are taken out.
+const hideBrackets = m => m.replace(/\[/g, '\u0003').replace(/\]/g, '\u0004');
+export const hideRoots = s => String(s || '').split(MATH_SPLIT).map((p, i) => (i % 2 ? hideBrackets(p) : p)).join('')
+  .replace(/\\sqrt\[([^\]]*)\]/g, '\\sqrt\u0003$1\u0004');
+export const showRoots = s => String(s).replace(/\u0003/g, '[').replace(/\u0004/g, ']').replace(/\u0005/g, '(').replace(/\u0006/g, ')');
+
+// A key's LaTeX the way a player types it: "$\\frac{\\pi}{3}$, $\\frac{5\\pi}{3}$" → "π/3, 5π/3", "$\\pm 5$" → "±5".
+// (With hide, the math's own parentheses aren't taken for optional text either.)
+const typedForm = (s, hide = false) => String(s || '').split(MATH_SPLIT)
+  .map((p, i) => {
+    if (!(i % 2)) return p;
+    const t = plainMath(p.slice(1, -1));
+    return hide ? hideBrackets(t).replace(/\(/g, '\u0005').replace(/\)/g, '\u0006') : t;
+  }).join('');
+const hasMath = s => /(?<!\\)\$[^$]*[^$\\]\$/.test(String(s || ''));
 
 export const FUNCTION_BEFORE = /\b(?:ln|log\d*|exp|sqrt|cbrt|a?sinh?|a?cosh?|a?tanh?|arc(?:sin|cos|tan|sec|csc|cot)|sec|csc|cot)\s*$/i;
 
@@ -103,7 +118,17 @@ function slashForms(a) {
 }
 
 // Pull ACCEPT / DO NOT ACCEPT notes out of an answer line and expand optional parts.
+// `typed` holds the alternates that are only there as the typed form of a LaTeX key (typedForm).
 export function parseAnswerSpec(answer, acceptField = '', rejectField = '') {
+  const spec = readSpec(answer, acceptField, rejectField);
+  spec.typed = new Set();
+  if (![answer, acceptField, rejectField].some(hasMath)) return spec;
+  const plain = readSpec(...[answer, acceptField, rejectField].map(f => typedForm(f, true)));
+  for (const a of plain.alts) if (!spec.alts.includes(a)) { spec.alts.push(a); spec.typed.add(a); }
+  spec.rejects = [...new Set([...spec.rejects, ...plain.rejects])];
+  return spec;
+}
+function readSpec(answer, acceptField, rejectField) {
   let main = hideRoots(answer);
   const alts = [];
   const rejects = [];
@@ -195,6 +220,7 @@ function numberList(s, allowSplit = false, keepOrder = false, roman = false) {
 // Questions whose answer is a sequence rather than a set.
 const isOrdering = q => /\b(sequence|chronological|in (increasing|decreasing))\b/i.test(q.question || '') || isOrderingQuestion(q.question);
 
+const signsOf = t => squash(t).replace(/[^+-]/g, '');
 function textMatch(given, alt) {
   if (!given || !alt) return 0;
   if (given === alt || squash(given) === squash(alt)) return 1;
@@ -432,13 +458,15 @@ function checkWhole(q, givenRaw) {
   const unitLike = r => /^[a-z /%.]+$/.test(r);
   if (gNum && !numberList(given)?.slice(1).length) {
     for (const alt of spec.alts) {
+      if (spec.typed.has(alt)) continue;                     // "3√x" isn't the number 3 with a unit
       const aNum = parseNumber(alt);
       if (!aNum || !numbersMatch(gNum, aNum)) continue;
       const gR = gNum.rest, aR = aNum.rest;
       const isExpr = /^[a-z]\s*\^/.test(aR) || /^[xyz](\b|$)/.test(aR); // "x^2", "x squared"
       // A bare number is fine when the key only adds units ("9.8" for 9.8 m/s^2), not when the
       // key goes on with more numbers ("1" for "1,3-diazole" or the vector "(1,1,-1)").
-      const unitsOnly = r => !r || (/^[a-z%/°]/.test(r) && !/(^|\s)-?\d/.test(r.replace(/\^-?\d+/g, '')));
+      // (nor when it goes on with more math: "32" isn't 32π³, "5" isn't 5h/7)
+      const unitsOnly = r => !r || (/^[a-z%/°]/.test(r) && !/(^|[\s/])-?\d/.test(r.replace(/\^-?\d+/g, '')) && !/\b(pi|sqrt|frac|ln|log|sin|cos|tan)\b/.test(r));
       const ok = !gR ? !isExpr && unitsOnly(aR)
         : !aR ? unitLike(gR)
         : squash(gR) === squash(aR) || (unitLike(gR) && unitLike(aR));
@@ -454,6 +482,7 @@ function checkWhole(q, givenRaw) {
   // The value has to be worked out, though: an answer with more operations left in it than the
   // key, give or take one, isn't simplified ("1/sqrt(1-49/25^2)" for 25/24; "1/2 √3" for √3/2 is fine).
   const gVal = looksLikeList ? null : evaluateLoose(typed);
+  const differs = new Set();
   let unsimplified = false;
   if (gVal != null) {
     const gSteps = mathSteps(typed);
@@ -465,13 +494,13 @@ function checkWhole(q, givenRaw) {
       const aSteps = mathSteps(keyed);
       if (exact && gSteps != null && aSteps != null && gSteps > aSteps + 1) { unsimplified = true; continue; }
       if (exact || rounded) return { correct: true, reason: 'equal value', score: 1 };
+      if (hasMath(keyed)) differs.add(squash(normalize(typedForm(keyed))));     // "1+√5/2" isn't (1+√5)/2
     }
   }
 
   // Expressions with variables: "1/4 omega" for ω/4, "1/2 mv^2" for ½mv². A keyed form that is
   // the same kind of expression but a different one ("ω/2" for ω/4, "M/m" for m/M) can't be
   // matched as a typo below.
-  const differs = new Set();
   if (!looksLikeList) {
     for (const keyed of rawAlternatives(q)) {
       // "$18v$ (3 root 6 over 2 v)": the expression, or the gloss in parentheses
@@ -479,7 +508,7 @@ function checkWhole(q, givenRaw) {
       const forms = gloss ? [keyed, gloss[1], gloss[2]] : [keyed];
       const results = forms.map(f => sameExpression(typed, f));
       if (results.includes(true)) return { correct: true, reason: 'equal value', score: 1 };
-      if (results.includes(false)) differs.add(squash(normalize(keyed)));
+      if (results.includes(false)) for (const f of [keyed, typedForm(keyed)]) differs.add(squash(normalize(f)));
     }
   }
 
@@ -491,7 +520,8 @@ function checkWhole(q, givenRaw) {
     // A near miss that is really another term ("troposphere" for STRATOSPHERE) isn't a typo,
     // and neither is one with different numbers or signs in it ("2sqrt2" for √2, "x^3" for x^2,
     // "ln x" for -ln x).
-    if (sc < 1 && sc >= threshold(squash(alt).length) && (isOtherTerm(given, alt) || digitsOf(given) !== digitsOf(alt) || minusSigns(given) !== minusSigns(alt))) {
+    // (A LaTeX key's + and - all count: "Ca^2-" isn't Ca²⁺, "1 + √3" isn't 1 ± √3.)
+    if (sc < 1 && sc >= threshold(squash(alt).length) && (spec.typed.has(alt) && signsOf(given) !== signsOf(alt) || isOtherTerm(given, alt) || digitsOf(given) !== digitsOf(alt) || minusSigns(given) !== minusSigns(alt))) {
       best = Math.max(best, sc); continue;
     }
     if (sc >= threshold(squash(alt).length)) return { correct: true, reason: sc === 1 ? 'exact' : 'close spelling', score: sc };
@@ -525,7 +555,8 @@ function checkMultipleChoice(q, given, spec) {
   // Pronunciation guides in an option ("Methionine (muh-THY-uh-neen)", "Flow cytometry [sigh-TAW-muh-tree]")
   // aren't part of the answer, and the key's own wording of the answer counts too.
   const guideless = t => String(t || '').replace(/\[[^\]]*\]/g, ' ').replace(/\((?:read:?|pronounced:?)?\s*[A-Za-z'’]+(?:[-\s][A-Za-z'’]+)*-[A-Za-z'’-]+\)/g, ' ');
-  const texts = [correctText, guideless(correctText), q.answerText, guideless(q.answerText)].filter(Boolean);
+  const texts = [correctText, guideless(correctText), q.answerText, guideless(q.answerText)].filter(Boolean)
+    .flatMap(t => (hasMath(t) ? [t, typedForm(t)] : [t]));
   // (the typed answer arrives normalized, so compare normalized forms too: "$\frac{3}{5}$")
   const forms = [...new Set([...texts.map(exactForm), ...texts.map(t => exactForm(normalize(t)))])].filter(Boolean);
   const sameAsCorrect = text => {

@@ -44,3 +44,9 @@ test('a minus sign after the answer letter stays (report #40: "Z) -2" was shown 
     assert.equal(bad.length, 0, `${file}: ${bad.map(q => q.id).join(' ')}`);
   }
 });
+
+test('no \\ce{...} in the banks: the site\'s KaTeX has no mhchem, so it would show as an error', () => {
+  for (const f of ['questions', 'doe-questions', 'practice-questions', 'osb-questions', 'visual-bonuses', 'secret-questions']) {
+    assert.ok(!readFileSync(new URL(`../data/${f}.csv`, import.meta.url), 'utf8').includes('\\ce{'), f);
+  }
+});

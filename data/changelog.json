@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-24",
+    "items": [
+      "About 4,000 questions now show their math properly typeset (½, √, π, x², H₂O, reaction arrows) instead of as plain or broken text, and Listen mode says more of it (≤, ±, ÷, more Greek letters). Answers to math and chemistry questions are easier to type: pi/3, 5pi/3 or 1 +- sqrt(3) or H2O all count, and leaving out the π no longer does (2 isn't 2π)."
+    ]
+  },
+  {
     "date": "2026-12-23",
     "items": [
       "Set names now show the tournament's number and the year it was held. Anything we added is in blue, like the 2025 in BASH 2025 or the 2 in AVES 2 2026. A few years were wrong and are fixed (DASONI 2 was 2026, the first MOSFET was 2020, the first BTHS was 2024), and Packets 2026 is now called Yale 2026. Most sets also link to their packets: press Packets ↗ next to a question's set, or ↗ in the settings' packet list.",

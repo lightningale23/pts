@@ -289,6 +289,9 @@ export function plainMath(src) {
       i = j;
     } else if (c === '{' || c === '}') {
       i++;
+    } else if (c === '~') {                              // "0.5~\text{N}": a space
+      out += ' ';
+      i++;
     } else {
       out += c;
       i++;
@@ -305,7 +308,13 @@ export function plainText(text) {
 }
 
 // ── Text to speech ──────────────────────────────────────────────────────
-const GREEK = ['alpha', 'beta', 'gamma', 'delta', 'epsilon', 'theta', 'lambda', 'mu', 'nu', 'pi', 'rho', 'sigma', 'tau', 'phi', 'omega', 'Delta', 'Omega', 'Sigma', 'Phi'];
+const GREEK = ['alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta', 'theta', 'iota', 'kappa', 'lambda', 'mu', 'nu', 'xi', 'pi', 'rho', 'sigma', 'tau', 'upsilon', 'phi', 'chi', 'psi', 'omega',
+  'Gamma', 'Delta', 'Theta', 'Lambda', 'Xi', 'Pi', 'Sigma', 'Phi', 'Psi', 'Omega'];
+// Symbols with a word of their own; any other command left at the end is skipped.
+const SAY_SYMBOL = {
+  div: 'divided by', approx: 'approximately', rightleftharpoons: 'in equilibrium with', leftrightarrow: 'in equilibrium with',
+  partial: 'partial', nabla: 'del', in: 'in', propto: 'proportional to', max: 'max', min: 'min',
+};
 
 // LaTeX structures read as words, with nested braces handled: fractions, roots, integrals,
 // sums, limits, binomials, accents. What's left (powers, subscripts, symbols) is read below.
@@ -366,6 +375,8 @@ function sayStructure(s, chem) {
     else if (/^(cdots|ldots|dots)$/.test(name)) out += ' and so on ';
     else if (/^(to|rightarrow)$/.test(name)) out += chem ? ' yields ' : ' to ';
     else if (name === 'prime') out += ' prime ';
+    else if (name === 'equiv') out += chem ? ' triple bond ' : ' is congruent to ';
+    else if (Object.hasOwn(SAY_SYMBOL, name)) out += ` ${SAY_SYMBOL[name]} `;
     else out += cmd[0];                                   // \pi, \times, \le ...: read below
     i = j;
   }
@@ -374,7 +385,8 @@ function sayStructure(s, chem) {
 
 // How a math expression should sound: "$3x^2$" → "3 x squared", "$\frac{1}{2}$" → "1 over 2".
 export function speakMath(src) {
-  let m = String(src).replace(/^\$|\$$/g, '');
+  let m = String(src).replace(/^\$|\$$/g, '').replace(/~|\\[{} ]/g, ' ').replace(/\\%/g, '%')   // "5~\text{N}", "\{1, 2\}"
+    .replace(/\\var(epsilon|theta|phi|rho|sigma|pi|kappa)\b/g, '\\$1');
   m = sayStructure(sayDegreesAndCharges(m), /\\(text|mathrm)\{/.test(m) || /→/.test(m))
     .replace(/'/g, ' prime ')
     .replace(/→/g, ' yields ');
@@ -384,7 +396,7 @@ export function speakMath(src) {
     .replace(/\^\{([^{}]*)\}/g, ' to the $1 ')
     .replace(/\^(-?\w+)/g, ' to the $1 ')
     .replace(/_\{([^{}]*)\}/g, ' $1 ')
-    .replace(/_(\w)/g, ' $1 ')
+    .replace(/_\s*(\w)/g, ' $1 ')
     .replace(/\\(times|cdot)/g, ' times ')
     .replace(/\\(le|leq)\b/g, ' less than or equal to ')
     .replace(/\\(ge|geq)\b/g, ' greater than or equal to ')
@@ -392,7 +404,7 @@ export function speakMath(src) {
     .replace(/\\infty/g, ' infinity ')
     .replace(new RegExp(`\\\\(${GREEK.join('|')})\\b`, 'g'), ' $1 ')
     .replace(/\\[a-zA-Z]+/g, ' ')
-    .replace(/[{}]/g, ' ')
+    .replace(/[{}_]/g, ' ')
     .replace(/=/g, ' equals ')
     .replace(/\+/g, ' plus ')
     .replace(/(\s|^)-(?=\s*\d|\s*[a-z])/gi, '$1 minus ')

@@ -222,3 +222,11 @@ test('list labels and Roman numerals are said as numbers (report #23)', () => {
   assert.equal(say('quadruples: I) (3, 4, 12, 13) II) (6, 10, 15, 17)'), 'quadruples: one, (3, 4, 12, 13) two, (6, 10, 15, 17)');
   assert.equal(say('$x^{y}$ + $y^{x}$ = 4. What is x?').endsWith('= 4. What is x?'), true);
 });
+
+test('LaTeX symbols have words, and spacing commands are silent', () => {
+  assert.equal(say('$\\text{N}_{2}\\text{O}_{4} \\rightleftharpoons 2\\text{NO}_{2}$'), 'N 2 O 4 in equilibrium with 2 NO 2');
+  assert.equal(say('$2\\text{H}_{2} + \\text{O}_{2} \\to 2\\text{H}_{2}\\text{O}$'), '2 H 2 plus O 2 yields 2 H 2 O');
+  assert.equal(say('$6 \\div 3$'), '6 divided by 3');
+  assert.equal(say('$5~\\text{N}$ and $\\{1, 2\\}$'), '5 N and 1, 2');
+  assert.equal(say('$\\psi$ and $\\eta$'), 'psi and eta');
+});

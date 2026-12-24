@@ -437,3 +437,28 @@ test('fractions typed or printed as one character (½, 3½)', () => {
   for (const [key, given] of [['½', '1/2'], ['½', '0.5'], ['½', '½'], ['1/2', '½'], ['3.5', '3½'], ['2¾', '11/4'], ['¼ cup', '1/4 cup']]) assert.equal(checkAnswer(q(key), given).correct, true, `${key} <- ${given}`);
   assert.equal(checkAnswer(q('½'), '2').correct, false);
 });
+
+test('a LaTeX key takes the answer the way a player types it', () => {
+  ok(sa('$\\frac{\\pi}{3}$, $\\frac{5\\pi}{3}$'), 'pi/3, 5pi/3');
+  ok(sa('$\\pm 5$'), '+-5'); ok(sa('$\\pm 5$'), '±5'); ok(sa('$\\pm 5$'), '+/- 5');
+  ok(sa('$1 \\pm \\sqrt{3}$'), '1 +- sqrt(3)'); no(sa('$1 \\pm \\sqrt{3}$'), '1 + sqrt(3)');
+  ok(sa('$x = \\frac{27}{10}$'), 'x = 27/10');
+  ok(sa('$-8, \\frac{1}{5}, 0$'), '-8, 1/5, 0'); no(sa('$-8, \\frac{1}{5}, 0$'), '8, 1/5, 0');
+  ok(sa('$\\frac{3\\pi}{8}$ AND $67.5^\\circ$'), '3pi/8 and 67.5');
+  ok(sa('$[-8, -5]$'), '[-8, -5]'); no(sa('$[-8, -5]$'), '[-8, 5]');   // math brackets aren't a reading guide
+  ok(sa('$18\\mathbf{i} + 11\\mathbf{j}$'), '18i + 11j');
+  const q = normalizeRow({ question: 'Q?', type: 'tossup', subject: 'Physics', w: '$5.0\\text{ m/s}^2$', x: '$0~\\text{V/m}$', y: '1', z: '2', answer: 'W) $5.0\\text{ m/s}^2$' });
+  ok(q, '5.0 m/s^2'); no(q, '0 V/m');
+});
+
+test('formulas and ion charges against LaTeX keys', () => {
+  ok(sa('$\\text{H}_{2}\\text{O}$'), 'H2O'); ok(sa('H₂O'), 'H2O');
+  ok(sa('$\\text{Ca}^{2+}$'), 'Ca2+'); no(sa('$\\text{Ca}^{2+}$'), 'Ca^2-');
+  ok(sa('$2\\text{H}_{2} + \\text{O}_{2} \\to 2\\text{H}_{2}\\text{O}$'), '2H2 + O2 -> 2H2O');
+});
+
+test('a number is not a number times π or a root', () => {
+  no(sa('$2\\pi$'), '2'); no(sa('2π'), '2'); no(sa('$32\\pi^3$'), '32'); ok(sa('$2\\pi$'), '2pi');
+  no(sa('$-2 \\pm i$'), '-2'); no(sa('$3\\sqrt{x}$'), '3'); no(sa('$\\frac{1+\\sqrt{5}}{2}$'), '1+sqrt5/2');
+  ok(sa('9.8 m/s^2'), '9.8');
+});

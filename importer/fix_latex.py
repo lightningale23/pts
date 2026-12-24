@@ -11,6 +11,8 @@ merge_into_bank.py runs it on new rows. What it does, in question, choices, answ
     a stacked charge read as a fraction (\\frac{2-}{2}) becomes _{2}^{2-}, x^{'} becomes x',
     ^{o} after a number becomes ^{\\circ}, a superscript split in two (10^{1}^{6}) is joined,
     4.6x10^{5} gets \\times, and empty _{} / ^{} are dropped
+  - mhchem's \\ce{H2O} (the site's KaTeX doesn't load it, so it shows as an error) becomes
+    \\text{H}_{2}\\text{O}, with -> and <=> as \\to and \\rightleftharpoons
   - "20 $^{o}$C" becomes "$20^{\\circ}$C", and a script cut off from what it belongs to
     ("HA $^{-}$", "10 $^{-8}$") is put back next to it
 
@@ -59,8 +61,77 @@ def escape_currency(s):
         out += s[i:k + 1]; i = k + 1
 
 
+def braced(s, i):
+    """s[i] is '{': (what's inside, the index after its '}')"""
+    d = 0
+    for j in range(i, len(s)):
+        d += (s[j] == '{') - (s[j] == '}')
+        if d == 0:
+            return s[i + 1:j], j + 1
+    return s[i + 1:], len(s)
+
+
+CE_TOKEN = re.compile(r"""
+    (?P<rev>\s*(?:<=>|\\rightleftharpoons(?![a-zA-Z]))\s*)
+  | (?P<to>\s*(?:->|\\(?:rightarrow|to)(?![a-zA-Z]))\s*)
+  | (?P<dot>\s*\\cdot(?![a-zA-Z])\s*|\s+\.\s+|(?<=\d)\.(?=\d*[A-Z]))
+  | (?P<op>\s+[+=]\s+|=)
+  | (?P<script>[_^]\{)
+  | (?P<sup>\^(?:\d+[+-]?|[+-]))
+  | (?P<sub>_\w)
+  | (?P<num>\d+(?:\.\d+)?(?:/\d+)?)
+  | (?P<cmd>\\[a-zA-Z]+)
+  | (?P<charge>[+-](?=$|\s|\())
+  | (?P<text>[A-Za-z()\[\]:]+(?:(?:-|\s)(?=[A-Za-z])[A-Za-z()\[\]]+)*|-)
+  | (?P<star>\*)
+  | (?P<space>\s+)
+""", re.X)
+
+
+def chemistry(c):
+    """What's inside \\ce{...} as plain LaTeX: "2H2O(l)" -> "2\\text{H}_{2}\\text{O(l)}"."""
+    out, i, prev = '', 0, None                                          # prev: kind of the last piece
+    while i < len(c):
+        m = CE_TOKEN.match(c, i)
+        if m and m.lastgroup == 'num' and prev in ('text', 'sub'):       # "SnCl2.6H2O": a 2, not a 2.6
+            m = re.compile('(?P<num>\\d+)').match(c, i)
+        if not m:
+            raise ValueError(f'\\ce: cannot read {c[i:]!r} in {c!r}')
+        kind, t, i = m.lastgroup, m.group(), m.end()
+        formula = prev in ('text', 'sub')                               # right after an element or a )
+        if kind == 'rev': out += r' \rightleftharpoons '
+        elif kind == 'to': out += r' \to '
+        elif kind == 'dot': out += r' \cdot '
+        elif kind == 'op': out += f' {t.strip()} ' if t.strip() != t or not formula else '='
+        elif kind == 'script':
+            inner, i = braced(c, m.end() - 1)
+            if re.search('[A-Za-z]', inner) and '\\' not in inner: inner = f'\\text{{{inner}}}'
+            if t[0] == '_' and prev == 'sup': out += inner                  # "Ba^2+_{(aq)}": no double script
+            else: out += f'{t[0]}{{{inner}}}'
+            kind = 'sub' if t[0] == '_' else 'sup'
+        elif kind in ('sup', 'sub'): out += f'{t[0]}{{{t[1:]}}}'
+        elif kind == 'num' and formula: out += f'_{{{t}}}'; kind = 'sub'
+        elif kind == 'charge' and prev in ('text', 'sub', 'sup'): out += f'^{{{t}}}'
+        elif kind == 'star': out += '^{*}'
+        elif kind == 'text': out += f'\\text{{{t}}}'
+        elif kind == 'space':
+            # a coefficient's space goes ("2 H2O"); "Cl^- (aq)" and "1s^2 2s^2" keep theirs
+            if out and prev != 'num' and c[i:].strip(): out += r'\ '
+        else: out += t
+        prev = kind
+    return re.sub(r'\s+', ' ', out).strip()
+
+
+def fix_ce(e):
+    while (i := e.find('\\ce{')) >= 0:
+        inner, j = braced(e, i + 3)
+        e = e[:i] + chemistry(inner) + e[j:]
+    return e
+
+
 def fix_math(e):
     """e is what's inside $...$"""
+    e = fix_ce(e)
     for k, v in UNI.items():
         e = e.replace(k, v)
     e = re.sub(r'(\\[a-zA-Z]+) (?=[}_^)\]{,.]|$)', r'\1', e)          # "\mu }" -> "\mu}"

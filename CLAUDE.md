@@ -135,7 +135,11 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   `\$` ("costs \$5"); a bare `$` pair would turn the text between into math. Math written right
   against a word ("N$_{2}$", "[A]$^{2}$") is shown attached to it (the `glue` token flag in `js/text.js`).
   Listen mode reads LaTeX structures as words (`sayStructure`: fractions, roots, limits, integrals,
-  sums, binomials); keep new LaTeX within what KaTeX 0.16 renders.
+  sums, binomials); keep new LaTeX within what KaTeX 0.16 renders **without mhchem** (not loaded): formulas are
+  `$\text{H}_{2}\text{O}$`, arrows `\to` / `\rightleftharpoons`, never `\ce{...}` (`fix_latex.py` converts it; a test checks).
+  2026-12-24: ~4,000 rows' Unicode math was rewritten as LaTeX (PR #72 by ovo-amo, AI-drafted; its `\ce`, reading guides
+  and `1hk4p6n` were fixed here). Check such rewrites with the site's own checker and voice, not only KaTeX: keep
+  reading guides plain text, and close `$` before a `;` in `accept`.
 - `importer/fix_latex.py BANK [--write]` repairs reader LaTeX it can recognize (dollar amounts,
   unicode in math, split superscripts, charges cut off from formulas, Greek look-alike capitals);
   imports run it. Math a reader flattened (`x6-64`, bounds turned into a `\frac`, a √ that moved)
@@ -351,6 +355,9 @@ has a Subcategory dropdown.
   on case; subscripts stay part of variable names. A mismatch against one alternate blocks
   fuzzy matching against that alternate only.
 - Degree signs in LaTeX are understood (`60` = `$60^{\circ}$`).
+- A key with LaTeX is also read as a player would type it (`typedForm` in `js/checker.js`: "$\frac{\pi}{3}$, $\pm 5$" → "π/3, ±5");
+  those extra alternates (`spec.typed`) need the same + and - signs and never count as "number + unit". Brackets inside
+  `$...$` are math, not a guide (`hideRoots`). "2" isn't 2π (it used to be: π looked like a unit).
 - On a question about an integral the constant of integration is optional both ways (`constantForms` in `js/checker.js`,
   report #70): "x ln x - x" for "x*ln(x) - x + C", "-ln(cos x) + C" for "-ln(cos(x))", unless the packet's DO NOT ACCEPT
   has the form without it (Lexington 2021 `cgfpgv`, `1s9za1m`). A function written against its variables reads as one
@@ -927,7 +934,7 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   theory and statistics, Fermi estimation questions. A re-import of those sets would put the 50 back in the bank: move them again.
 - A set the owner sends as a CSV in the bank's columns (+ `image`, NASTI 2026): check it against the PDFs, then
   `merge_into_bank.py` the rows without an image and add the visual ones by hand (Known issues). Such CSVs write
-  formulas as `\ce{...}` (mhchem, which the site's KaTeX doesn't load: convert to `$\text{H}_{2}\text{O}$`, `\to`)
+  formulas as `\ce{...}` (mhchem, which the site's KaTeX doesn't load: `fix_latex.py` converts it)
   and orderings as `231` (write `2, 3, 1`).
 - `.ibp` packets (LOST3, LOST3 MS, TOMB, NCB2) are plain text: `TOSSUP 3 | Math / Algebra | Phrase` (subject = the part
   before the slash), then the question, `CHOICES:`, `ANSWER:`, `ACCEPT:`, `DO NOT ACCEPT:`, and sometimes `IMAGE: <url>` (the
