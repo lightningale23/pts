@@ -168,10 +168,11 @@ other color if it's added). also have them link to the packets if possible".
 - Anything added or corrected is blue on the page (`.set-added`, `--added`), no parentheses (owner, 2026-12-23: "just keep the
   colors"). The table marks that part with parentheses ("AVES (2) 2026"), which `setName`/`setNodes` strip.
   Exception: Packets 2026 shows as "Yale 2026".
-- Numbers only where the tournament counts itself (AVES 2, NSI2, BTHS 3...) or the order is certain (CSBL). Yearly ones
+- Numbers only where the tournament counts itself (AVES 2, NSI2, BTHS 3...) or the owner says so. Yearly ones
   (MIT, Stanford, Berkeley, Texas, SMH, Iolani, DAST, MOSFET) go by year alone. Don't guess either one.
 - The bank name's year was wrong for DASONI 2 2025 (April 2026), MOSFET 2021 (December 2020) and BTHS 2025 (October 2024).
-  "CSBL 2" is the first CSBL (files dated Feb 2021), "CSBL" the 2021-22 one. `yearHeld` overrides the `year` column (sorting).
+  Owner's names (2026-12-24): CSBL 2021, CSBL 2 2022, SBST Spring 2020 (no number); CSBL 2's files are dated Feb 2021, but
+  the owner's years stand. `yearHeld` overrides the `year` column (sorting).
 - Links (`packetsLink`): the organizers' Drive folder when it opens without signing in, else isobowl.com, scibowl.live or
   sbreader.org (`/sets/<slug>/`). All checked 2026-12-23. scibowl.live's "Moose" folder holds DAST 2021, so MOOSE uses sbreader.
   Many Drive links came from the public folder on scibowl.stanford.edu/tournaments. Hidden in the offline app.

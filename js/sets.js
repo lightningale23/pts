@@ -30,8 +30,8 @@ const SETS = {
   'CAST 2021': [`${DRIVE}1Kdss_MJHBrtIOfvzkrA7aPzyPtSaa6lr`],
   'CLASH 2026': [`${DRIVE}1A_K1nvnxtUkv27bHmG5_g16fo6cOJj49`],
   'CLASH MS 2026': [`${DRIVE}1LSzWzBinzqIvYLl9jiKA2NdQprJ_HY9H`],
-  CSBL: [`${DRIVE}1L7iFkKdPA65qulB_iQQoBN_k3u82hlu_`, 'CSBL (2 2021–22)', 2021],                  // the league with playoffs
-  'CSBL 2': [`${DRIVE}1L7iFkKdPA65qulB_iQQoBN_k3u82hlu_`, 'CSBL (1 2021)', 2021],                 // files dated Feb 20, 2021: the first one
+  CSBL: [`${DRIVE}1L7iFkKdPA65qulB_iQQoBN_k3u82hlu_`, 'CSBL (2021)', 2021],
+  'CSBL 2': [`${DRIVE}1L7iFkKdPA65qulB_iQQoBN_k3u82hlu_`, 'CSBL 2 (2022)', 2022],                 // year from the owner
   'CUT 2026': [`${DRIVE}1LfLPcoBuy_6xa2i5OmpLG2OQQVB3doqO`],
   'Carmel 2017': [''],
   'Carmel 2018': [''],
@@ -112,7 +112,7 @@ const SETS = {
   'Roundshare 2024': [''],
   'Roundshare Archive': ['https://oly.mehvix.com/'],
   'SBL 2020': [`${LIVE}sbl`],
-  'SBST Spring': [`${DRIVE}1hVHVKod55JAXRHfQ6BC6o9GfFJPUfM1j`, 'SBST Spring (1 2020)', 2020],
+  'SBST Spring': [`${DRIVE}1hVHVKod55JAXRHfQ6BC6o9GfFJPUfM1j`, 'SBST Spring (2020)', 2020],
   SBSTWO: [`${DRIVE}1HM8ZJIab1wlFIfY0nuruKbSdQqCTUz20`, 'SBSTWO (2021)', 2021],
   'SCB 2025': [`${DRIVE}1L3mTHcjmVeCcpPPlpb0xPyG9quj-ITlP`],
   'SMH 2024': [`${DRIVE}1fTrzbuWpyHYsNQ-5-Bk_B6v_tF5dz4Az`],
