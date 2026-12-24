@@ -354,9 +354,9 @@ export function averages(questions, { raw = false } = {}) {
   const rated = questions.filter(q => typeof q.difficulty === 'number');
   const cellOf = q => `${q.subject}\u0001${q.type}`;
   const cells = new Map();
-  // The practice banks load later than the rest, so they're measured against the main bank: the
-  // averages of the other sets don't move when they arrive.
-  const main = rated.filter(q => !q.practice), base = main.length ? main : rated;
+  // The tournament sets are the yardstick: the Department of Energy rounds and the practice banks are
+  // measured against them, so the other sets' averages don't move because those are there.
+  const main = rated.filter(q => !q.practice && !q.doe), base = main.length ? main : rated;
   let all = 0;
   const count = q => { const c = cells.get(cellOf(q)) || [0, 0]; c[0] += q.difficulty; c[1]++; cells.set(cellOf(q), c); };
   for (const q of base) { count(q); all += q.difficulty; }

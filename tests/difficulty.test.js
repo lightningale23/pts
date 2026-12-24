@@ -112,7 +112,8 @@ test('set and round numbers allow for the mix of subjects and toss-ups / bonuses
 });
 
 test('stored ratings: (nearly) every question has one; the site uses them as they are', () => {
-  for (const qs of [sb, osb]) {
+  const more = ['doe', 'practice'].map(f => parseQuestions(readFileSync(`data/${f}-questions.csv`, 'utf8')));
+  for (const qs of [sb, osb, ...more]) {
     const missing = qs.filter(q => !stored.has(q.id)).length;
     assert.ok(missing <= qs.length * 0.01, `${missing} questions without a stored rating: rate them (importer/difficulty/v2/batch_api.mjs)`);
   }
@@ -133,12 +134,13 @@ test('a question without a stored rating is null: NR, no estimate, and its set h
   assert.equal(r.sets.has(rated.set), true);
 });
 
-test("averages: a practice bank's ratings don't move the other sets", () => {
-  const q = (set, difficulty, practice) => ({ set, round: '1', subject: 'Biology', type: 'tossup', difficulty, ...(practice ? { practice } : {}) });
+test("averages: a practice bank's or the DOE rounds' ratings don't move the other sets", () => {
+  const q = (set, difficulty, practice, doe) => ({ set, round: '1', subject: 'Biology', type: 'tossup', difficulty, ...(practice ? { practice } : {}), ...(doe ? { doe } : {}) });
   const main = [q('A', 1), q('B', 3)];
-  const before = averages(main), after = averages([...main, q('Practice: X', 9, true)]);
+  const before = averages(main), after = averages([...main, q('Practice: X', 9, true), q('DOE Set 1', 0, false, true)]);
   assert.equal(after.sets.get('A'), before.sets.get('A'));
   assert.equal(after.sets.get('Practice: X'), 9);
+  assert.equal(after.sets.get('DOE Set 1'), 0);
 });
 
 const { sets } = rateDifficulty(sb, english, undefined, null, stored);

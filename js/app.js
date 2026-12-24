@@ -1388,7 +1388,7 @@ function useBank(res, comp) {
 }
 
 // Difficulty ratings (js/difficulty.js): stored for each rated question in data/difficulty.csv. Questions
-// without one (Department of Energy rounds, most practice banks, new imports) show NR (not rated).
+// without one (new imports) show NR (not rated).
 let storedRatings = null;
 const loadStored = () => (storedRatings ||= fetch('data/difficulty.csv').then(r => (r.ok ? r.text() : '')).then(parseIdNumbers).catch(() => new Map()));
 
