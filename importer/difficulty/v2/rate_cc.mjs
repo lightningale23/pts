@@ -60,7 +60,7 @@ if (HAIKU) {
   const passes = Math.max(1, +(o.passes || 3)), have = loadAll(RAW3);
   let need = POOL.map(q => [q, passes - (have.get(q.id)?.length || 0)]).filter(([, n]) => n > 0);
   if (o.limit) need = need.slice(0, +o.limit);
-  for (let p = 0; p < passes; p++) cut(need.filter(([, n]) => n > p).map(([q]) => q), p, passes);
+  for (let p = 0; p < passes; p++) cut(need.filter(([, n]) => n > p).map(([q]) => q), passes - 1 - p, passes);   // a question that has some gets the cuts it hasn't had
   for (let i = chunks.length - 1; i >= 0; i--) if (!chunks[i].length) chunks.splice(i, 1);
   console.log(`${need.length} questions need ${need.reduce((t, [, n]) => t + n, 0)} more Haiku ratings (${passes} each); ${chunks.length} calls (${o.parallel} at a time)`);
 } else {
