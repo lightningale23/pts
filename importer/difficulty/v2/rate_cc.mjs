@@ -34,6 +34,9 @@ for (let i = 0; i < argv.length; i++) {
   const k = argv[i].slice(2), v = argv[i + 1];
   if (v === undefined || v.startsWith('--')) o[k] = true; else { o[k] = v; i++; }
 }
+// The exact versions the bank was rated with. The short names move to newer versions: "sonnet" did in December 2026, and
+// the newer one rates the same questions 0.7 lower (240 questions, 2026-12-24), which would make new sets look easier.
+const VERSION = { sonnet: 'claude-sonnet-5-5', haiku: 'claude-haiku-5-5' }[o.model] || o.model;
 const HAIKU = /haiku/i.test(o.model);
 const OUT = HAIKU ? RAW3 : strongDir(`cc-${o.model}`);
 const stored = new Map(fs.readFileSync(path.join(ROOT, 'data/difficulty.csv'), 'utf8').trim().split('\n').slice(1)
@@ -101,7 +104,7 @@ function prompt(qs) {
 const ENV = { ...process.env, FORCE_PROMPT_CACHING_5M: '1' };
 function run(text, withPics) {
   return new Promise(resolve => {
-    const args = ['-p', '--model', o.model, '--system-prompt-file', SYS, '--output-format', 'json', '--no-session-persistence',
+    const args = ['-p', '--model', VERSION, '--system-prompt-file', SYS, '--output-format', 'json', '--no-session-persistence',
       '--strict-mcp-config', '--tools', withPics ? 'Read' : '', ...(withPics ? ['--allowedTools', 'Read'] : []),
       ...(o.effort ? ['--effort', o.effort] : [])];
     // Windows runs claude.cmd through cmd.exe, which drops an empty argument unless it's quoted.
@@ -125,7 +128,7 @@ if (o['dry-run']) {
   const { text } = prompt(chunks[0]);
   console.log(`system prompt ${fs.statSync(SYS).size} characters; first call ${text.length} characters. Nothing sent (--dry-run).`);
   fs.rmSync(WORK, { recursive: true, force: true });
-  console.log(`command: ${o.claude} -p --model ${o.model} --system-prompt-file ${SYS} --output-format json --no-session-persistence --strict-mcp-config --tools ""`);
+  console.log(`command: ${o.claude} -p --model ${VERSION} --system-prompt-file ${SYS} --output-format json --no-session-persistence --strict-mcp-config --tools ""`);
   process.exit(0);
 }
 
