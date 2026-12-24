@@ -133,7 +133,7 @@ if (o['dry-run']) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
-const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 let next = 0, done = 0, cost = 0, stopped = '';
 const deadline = Math.min(Date.now() + (+(o.hours) || 1e6) * 3600000, o.until ? Date.parse(o.until) : Infinity);
 const drift = [];
