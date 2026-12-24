@@ -13,6 +13,7 @@
 //          --wait [MIN]: when a call fails (usage limit), wait MIN minutes (default 15) and try again instead of
 //          stopping, so it carries on after the limit resets; --hours H stops it H hours after the start. With --wait it
 //          keeps using every reset until the weekly limit or Ctrl+C.
+//          --ids FILE: only the questions listed there (one ID a line); --until ISO-TIME: start no call after that.
 // It stops by itself when a call fails (usage limit reached, signed out...); run it again later and it carries
 // on where it stopped. Ratings go to api-v5/cc-<model>/ as "id rating share%" lines, one file per call.
 //
@@ -44,6 +45,8 @@ const cal = [...loadRatings({ calOnly: true })].map(([id, d]) => ({ id, d }));
 const groupOrder = (a, b) => (a.group || '').localeCompare(b.group || '') || (a.subcat || '').localeCompare(b.subcat || '') || a.id.localeCompare(b.id);
 const size = Math.max(5, +o.size);
 const chunks = [];
+const only = o.ids ? new Set(fs.readFileSync(o.ids, 'utf8').split(/\s+/).filter(Boolean)) : null;
+const POOL = only ? ALL.filter(q => only.has(q.id)) : ALL;
 function cut(qs, pass = 0, passes = 1) {
   const plain = qs.filter(q => !q.image).sort(groupOrder), pics = qs.filter(q => q.image).sort(groupOrder);
   for (const [list, n] of [[plain, size], [pics, 8]]) {
@@ -55,7 +58,7 @@ function cut(qs, pass = 0, passes = 1) {
 if (HAIKU) {
   // Questions with fewer than --passes Haiku ratings (API batches and earlier runs of this both count).
   const passes = Math.max(1, +(o.passes || 3)), have = loadAll(RAW3);
-  let need = ALL.map(q => [q, passes - (have.get(q.id)?.length || 0)]).filter(([, n]) => n > 0);
+  let need = POOL.map(q => [q, passes - (have.get(q.id)?.length || 0)]).filter(([, n]) => n > 0);
   if (o.limit) need = need.slice(0, +o.limit);
   for (let p = 0; p < passes; p++) cut(need.filter(([, n]) => n > p).map(([q]) => q), p, passes);
   for (let i = chunks.length - 1; i >= 0; i--) if (!chunks[i].length) chunks.splice(i, 1);
@@ -65,7 +68,7 @@ if (HAIKU) {
   // questions where it and the v2 raters differ by 1.5 or more (mostly easy questions it rated hard).
   // Skips questions any strong model has rated (Opus's first 211 aren't redone by Sonnet); --again: only this model's.
   const have = o.again ? loadAll(OUT) : strongRated();
-  let todo = ALL.filter(q => !have.has(q.id));
+  let todo = POOL.filter(q => !have.has(q.id));
   if (o.order === 'hard') todo.sort((a, b) => (stored.get(b.id) ?? 0) - (stored.get(a.id) ?? 0));
   if (o.limit) todo = todo.slice(0, +o.limit);
   cut(todo);
@@ -93,6 +96,9 @@ function prompt(qs) {
   return { items, text: `Rate these ${items.length} questions.\n\n${text}` };
 }
 
+// Every call shares the rubric but not its questions, so the 5-minute cache is enough and its writes cost less than
+// the 1-hour ones (about a fifth off a Sonnet call, 2026-12-24).
+const ENV = { ...process.env, FORCE_PROMPT_CACHING_5M: '1' };
 function run(text, withPics) {
   return new Promise(resolve => {
     const args = ['-p', '--model', o.model, '--system-prompt-file', SYS, '--output-format', 'json', '--no-session-persistence',
@@ -100,7 +106,7 @@ function run(text, withPics) {
       ...(o.effort ? ['--effort', o.effort] : [])];
     // Windows runs claude.cmd through cmd.exe, which drops an empty argument unless it's quoted.
     const win = process.platform === 'win32';
-    const p = spawn(win ? `"${o.claude}"` : o.claude, win ? args.map(a => `"${a}"`) : args, { cwd: WORK, shell: win, stdio: ['pipe', 'pipe', 'pipe'] });
+    const p = spawn(win ? `"${o.claude}"` : o.claude, win ? args.map(a => `"${a}"`) : args, { cwd: WORK, env: ENV, shell: win, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '', err = '';
     p.stdout.on('data', d => { out += d; });
     p.stderr.on('data', d => { err += d; });
@@ -125,11 +131,11 @@ if (o['dry-run']) {
 
 fs.mkdirSync(OUT, { recursive: true });
 const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-let next = 0, done = 0, stopped = '';
-const deadline = Date.now() + (+(o.hours) || 1e6) * 3600000;
+let next = 0, done = 0, cost = 0, stopped = '';
+const deadline = Math.min(Date.now() + (+(o.hours) || 1e6) * 3600000, o.until ? Date.parse(o.until) : Infinity);
 const drift = [];
 async function worker() {
-  while (!stopped && next < chunks.length) {
+  while (!stopped && next < chunks.length && Date.now() < deadline) {
     const n = next++;
     const { items, text } = prompt(chunks[n]);
     let r = await run(text, items.some(q => q.image));
@@ -141,6 +147,7 @@ async function worker() {
       r = await run(text, items.some(q => q.image));
     }
     if (r.error) { stopped = r.error; break; }
+    cost += r.cost || 0;
     const parsed = parseReply(r.result);
     const lines = [];
     items.forEach((q, i) => {
@@ -152,7 +159,7 @@ async function worker() {
     });
     fs.writeFileSync(path.join(OUT, `${HAIKU ? 'cc-haiku-' : ''}${stamp}-${n}.txt`), `${lines.join('\n')}\n`);
     done += lines.length;
-    console.log(`call ${n + 1}/${chunks.length}: ${lines.length} of ${items.length} ratings read (${done} so far)`);
+    console.log(`call ${n + 1}/${chunks.length}: ${lines.length} of ${items.length} ratings read (${done} so far, $${cost.toFixed(2)} at API prices)`);
   }
 }
 await Promise.all(Array.from({ length: Math.max(1, +o.parallel) }, worker));
