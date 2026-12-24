@@ -137,17 +137,22 @@ const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
 let next = 0, done = 0, cost = 0, stopped = '';
 const deadline = Math.min(Date.now() + (+(o.hours) || 1e6) * 3600000, o.until ? Date.parse(o.until) : Infinity);
 const drift = [];
+const refused = e => /can't help with this|usage policy/i.test(e);
 async function worker() {
   while (!stopped && next < chunks.length && Date.now() < deadline) {
     const n = next++;
     const { items, text } = prompt(chunks[n]);
     let r = await run(text, items.some(q => q.image));
     // --wait: a failed call (usage limit) waits and tries again, until it works or --hours have passed since the start.
-    while (r.error && o.wait && !stopped && Date.now() < deadline) {
+    while (r.error && !refused(r.error) && o.wait && !stopped && Date.now() < deadline) {
       const mins = Math.max(1, +(o.wait === true ? 15 : o.wait));
       console.log(`${new Date().toLocaleTimeString()}: call ${n + 1} failed (${r.error.replace(/\s+/g, ' ').slice(0, 120)}); trying again in ${mins} minutes. Ctrl+C stops (ratings so far are saved).`);
       await new Promise(res => setTimeout(res, mins * 60000));
       r = await run(text, items.some(q => q.image));
+    }
+    if (r.error && refused(r.error)) {   // not sent again: its questions stay unrated in this run
+      console.log(`call ${n + 1} refused by the model, skipped: ${items.map(q => q.id).join(' ')}`);
+      continue;
     }
     if (r.error) { stopped = r.error; break; }
     cost += r.cost || 0;
