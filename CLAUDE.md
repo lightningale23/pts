@@ -121,6 +121,12 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   The practice banks' subject is their source's group, which misfiles some: 2026-12-20 (report #67) 18 clear ones
   moved (a sound question in Stuyvesant's Earth and Space, glycolysis in its Chemistry...; `packet subject: X` in notes).
   Stuyvesant's specific-heat questions stay in Earth and Space (NY Regents Earth Science reference tables).
+  2026-12-25 (issue #73): 289 more moved across the SB banks (`packet subject: X` in notes). MOOSE and Deadbird have no
+  Chemistry (their Physics slot is physical science): 79 chemistry ones moved; Evan Zhong Study Sets' "Biology" (water
+  chapter) had 57. Found with a cross-validated text classifier on the five core subjects, then read by hand; only clear
+  ones moved. Left on purpose: overlaps a subject really asks (gas laws and thermodynamics in Physics, photons and quantum
+  in Chemistry, biochemistry in Chemistry, astrophysics in Physics), algorithm questions in Mathematics (Computer Science
+  only comes up when ticked), the Energy subject and the one-subject tournaments (NCB...).
 - Multiple choice: options in `w`..`z`, answer `W) TEXT`. `mcKey` (`js/questions.js`) splits it; a dash after the letter
   is a minus sign when the option starts with one ("Z) -2"; it used to be eaten as a separator, report #40, ~90 answers).
 - `subcategory` (Genetics & Molecular Biology, Optics, Calculus...): packets don't print it, so
@@ -208,7 +214,7 @@ doe/practice bank questions just yet, and make unrated questions just show it wi
   against the tournament sets (`q.doe`/`q.practice` stay out of the yardstick), so those don't move.
 - **Unrated questions show a gray NR**, "Not rated" on hover (owner, 2026-12-23; no model estimate on the site any more):
   `q.difficulty` is null once the ratings have loaded (`applyStored`; undefined before that = no badge), sets and rounds with none rated show NR too; left out by the Difficulty slider, last when sorting by difficulty. Now only new
-  imports, and 5 visual bonuses still under General Science (`ahp469` `a0q0sr` `9mbejr` `x9irgy` `1ybqthg`), which the site hides.
+  imports, and 5 visual bonuses hidden under General Science until 2026-12-25 (`ahp469` `a0q0sr` `9mbejr` `x9irgy` `1ybqthg`), still to be rated.
 
 ## Visual bonuses
 
