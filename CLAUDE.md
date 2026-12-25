@@ -990,7 +990,7 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
 
 ## Known issues and ideas
 
-- 14 bank bonuses point at a picture that isn't in the released packets (checked 2026-11-16; sbreader.org has none of them either).
+- 14 bank bonuses point at a picture that isn't in the released packets (checked 2026-11-16, most again in the public Drive folders 2026-12-25; sbreader.org has none of them either).
   Owner, 2026-12-25: the 9 that need it are hidden (`CONFIG.hiddenIds` in `js/config.js`, left out by `loadQuestions`; the
   rows stay in the bank and dev.html still loads them): SBST Spring `1bm7hh3`, SBSTWO R14 `1r61b55` `1mls1xa`, Texas 2026 `zmccyh`
   `1qontkp`, ICSBT1 DE7 `11bbyhr`, NCB DE6 `wgpbvt`, ESBOT DE13 `1moj3wd`, Berkeley Fall 2023 `1adep69` (no slide in the
@@ -1028,8 +1028,9 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
 - SB questions that lost math in the PDF: `1q82pr0`, `18yovb0`, `1tphgvm`, `j2xh4p`, `phgmf4`, `1jqnhu1` and `92kdjr`
   were rebuilt from sbreader.org's text (2026-12-07; `phgmf4` and `1tphgvm` also had the question changed to fit the
   key, see their notes). `1gr5dsd` and
-  `1ygds1a` were rebuilt from the stacked digits the PDF left (2026-12-25), and both had a wrong key: it's 16√3/3 − 8 (the
-  packet forgot the rest energy) and 2g/11 (the packet used a hoop's inertia); choice W was changed to the right value. Prometheus choices with radicals like `1gz4zzj`, rebuilt from where
+  `1ygds1a` were checked by eye against the packet PDFs (2026-12-25; X, Y, Z are as printed), and both had a wrong key: it's 16√3/3 − 8 (the
+  packet forgot the rest energy) and 2g/11 (the packet used a hoop's inertia); choice W was changed to the right value. The Drive connector can list and download packets from the
+  public folders in `js/sets.js` (`parentId = '<folder id>'`, files under 10 MB) when the owner's computer isn't connected. Prometheus choices with radicals like `1gz4zzj`, rebuilt from where
   the √ landed, match sbreader.org.
 
 ## Environment tips
