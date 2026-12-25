@@ -216,7 +216,7 @@ doe/practice bank questions just yet, and make unrated questions just show it wi
   against the tournament sets (`q.doe`/`q.practice` stay out of the yardstick), so those don't move.
 - **Unrated questions show a gray NR**, "Not rated" on hover (owner, 2026-12-23; no model estimate on the site any more):
   `q.difficulty` is null once the ratings have loaded (`applyStored`; undefined before that = no badge), sets and rounds with none rated show NR too; left out by the Difficulty slider, last when sorting by difficulty. Now only new
-  imports, and 5 visual bonuses hidden under General Science until 2026-12-25 (`ahp469` `a0q0sr` `9mbejr` `x9irgy` `1ybqthg`), still to be rated.
+  imports (every question in the banks was rated as of 2026-12-25).
 
 ## Visual bonuses
 
