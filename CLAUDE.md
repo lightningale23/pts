@@ -161,8 +161,8 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   up to "; why:", so multi-part keys keep their semicolons). `packetAnswer(q)` (`js/questions.js`) reads it and the site
   shows "Corrected from the packet's answer: ~~old~~" plus the reason under the answer (reveal, session history,
   Questions and Saved cards; `packetAnswerHtml`/`packetAnswerLine` in `js/game-view.js`, `.packet-answer`). Accept the old
-  key only when it's still defensible (160hoqg). The ~500 hand-checked keys in `importer/answers/proposed-fixes.jsonl`
-  are still not applied (owner, 2026-11-22: not in bulk); see `importer/answers/README.md`.
+  key only when it's still defensible (160hoqg). The 1,085 proposed fixes in `importer/answers/proposed-fixes.jsonl`
+  (every flagged key but the last 260: Energy, CS, visual bonuses) are not applied (owner, 2026-11-22: not in bulk); see `importer/answers/README.md`.
 - Checks: `node importer/check_answers.mjs data/questions.csv` must accept every official
   answer; the only known failure is WSBT 2023 `m5uyxf` (a symbols-only option). The DOE file has 11 and the practice file 5
   ("IRON" typed for IRON(III), "X AND/OR Y" alternates and the like); more than that is new.
