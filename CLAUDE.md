@@ -1019,8 +1019,9 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
   `12g4avv`, `1tdy4f8`, `1wrrd36` rebuilt by hand (`1wrrd36`'s choice Z was a guess; sbreader.org has the same); `19og6b2` removed.
 - SB questions that lost math in the PDF: `1q82pr0`, `18yovb0`, `1tphgvm`, `j2xh4p`, `phgmf4`, `1jqnhu1` and `92kdjr`
   were rebuilt from sbreader.org's text (2026-12-07; `phgmf4` and `1tphgvm` also had the question changed to fit the
-  key, see their notes). Still open: `1gr5dsd` (sbreader.org's choices look wrong too; the right ratio is 16√3/3 − 8) and
-  `1ygds1a` (not there; the right answer is 2g/11). Prometheus choices with radicals like `1gz4zzj`, rebuilt from where
+  key, see their notes). `1gr5dsd` and
+  `1ygds1a` were rebuilt from the stacked digits the PDF left (2026-12-25), and both had a wrong key: it's 16√3/3 − 8 (the
+  packet forgot the rest energy) and 2g/11 (the packet used a hoop's inertia); choice W was changed to the right value. Prometheus choices with radicals like `1gz4zzj`, rebuilt from where
   the √ landed, match sbreader.org.
 
 ## Environment tips
