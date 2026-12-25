@@ -252,7 +252,8 @@ export async function loadQuestions(cfg, { force = false } = {}) {
 
   // Categories the site doesn't use (e.g. joke "General Science" questions).
   const hidden = new Set(cfg.excludeSubjects || []);
-  if (hidden.size) questions = questions.filter(q => !hidden.has(q.subject));
+  const hiddenIds = new Set(cfg.hiddenIds || []);
+  questions = questions.filter(q => !hidden.has(q.subject) && !hiddenIds.has(q.id));
 
   if (!questions.length) {
     const fb = await fetchFallback(cfg);

@@ -984,10 +984,12 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
 
 ## Known issues and ideas
 
-- 14 bank bonuses point at a picture that isn't in the released packets (checked 2026-11-16; sbreader.org has none of them either):
-  SBST Spring `1bm7hh3` `1g0s7k5`, SBSTWO R14 `1i8ad5x` `ungkgw` `1r61b55` `1mls1xa`, Texas 2026
-  `zmccyh` `1qontkp`, ICSBT1 DE7 `11bbyhr` `z4l6b6`, NCB DE6 `wgpbvt`, ESBOT DE13 `1moj3wd`, Berkeley Fall 2023 `1adep69` (no slide in the Round 14 deck), SMH 2024
-  `3hu2lv`. The owner hasn't decided whether to hide or drop them. The rest were moved to
+- 14 bank bonuses point at a picture that isn't in the released packets (checked 2026-11-16; sbreader.org has none of them either).
+  Owner, 2026-12-25: the 9 that need it are hidden (`CONFIG.hiddenIds` in `js/config.js`, left out by `loadQuestions`; the
+  rows stay in the bank and dev.html still loads them): SBST Spring `1bm7hh3`, SBSTWO R14 `1r61b55` `1mls1xa`, Texas 2026 `zmccyh`
+  `1qontkp`, ICSBT1 DE7 `11bbyhr`, NCB DE6 `wgpbvt`, ESBOT DE13 `1moj3wd`, Berkeley Fall 2023 `1adep69` (no slide in the
+  Round 14 deck). If a picture turns up, move the question to `data/visual-bonuses.csv` and take its ID off the list. The 5 that
+  can be answered without it stay: `1g0s7k5` `1i8ad5x` `ungkgw` `z4l6b6` `3hu2lv`. The rest were moved to
   `data/visual-bonuses.csv` with pictures (see Visual bonuses).
 - Missing question numbers (sweeps of 2026-11-21 and 2026-12-04, every set re-read against the packets): what's left
   is explained, not lost; the 12-04 sweep found nothing new to add. (Theme-slot questions printed as General Science

@@ -68,7 +68,7 @@ async function loadBanks(force = false) {
     const t0 = performance.now();
     try {
       S.banks[key] = await loadQuestions({
-        ...CONFIG, bankFiles: [...(c.bankFiles || CONFIG.bankFiles), ...(c.practiceFiles || [])],
+        ...CONFIG, hiddenIds: [], bankFiles: [...(c.bankFiles || CONFIG.bankFiles), ...(c.practiceFiles || [])],
         sheetCsvUrl: c.useSheet ? CONFIG.sheetCsvUrl : '', sheetId: c.useSheet ? CONFIG.sheetId : '',
       }, { force });
     } catch (e) { S.banks[key] = { questions: [], source: `failed: ${e.message}` }; }

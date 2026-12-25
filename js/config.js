@@ -52,6 +52,10 @@ export const CONFIG = {
   // Subjects to leave out entirely.
   excludeSubjects: ['General Science'],
 
+  // Questions to leave out by ID: bonuses that can't be answered without a picture their packet
+  // never included. They stay in the bank file; if a picture turns up, take the ID off this list.
+  hiddenIds: ['1adep69', '1moj3wd', '11bbyhr', '1bm7hh3', '1r61b55', '1mls1xa', 'zmccyh', '1qontkp', 'wgpbvt'],
+
   // Used only when no other questions could be loaded.
   fallbackCsv: 'data/sample-questions.csv',
 
