@@ -462,3 +462,15 @@ test('a number is not a number times π or a root', () => {
   no(sa('$-2 \\pm i$'), '-2'); no(sa('$3\\sqrt{x}$'), '3'); no(sa('$\\frac{1+\\sqrt{5}}{2}$'), '1+sqrt5/2');
   ok(sa('9.8 m/s^2'), '9.8');
 });
+
+test('charges and hybridizations typed without a caret, times typed as *', () => {
+  ok(sa('$\\text{OH}^{-}$'), 'OH-'); no(sa('$\\text{OH}^{-}$'), 'OH+');
+  ok(sa('$\\text{SO}_{4}^{2-}$'), 'SO42-'); no(sa('$\\text{SO}_{4}^{2-}$'), 'SO43-');
+  ok(sa('$\\text{Na}^{+}$ AND $\\text{K}^{+}$'), 'na+ and k+');
+  ok(sa('$\\text{sp}^{3}\\text{d}^{2}$'), 'sp3d2'); no(sa('$\\text{sp}^{3}\\text{d}^{2}$'), 'sp3d');
+  ok(sa('$1s^{2} 2s^{2} 2p^{6}$'), '1s2 2s2 2p6'); no(sa('$1s^{2} 2s^{2} 2p^{6}$'), '1s2 2s2 2p5');
+  no(sa('$10^{3} \\text{ J}$'), '103 J'); no(sa('$x^{2}$'), 'x2');
+  const q = normalizeRow({ question: 'Q?', type: 'tossup', subject: 'Chemistry', w: '$\\text{K}^{+}$', x: '$\\text{K}^{-}$', y: '$3.7 \\times 10^{4}$', z: '2', answer: 'W) $\\text{K}^{+}$' });
+  ok(q, 'K+'); no(q, 'K-');
+  ok({ ...q, answer: 'Y) $3.7 \\times 10^{4}$', answerLetter: 'Y', answerText: '$3.7 \\times 10^{4}$' }, '3.7*10^4');
+});

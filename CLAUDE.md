@@ -150,6 +150,8 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   unicode in math, split superscripts, charges cut off from formulas, Greek look-alike capitals);
   imports run it. Math a reader flattened (`x6-64`, bounds turned into a `\frac`, a √ that moved)
   has to be fixed by hand from the question's read guide.
+  2026-12-25: a second friend-made cleanup (4,871 cells: typos, lists, LaTeX) went in after the same checks. Lists are
+  `1) ...` one per line, but **keep `I) II) III)` when the answer says "II only"**; the site's checker takes either.
 - `accept` / `reject`: alternates split on `;` **and** `|`, so never put absolute-value bars
   there.
 - `notes`: `writer: AB`, `reader note: ...`, `replacement question`, `packet answer: ...` (below), anything not the answer.
@@ -161,7 +163,7 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   up to "; why:", so multi-part keys keep their semicolons). `packetAnswer(q)` (`js/questions.js`) reads it and the site
   shows "Corrected from the packet's answer: ~~old~~" plus the reason under the answer (reveal, session history,
   Questions and Saved cards; `packetAnswerHtml`/`packetAnswerLine` in `js/game-view.js`, `.packet-answer`). Accept the old
-  key only when it's still defensible (160hoqg). The 1,085 proposed fixes in `importer/answers/proposed-fixes.jsonl`
+  key only when it's still defensible (160hoqg). The 1,144 proposed fixes in `importer/answers/proposed-fixes.jsonl`
   (every flagged key but the last 260: Energy, CS, visual bonuses) are not applied (owner, 2026-11-22: not in bulk); see `importer/answers/README.md`.
 - Checks: `node importer/check_answers.mjs data/questions.csv` must accept every official
   answer; the only known failure is WSBT 2023 `m5uyxf` (a symbols-only option). The DOE file has 11 and the practice file 5
@@ -371,7 +373,8 @@ has a Subcategory dropdown.
 - Degree signs in LaTeX are understood (`60` = `$60^{\circ}$`).
 - A key with LaTeX is also read as a player would type it (`typedForm` in `js/checker.js`: "$\frac{\pi}{3}$, $\pm 5$" → "π/3, ±5");
   those extra alternates (`spec.typed`) need the same + and - signs and never count as "number + unit". Brackets inside
-  `$...$` are math, not a guide (`hideRoots`). "2" isn't 2π (it used to be: π looked like a unit).
+  `$...$` are math, not a guide (`hideRoots`). `flatScripts` adds the caret-less form of charges, hybridizations and orbitals
+  ("OH-", "SO42-", "sp3d2", "1s2 2s2"), only after `\text{...}` or an orbital, so 10^{3} never reads as 103. "2" isn't 2π (it used to be: π looked like a unit).
 - On a question about an integral the constant of integration is optional both ways (`constantForms` in `js/checker.js`,
   report #70): "x ln x - x" for "x*ln(x) - x + C", "-ln(cos x) + C" for "-ln(cos(x))", unless the packet's DO NOT ACCEPT
   has the form without it (Lexington 2021 `cgfpgv`, `1s9za1m`). A function written against its variables reads as one

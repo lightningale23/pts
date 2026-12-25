@@ -22,6 +22,7 @@ export function normalize(s) {
     .replace(/\\?\$/g, ' ')
     .replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/²/g, '^2').replace(/³/g, '^3').replace(/±/g, '+-')
     .replace(/(^|\s)([a-z])\*(?=\s|$)/g, '$1$2 star')  // "Sagittarius A*" is not "Sagittarius A"
+    .replace(/(\d)\s*\*\s*(?=10\s*\^)/g, '$1 x ')     // 3.7*10^4 = 3.7 × 10^4
     .replace(/\\(times|cdot)/g, ' x ').replace(/\\pm(?![a-z])|\+\/-/g, '+-')
     .replace(/[₀-₉]/g, c => c.charCodeAt(0) - 0x2080)
     .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')   // thousands separators
@@ -98,6 +99,11 @@ const typedForm = (s, hide = false) => String(s || '').split(MATH_SPLIT)
     const t = plainMath(p.slice(1, -1));
     return hide ? hideBrackets(t).replace(/\(/g, '\u0005').replace(/\)/g, '\u0006') : t;
   }).join('');
+// Charges and hybridizations typed without a caret: "OH-", "SO42-", "sp3d2", "1s2 2s2" for $\text{SO}_{4}^{2-}$... Only
+// after \text{...} or an orbital, so 10^{3} never reads as 103.
+const flatScripts = s => String(s || '').split(MATH_SPLIT)
+  .map((p, i) => (i % 2 ? p.replace(/(\\text\{[^{}]*[A-Za-z)\]])\}(?:_(?:\{(\d+)\}|(\d)))?\^(?:\{(\d*[+-]?)\}|(\d))/g, (_, t, a = '', b = '', c = '', d = '') => `${t}${a}${b}${c}${d}}`)
+    .replace(/(\d[spdf])\^(?:\{(\d+)\}|(\d))/g, (_, t, a = '', b = '') => t + a + b) : p)).join('');
 const hasMath = s => /(?<!\\)\$[^$]*[^$\\]\$/.test(String(s || ''));
 
 export const FUNCTION_BEFORE = /\b(?:ln|log\d*|exp|sqrt|cbrt|a?sinh?|a?cosh?|a?tanh?|arc(?:sin|cos|tan|sec|csc|cot)|sec|csc|cot)\s*$/i;
@@ -123,9 +129,11 @@ export function parseAnswerSpec(answer, acceptField = '', rejectField = '') {
   const spec = readSpec(answer, acceptField, rejectField);
   spec.typed = new Set();
   if (![answer, acceptField, rejectField].some(hasMath)) return spec;
-  const plain = readSpec(...[answer, acceptField, rejectField].map(f => typedForm(f, true)));
-  for (const a of plain.alts) if (!spec.alts.includes(a)) { spec.alts.push(a); spec.typed.add(a); }
-  spec.rejects = [...new Set([...spec.rejects, ...plain.rejects])];
+  for (const form of [f => f, flatScripts]) {
+    const plain = readSpec(...[answer, acceptField, rejectField].map(f => typedForm(form(f), true)));
+    for (const a of plain.alts) if (!spec.alts.includes(a)) { spec.alts.push(a); spec.typed.add(a); }
+    spec.rejects = [...new Set([...spec.rejects, ...plain.rejects])];
+  }
   return spec;
 }
 function readSpec(answer, acceptField, rejectField) {
@@ -556,7 +564,7 @@ function checkMultipleChoice(q, given, spec) {
   // aren't part of the answer, and the key's own wording of the answer counts too.
   const guideless = t => String(t || '').replace(/\[[^\]]*\]/g, ' ').replace(/\((?:read:?|pronounced:?)?\s*[A-Za-z'’]+(?:[-\s][A-Za-z'’]+)*-[A-Za-z'’-]+\)/g, ' ');
   const texts = [correctText, guideless(correctText), q.answerText, guideless(q.answerText)].filter(Boolean)
-    .flatMap(t => (hasMath(t) ? [t, typedForm(t)] : [t]));
+    .flatMap(t => (hasMath(t) ? [t, typedForm(t), typedForm(flatScripts(t))] : [t]));
   // (the typed answer arrives normalized, so compare normalized forms too: "$\frac{3}{5}$")
   const forms = [...new Set([...texts.map(exactForm), ...texts.map(t => exactForm(normalize(t)))])].filter(Boolean);
   const sameAsCorrect = text => {

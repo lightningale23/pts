@@ -24,7 +24,6 @@
 {"id": "11ym81f", "answer": "3", "accept": "Klf4; 3 only", "why": "Of the four Yamanaka factors, c-Myc and Klf4 are the oncogenic ones, so Klf4 (3) should be picked."}
 {"id": "1286yi0", "question_replace": ["between two heterogeneous mice", "between two heterozygous mice"], "why": "Wording: the cross is between two heterozygous (AaBb) mice; \"heterogeneous\" made it unclear."}
 {"id": "12lalza", "answer": "1.22", "accept": "1.2; 1.21; 1.23; 1.22", "why": "With proportions 0.5, 0.2, 0.2, 0.1, H = 0.5 ln2 + 0.4 ln5 + 0.1 ln10 = 0.35 + 0.64 + 0.23 ≈ 1.22, not 5."}
-{"id": "12weal2", "answer": "30%", "accept": "30; 30 percent; 0.3", "why": "q² = 0.09 gives q = 0.3, so 30% of males are colorblind; the question asks for a percentage."}
 {"id": "13ffk0p", "answer": "I) Koniocellular, Parvocellular, Magnocellular; II) Midget RGC (Midget cells), Parasol RGC (Parasol cells)", "why": "The parvocellular pathway (B) gets its input from midget ganglion cells and the magnocellular pathway (C) from parasol cells; part II was reversed."}
 {"id": "142306v", "question_replace": ["Phosphodiesterase is a signaling enzyme that converts what molecule into cyclic AMP?", "Adenylyl cyclase is a signaling enzyme that converts what molecule into cyclic AMP?"], "why": "The enzyme that makes cAMP from ATP is adenylyl cyclase; phosphodiesterase breaks cAMP down."}
 {"id": "146k34t", "accept_add": "Cleavage", "why": "The divisions that turn the zygote into a solid morula and then a hollow blastocyst are called cleavage, so that is accepted too."}
@@ -79,7 +78,6 @@
 {"id": "1q7t6bh", "answer": "1 AND 3", "why": "K-selected species have type I survivorship curves; type III is typical of r-selected species."}
 {"id": "1qb76nb", "answer": "2 ONLY", "accept": "2; Eukarya", "why": "Archaea and bacteria each have a single RNA polymerase; only eukaryotes have several (I, II, III)."}
 {"id": "1s3w1ze", "question_replace": ["II. B. aureus", "II. S. aureus"], "why": "Spelling: the bacterium is Staphylococcus (S.) aureus."}
-{"id": "1t53yzz", "answer": "PANCREAS", "accept": "", "why": "Clean-up: the answer had a stray \"(\" and an ACCEPT of \"COBALAMIN\" left over from another question."}
 {"id": "1tjzkur", "answer": "W) RIBOSOMAL RNA", "why": "The ribosome's rRNA is the ribozyme that catalyzes peptide bond formation (peptidyl transferase); tRNA only carries the amino acids."}
 {"id": "1to635k", "accept_add": "UGCCU", "why": "Read 5′→3′ (the usual convention), the template AGGCA gives mRNA 5′-UGCCU-3′, so that is accepted along with the straight complement."}
 {"id": "1ufwgnb", "accept_add": "Choroid plexus epithelial cells; Choroid epithelial cells; Ependymocytes", "why": "CSF is made by the choroid plexus epithelium, a modified ependyma, so that answer is accepted too."}
@@ -111,7 +109,7 @@
 {"id": "aqhtj1", "question_replace": ["made up of cysteine", "made up of cytosine"], "why": "Wording: cysteine is an amino acid; the base is cytosine (22% is right for it)."}
 {"id": "b88819", "answer": "Z) Form memory", "why": "The fornix carries hippocampal output; cutting it impairs forming new memories, while old memories can still be recalled."}
 {"id": "bpo330", "answer": "3", "accept": "3 only; CAM", "why": "Cacti use CAM photosynthesis, not C4."}
-{"id": "byehje", "choice": {"X": "Hirschsprung disease, which is caused by missing enteric ganglion cells in the gut"}, "why": "Hirschsprung disease is caused by missing enteric ganglion (neural crest) cells, not enterochromaffin cells."}
+{"id": "byehje", "choice": {"X": "Hirschsprung disease, which is caused by missing enteric ganglion cells in the gut"}, "why": "Hirschsprung disease is caused by missing enteric ganglion (neural crest) cells, not enterochromaffin cells.", "answer": "X) Hirschsprung disease, which is caused by missing enteric ganglion cells in the gut"}
 {"id": "c9ojmm", "answer": "AV block", "accept": "Atrioventricular block; Heart block; Second-degree heart block; Third-degree heart block; Atrial block", "why": "Several P waves per QRS complex means impulses are blocked at the AV node (second- or third-degree heart block)."}
 {"id": "cawis4", "answer": "1 and 3", "why": "Carbon monoxide and higher pH shift the curve left; more dissolved O2 just moves along the curve."}
 {"id": "ctrox2", "question_replace": ["In the Citric acid cycle, what enzyme", "In glycolysis, what enzyme"], "why": "Wording: phosphofructokinase-1 is a glycolysis enzyme, not a citric acid cycle one."}
@@ -128,7 +126,6 @@
 {"id": "fud4lu", "question_replace": ["antiporters", "channels"], "why": "Nicotinic receptors are ion channels, not antiporters."}
 {"id": "futw5v", "answer": "ARBUSCULES", "accept": "HAUSTORIA", "why": "The exchange structures of arbuscular mycorrhizal fungi are arbuscules; haustoria belong mainly to parasitic fungi (still accepted, some textbooks use it)."}
 {"id": "fzszco", "question_replace": ["platelet plugs", "blood clots"], "why": "Thrombin turns fibrinogen into fibrin, which forms the clot; the platelet plug forms before that."}
-{"id": "h6olh", "accept": "", "reject": "", "why": "The accept and reject fields hold packet labels (\"TOSS-UP\", \"ECOLOGY & ETHOLOGY\"), not answers."}
 {"id": "hc6d8c", "choice": {"X": "It does not involve the union of sperm and egg."}, "why": "As printed (\"may involve\"), choice X is false too, so there were two right answers."}
 {"id": "hgu1sp", "answer": "Y) Hypoventilation and increased partial pressure of carbon dioxide in the blood.", "why": "The body compensates for metabolic alkalosis by breathing less, which raises carbon dioxide."}
 {"id": "huvk19", "answer": "Pro-opiomelanocortin", "accept": "POMC; Proopiomelanocortin", "why": "Beta-lipotropin and beta-endorphin are cut from POMC; ACTH is another product of it."}
@@ -760,7 +757,7 @@
 {"id": "1cw1xq5", "answer": "111", "why": "Opposite angles of a cyclic quadrilateral add to 180."}
 {"id": "1d07gol", "question_replace": ["in a pentagon and", "in a regular pentagon and"], "answer": "612 degrees", "accept": "612", "why": "540 + 72 = 612."}
 {"id": "1d38khj", "question_replace": ["ordered triples of integers", "ordered triples of positive integers"], "why": "With negatives there are 360."}
-{"id": "1dbaa86", "question_replace": ["from x = 1to x", "from x = 0 to x"], "why": "56/27 is the length starting from 0."}
+{"id": "1dbaa86", "question_replace": ["from $x = 1$ to", "from $x = 0$ to"], "why": "56/27 is the length starting from 0."}
 {"id": "1ddwv1m", "question_replace": ["a polynomial of degree 4 has roots", "a polynomial of degree 4 with rational coefficients has roots"], "why": "Without that, the other two roots could be anything."}
 {"id": "1dnsbvy", "question_replace": ["any 3 days of a given week", "any 3 days of a given school week"], "why": "90 is right for a 5-day week; with 7 days it's 525."}
 {"id": "1dpla7f", "choice": {"Y": "4 by 4 and 4 by 4"}, "answer": "Y) 4 by 4 and 4 by 4", "why": "With 4 by 5 and 5 by 4 the wrong product is 5 by 5 instead of 4 by 4; only square matrices can match."}
@@ -916,7 +913,7 @@
 {"id": "u6foq4", "question_replace": ["If cos(x)= 3/5, what", "If cos(x)= 3/5 and x is in the fourth quadrant, what"], "why": "In the first quadrant it would be +24/25."}
 {"id": "uwyrap", "answer": "26", "why": "The sum is 80/(3(x + 1)), which takes every value up to 26.7."}
 {"id": "v54hjt", "question_replace": ["2xy = 1", "$2^{xy}$ = 1"], "why": "The exponent was lost; 2 to the xy is 1 when xy = 0."}
-{"id": "vj7ljb", "answer": "W) Cylindrical, (2√2, 3π/4, √6)", "why": "W is exactly right; Z's height would be √14/2, not √6."}
+{"id": "vj7ljb", "answer": "W) Cylindrical, $(2\\sqrt{2}, 3\\pi/4, \\sqrt{6})$", "why": "W is exactly right; Z's height would be √14/2, not √6."}
 {"id": "vl86m5", "answer": "4/7", "why": "After the first ball, 8 of the other 14 differ in both."}
 {"id": "vrlvoj", "answer": "sqrt(2)/2", "accept": "0.707; 1/sqrt(2)", "why": "2 cos 45° sin 30° = √2/2; √6/2 is the sum, not the difference."}
 {"id": "vt1qy8", "question_replace": ["Three numbers a, b, and c, have", "Three positive numbers a, b, and c, have"], "why": "With negatives there's no minimum."}
@@ -1083,3 +1080,65 @@
 {"id": "ypkns7", "choice": {"X": "Decreases, Stays about the same"}, "answer": "X) Decreases, Stays about the same", "why": "Real rotation curves are flat."}
 {"id": "z9te6m", "answer": "2 AND 3", "why": "Hail grows by riming too."}
 {"id": "zspq7l", "choice": {"Z": "G-type stars have strong ionized calcium absorption lines"}, "why": "G stars show ionized calcium; their sodium isn't ionized, so the printed Z was false too."}
+{"id": "1rc9uum", "answer": "3, 1, 4, 2", "accept": "MEIOSIS, GERMINATION, PLASMOGAMY, KARYOGAMY", "why": "From a 2n zygote: meiosis, then the spores germinate, then plasmogamy, then karyogamy.", "source": "friend"}
+{"id": "1sfuavi", "answer": "1 AND 2", "why": "Light moves at c in a vacuum measured in an inertial frame; the source can be moving.", "source": "friend"}
+{"id": "zr8yz0", "answer": "3 ONLY", "accept": "3; U-238", "why": "Fertile means it turns into a fissile isotope after capturing a neutron: of these only U-238 (it becomes Pu-239).", "source": "friend"}
+{"id": "i62tyi", "answer": "1 AND 3", "why": "A catalyst lowers the activation energy, so it raises the rate constant too.", "source": "friend"}
+{"id": "v5y2au", "answer": "2, 1, 3", "why": "Brown dwarfs from coolest to hottest are Y, T, L.", "source": "friend"}
+{"id": "igfjn0", "answer": "0", "why": "In the main resonance form of cyanate, O-C≡N, the nitrogen has formal charge 0 and the oxygen -1.", "source": "friend"}
+{"id": "1ygipw6", "answer": "1 AND 2", "why": "Type Ia and Ib supernovae lack hydrogen lines; Type II ones, IIP included, show them.", "source": "friend"}
+{"id": "1wakzba", "answer": "1 ONLY", "accept": "1; CHARON", "why": "The key belongs to another question. Of these only Charon is a moon of Pluto.", "source": "friend"}
+{"id": "1frjwwl", "answer": "CYCLOHEXANE, CHAIR", "why": "The key belongs to another question. Cyclohexane has almost no ring strain, and its chair form is the most stable.", "source": "friend"}
+{"id": "tqj2l6", "answer": "$4.05 \\times 10^{-5}$ JOULES", "accept": "40.5 MICROJOULES", "why": "½CV² = ½ × 9×10⁻⁶ × 9 = 40.5 microjoules, not joules.", "source": "friend"}
+{"id": "87s6hv", "answer": "12", "why": "99, 101, ... 121 is 12 odd integers.", "source": "friend"}
+{"id": "s51zmj", "answer": "DINOFLAGELLATES", "why": "The question asks for the protist; the key repeats the name of the event.", "source": "friend"}
+{"id": "cgrobv", "answer": "SANDSTONE", "why": "Loess is loose wind-blown silt. Sand cemented and compacted into rock is sandstone.", "source": "friend"}
+{"id": "1r32ivs", "answer": "W) High pressure and low temperature", "why": "Gases dissolve best at high pressure (Henry's law) and low temperature.", "source": "friend"}
+{"id": "1w5a5y4", "question_replace": [" xcos(x)−sin(x)", ""], "answer": "$\\frac{x \\cos(x) - \\sin(x)}{x^{2}}$", "why": "The top half of the fraction ended up in the question and the bottom half in the answer.", "source": "friend"}
+{"id": "1mbj2zh", "answer": "2 AND 5", "why": "Centromeres are DNA, not microtubules.", "source": "friend"}
+{"id": "1nzln42", "question_replace": ["41x + 30", "41x - 30"], "why": "(x-5)(x-6)(x-1) multiplies out to a constant of -30, not +30.", "source": "friend"}
+{"id": "bw447n", "answer": "MULTIPLIED BY $\\sqrt[4]{3}$", "accept": "$\\sqrt[4]{3}$; $3^{1/4}$; 1.32", "why": "The answer was lost. Radiation goes as T⁴, so tripling it multiplies the temperature by the fourth root of 3.", "source": "friend"}
+{"id": "cnuh4c", "answer": "$\\sqrt[4]{125}$", "accept": "$5^{3/4}$; 3.34", "why": "The answer was lost. V = 8 × (50/160)^(3/4) = 5^(3/4), the fourth root of 125 (about 3.34 liters).", "source": "friend"}
+{"id": "6ga7n8", "answer": "Z) –12 and 2", "why": "x² + 10x − 24 = (x + 12)(x − 2), so x is -12 or 2.", "source": "friend"}
+{"id": "18aau1q", "answer": "1, 2, 4", "accept": "ALL BUT 3", "why": "Cesium only forms 1+; germanium does form 2+ (as in GeCl₂).", "source": "friend"}
+{"id": "18ikg2n", "answer": "24", "why": "Endosperm is triploid, so 72 chromosomes means n = 24, and the egg is haploid.", "source": "friend"}
+{"id": "gkckpd", "answer": "2-PENTANONE AND 3-PENTANONE", "accept": "2-PENTANONE; 3-PENTANONE", "why": "2-pentyne is an internal alkyne, so hydroboration-oxidation gives ketones, a mix of both.", "source": "friend"}
+{"id": "u5nxh9", "answer": "8", "why": "The x² term is (−4x)²/2 = 8x².", "source": "friend"}
+{"id": "rj6rsi", "answer": "W) Infrared spectroscopy", "why": "Functional groups are identified by their characteristic infrared absorption bands.", "source": "friend"}
+{"id": "1f7pd5", "answer": "2, 4, 3, 1", "why": "The key was garbled. First ionization energies: Si 787, As 947, Cl 1251, N 1402 kJ/mol.", "source": "friend"}
+{"id": "cigfo6", "answer": "DIAPHYSIS", "why": "The shaft of a long bone is the diaphysis; the epiphyses are the ends.", "source": "friend"}
+{"id": "1df9pl", "answer": "-1.5 DIOPTERS", "accept": "-3/2 DIOPTERS", "why": "1/2 + 1/(−0.5) = −1.5 (the image is virtual, on the same side as the object).", "source": "friend"}
+{"id": "yzuh0t", "answer": "$x\\sqrt{1-x^{2}} + \\arcsin(x) + C$", "why": "Part of the root was lost: the integral of 2√(1−x²) is x√(1−x²) + arcsin(x) + C.", "source": "friend"}
+{"id": "1mdg4zn", "answer": "+5", "why": "Arsenate is AsO₄³⁻, so arsenic is +5.", "source": "friend"}
+{"id": "uy2f5u", "answer": "2 ONLY", "accept": "2", "why": "Statement 1 is false: carbonate gets less soluble as water warms.", "source": "friend"}
+{"id": "18ryzg6", "answer": "18", "why": "½ × 8 × 9 × sin 30° = 18.", "source": "friend"}
+{"id": "lcjw5c", "answer": "250 HERTZ", "why": "The second harmonic is twice the fundamental, so 500/2 = 250 Hz.", "source": "friend"}
+{"id": "xpy98v", "answer": "Z) Electrophilic substitution", "why": "Azo coupling swaps a ring hydrogen for the diazonium group: electrophilic aromatic substitution.", "source": "friend"}
+{"id": "1g46k7q", "answer": "3, 1, 4, 2", "accept": "ORDOVICIAN, DEVONIAN, CARBONIFEROUS, PERMIAN", "why": "Earliest to latest: Ordovician, Devonian, Carboniferous, Permian. The key runs backwards.", "source": "friend"}
+{"id": "1r8l6nn", "answer": "3, 2, 1, 4", "accept": "CORUNDUM, QUARTZ, CALCITE, GYPSUM", "why": "Hardest to softest: corundum 9, quartz 7, calcite 3, gypsum 2. The key runs backwards.", "source": "friend"}
+{"id": "e2qpnf", "answer": "7", "why": "Ethane has one C-C and six C-H sigma bonds.", "source": "friend"}
+{"id": "vpq2fr", "answer": "4.5 BILLION YEARS AGO", "accept": "4.6 BILLION YEARS AGO; 4.5 BILLION", "why": "Ages are given in years ago, not BC.", "source": "friend"}
+{"id": "12gqn28", "answer": "X) A mountain", "why": "A teaspoon of neutron star is billions of tons, about a mountain. All people together are only about 0.4 billion tons.", "source": "friend"}
+{"id": "mvo35l", "answer": "PROPHASE", "why": "Prophase is the longest stage of mitosis.", "source": "friend"}
+{"id": "1331551", "answer": "DISTORTED OCTAHEDRAL", "accept": "CAPPED OCTAHEDRAL; MONOCAPPED OCTAHEDRAL", "why": "XeF₆ has a lone pair that distorts the octahedron; pentagonal pyramidal is a different shape (XeOF₅⁻).", "source": "friend"}
+{"id": "u8rvi", "answer": "X) Moment Magnitude", "why": "Moment magnitude is the scale tied to the energy released; Richter measures wave amplitude.", "source": "friend"}
+{"id": "11z8hv6", "answer": "W) giant stage", "why": "Planetary nebulae come from giants shedding their outer layers; the helium flash happens much earlier.", "source": "friend"}
+{"id": "x64dsg", "answer": "1 ONLY", "accept": "1", "why": "Higher boiling fractions have more carbons and are harder to ignite, thicker and darker; they aren't set apart by more branching.", "source": "friend"}
+{"id": "10jv32y", "answer": "$\\pm i$", "accept": "i; i OR -i", "why": "cos π = −1, so y² = −1 and y can be i or −i.", "source": "friend"}
+{"id": "1nx7ztn", "answer": "CARBONATE COMPENSATION DEPTH", "accept": "CCD; CALCITE COMPENSATION DEPTH; CARBON COMPENSATION DEPTH", "why": "CCD stands for carbonate compensation depth (the old wording still counts).", "source": "friend"}
+{"id": "1od8we5", "answer": "$E/2$", "why": "The kinetic energy has to be positive: the freed charge carries away half of E.", "source": "friend"}
+{"id": "wrvrqq", "question_replace": ["form of taxis", "form of tropism"], "why": "Thigmotropism is a tropism, not a taxis.", "source": "friend"}
+{"id": "19s277", "question_replace": ["within an ideal fluid, the pressure remains constant throughout", "a change in pressure applied to an enclosed fluid is transmitted undiminished throughout the fluid"], "why": "Pascal's principle is about a change in pressure being passed on through the fluid, not about the pressure being the same everywhere.", "source": "friend"}
+{"id": "15usfcr", "question_replace": ["Fatty acids have three carbon chains", "Triglycerides have three fatty acid chains"], "why": "Three fatty acids attached to glycerol make a triglyceride; a fatty acid is one chain.", "source": "friend"}
+{"id": "1nwdyjs", "question_replace": ["NaCl molecule", "NaCl crystal"], "why": "NaCl is a crystal, not a molecule.", "source": "friend"}
+{"id": "1ywrvo5", "question_replace": ["water pressure", "vapor pressure"], "why": "The answer (the warmest sample) only works for vapor pressure.", "source": "friend"}
+{"id": "1yc8bk1", "question_replace": ["trade winds", "prevailing winds"], "why": "The polar easterlies are prevailing winds, not trade winds.", "source": "friend"}
+{"id": "s2xcti", "question_replace": ["Which minerals", "Which elements"], "why": "Silicon and oxygen are elements, not minerals.", "source": "friend"}
+{"id": "18otivk", "question_replace": ["the Holocene Period", "the Quaternary Period"], "why": "The Pleistocene and Holocene are the two epochs of the Quaternary Period.", "source": "friend"}
+{"id": "op1djm", "question_replace": ["11 2/3 days", "11 1/3 days"], "why": "The saros is 18 years and 11 1/3 days.", "source": "friend"}
+{"id": "6un3q7", "question_replace": ["micro vortices", "suction vortices"], "why": "The small whirls are suction vortices, and the key counts this statement as true.", "source": "friend"}
+{"id": "1d7i6bo", "choice": {"W": "Its atmosphere is approximately 90% hydrogen."}, "why": "Jupiter is about 90% hydrogen, so choice W was false as well.", "source": "friend"}
+{"id": "1g4yrmt", "question_replace": ["F, N", "F, M"], "why": "N isn't one of the usual spectral types; the list means M.", "source": "friend"}
+{"id": "1e77egu", "question_replace": ["is -500", "is 500 newtons per meter"], "why": "A spring constant is positive.", "source": "friend"}
+{"id": "h9sny2", "question_replace": ["Rotation of the universe", "Rotation of the cloud"], "why": "The key counts all three, which only works if the cloud is rotating, not the universe.", "source": "friend"}
+{"id": "hqskgr", "question_replace": ["choice for a buffer", "choice for an indicator"], "why": "Phenolphthalein is an indicator, not a buffer; the key counts this statement as true.", "source": "friend"}
