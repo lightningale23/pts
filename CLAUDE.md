@@ -89,7 +89,7 @@ entry and once as a reworded commit line):
 | `worker/presence/` | Cloudflare Worker for the online badge, question reports and the dev page password |
 | `importer/guess_stats.mjs` | One-off guessing stats for players (owner, 2026-12-04; the results went to the owner as a PDF, not kept in the repo): W/X/Y/Z answer shares, select-all ("identify all") and ordering answer patterns, by subject, ending in a cheat sheet; prints markdown (`--out FILE`) |
 | `importer/lost2/` | LOST2 2021's proofread packet text (from the scan) and `fixes.py` (dropped / corrected questions with reasons) |
-| `importer/answers/` | Answer-key check: API batch script and hand-checked proposed fixes, none applied (see Question banks) |
+| `importer/answers/` | Answer-key check: API batch script and hand-checked fixes, applied 2026-12-25 (see Question banks) |
 | `.github/workflows/apply-review.yml` | Adds questions approved on the Review tab to the bank |
 | `.github/workflows/apply-edits.yml`, `importer/apply_edits.py` | Applies bank edits made on the Edit tab (see Editing the bank) |
 | `tests/` | node:test suites |
@@ -163,8 +163,9 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   up to "; why:", so multi-part keys keep their semicolons). `packetAnswer(q)` (`js/questions.js`) reads it and the site
   shows "Corrected from the packet's answer: ~~old~~" plus the reason under the answer (reveal, session history,
   Questions and Saved cards; `packetAnswerHtml`/`packetAnswerLine` in `js/game-view.js`, `.packet-answer`). Accept the old
-  key only when it's still defensible (160hoqg). The 1,144 proposed fixes in `importer/answers/proposed-fixes.jsonl`
-  (every flagged key but the last 260: Energy, CS, visual bonuses) are not applied (owner, 2026-11-22: not in bulk); see `importer/answers/README.md`.
+  key only when it's still defensible (160hoqg). The 1,144 fixes in `importer/answers/proposed-fixes.jsonl`
+  (every flagged key but the last 260: Energy, CS, visual bonuses) were applied on 2026-12-25 with the owner's go-ahead for that list;
+  wording fixes say `question corrected` in notes. A new bulk list still needs the owner's yes first; see `importer/answers/README.md`.
 - Checks: `node importer/check_answers.mjs data/questions.csv` must accept every official
   answer; the only known failure is WSBT 2023 `m5uyxf` (a symbols-only option). The DOE file has 11 and the practice file 5
   ("IRON" typed for IRON(III), "X AND/OR Y" alternates and the like); more than that is new.
