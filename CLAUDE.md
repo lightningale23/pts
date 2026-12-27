@@ -605,7 +605,8 @@ When the owner says "check the reports" / "fix the issues":
   (`$^{0}$ $^{1}$ a $_{n+2}$`, a math chunk that is only `$_{...}$`/`$^{...}$` after a space, not an isotope like
   `$^{13}$C`) and LOST1 2020's joke footnotes ("$^{2}$ Gideon is...") were fixed in ~30 rows, from sbreader.org's text
   where it had them. Rerun after big imports: MC answer text vs option, `\[[A-Z]{2,3}\]`
-  at the end of answers, `\d{4}-\d\d-\d\d 00:00:00` in xlsx-read sets, `*` at the end of choices. Also raw `\ce{`, `\readas{`, `\pron{` (2026-11-30: 23 NSBA4 / Packets 2026 rows; formulas →
+  at the end of answers, `\d{4}-\d\d-\d\d 00:00:00` in xlsx-read sets, `*` at the end of choices. 2026-12-27 (report #74): lost square roots (`2 119` = 2√119: an answer or choice that is just two numbers with a space, not a list) and choices
+  still in a short answer's last four lines under wrong letters (`W) X) X) Z)`), ~40 rows. BASIS Peoria DE9 `xyvvgb` has no right choice as printed (key x^3). Also raw `\ce{`, `\readas{`, `\pron{` (2026-11-30: 23 NSBA4 / Packets 2026 rows; formulas →
   `$\text{...}$`, guides → `[READ: ...]`).
 
 ## Packets, rounds and packet order

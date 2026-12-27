@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-27",
+    "items": [
+      "41 questions that had lost part of their text are repaired, mostly math: missing square roots (\"2 119\" is 2√119 again) and flattened powers. 14 of them are multiple choice again with W, X, Y, Z choices instead of being typed answers."
+    ]
+  },
+  {
     "date": "2026-12-25",
     "items": [
       "About 800 wrong or garbled answers are corrected, mostly in Physics, Chemistry and Math, and about 380 questions had a mistake or missing piece in their wording fixed. A corrected answer shows what the packet had and why it changed. If one looks wrong to you, press Report.",
