@@ -77,7 +77,7 @@ entry and once as a reworded commit line):
 | `rate.html`, `js/rate.js` | Unlinked difficulty grid: a question per subject per 0.25 of rating, marked easier / OK / harder (see Difficulty) |
 | `js/review.js`, `review/` | Review queue of left-out questions (see Review queue) |
 | `js/review-autofill.js` | Review tab auto-fill: fix suggestions and the bank model behind them (see Review queue) |
-| `data/questions.csv` | Science Bowl tournament bank (~60.7k questions, ~110 sets) |
+| `data/questions.csv` | Science Bowl tournament bank (~61.8k questions, ~110 sets) |
 | `data/doe-questions.csv` | Department of Energy rounds (~27.9k, sets named `DOE ...`), out of games unless turned on (see DOE and practice banks) |
 | `data/practice-questions.csv` | Practice question banks (~24k, sets named `Practice: ...`), out of games unless turned on (see DOE and practice banks) |
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.7k) |
@@ -85,7 +85,7 @@ entry and once as a reworded commit line):
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
 | `data/pronunciations.csv` | Respellings for hard terms (unused while respellings are off) |
 | `data/changelog.json` | Changelog entries |
-| `importer/` | Packet readers and bank tools (see Importing); `visual_bonuses.py` finds visual bonus pictures; `sbreader.py` turns a sbreader.org set's JSON into bank rows |
+| `importer/` | Packet readers and bank tools (see Importing); `visual_bonuses.py` finds visual bonus pictures; `sbreader.py` turns a sbreader.org set's JSON into bank rows, `isobowl.py` an isobowl.com tournament's |
 | `worker/presence/` | Cloudflare Worker for the online badge, question reports and the dev page password |
 | `importer/guess_stats.mjs` | One-off guessing stats for players (owner, 2026-12-04; the results went to the owner as a PDF, not kept in the repo): W/X/Y/Z answer shares, select-all ("identify all") and ordering answer patterns, by subject, ending in a cheat sheet; prints markdown (`--out FILE`) |
 | `importer/lost2/` | LOST2 2021's proofread packet text (from the scan) and `fixes.py` (dropped / corrected questions with reasons) |
@@ -226,7 +226,7 @@ Questions that come with a picture. They live apart from the bank in `data/visua
 competition's `bankFiles` in `js/config.js`, so they load with the bank (`normalizeRow` keeps
 `image`). Built 2026-11-11: 294 SB bonuses from 22 sets (160 from slide decks); 2026-11-16: 65 more
 moved in from the bank with `--from-bank` (below), 359 in all; 2026-11-21: 27 added by hand (SMH 2026,
-BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; 2026-12-04: TOMB 2026's 12 (pictures downloaded from the `IMAGE:` links in its `.ibp` files), 437 in all; 2026-12-04: LOST2 2021's 42 (cut from its round 11-13 slide PDFs), 479 in all; 2026-12-06: LOST1 2020's 33 (same way: its Round 11-13 "Visual Bonuses" slide PDFs from scibowl.live, the "Bonus N" label blanked out), 512 in all; 2026-12-07: 66 with pictures from sbreader.org (SBL 2020 34, LOST3 2026 16, LOST3 MS 2026 16) and DASONI 2 DE9 `1cnd7vo` moved in from the bank, 579 in all; OSB has none yet
+BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; 2026-12-04: TOMB 2026's 12 (pictures downloaded from the `IMAGE:` links in its `.ibp` files), 437 in all; 2026-12-04: LOST2 2021's 42 (cut from its round 11-13 slide PDFs), 479 in all; 2026-12-06: LOST1 2020's 33 (same way: its Round 11-13 "Visual Bonuses" slide PDFs from scibowl.live, the "Bonus N" label blanked out), 512 in all; 2026-12-07: 66 with pictures from sbreader.org (SBL 2020 34, LOST3 2026 16, LOST3 MS 2026 16) and DASONI 2 DE9 `1cnd7vo` moved in from the bank, 579 in all; 2026-12-30: ISOBowl 2026's 10 and ISOBowl MS 2026's 5 (from the tournament's Google Slides, which have none for the HS DE8 #4 olivine bonus, kept as an ordinary one), 594 in all; OSB has none yet
 (`data/osb-visual-bonuses.csv` would be its file).
 - Site: the picture shows above the question from the moment it starts (also in listen mode) and
   stays after the answer; click to zoom (`zoomImage`/`visualFigure` in `js/game-view.js`).
@@ -912,7 +912,8 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   `JSON.parse('[{"slug":...,"name":...,"packets":[pdf urls]}]')` inside its `assets/index-*.js`, PDFs on lebot.djiang.xyz;
   read in full 2026-12-06, all in the bank except the SMH 2025 meme round), and
   isobowl.com (`/api/tournaments`, then `/api/tournaments/<_id>/rounds` and `.../rounds/<n>/questions`, JSON with
-  `$$` math; rounds marked `sealed` aren't public yet: ISOBowl 2026 has only RR1, its RISE division's RR1 is the same).
+  `$$` math; rounds marked `sealed` aren't public yet; `importer/isobowl.py` turns a tournament into rows. `imageUrl` is just "/" on
+  visual bonuses: their pictures come from the organizers' slides). IIT 2026 = the sets ISOBowl 2026 and ISOBowl MS 2026; its RISE division reuses the HS packets.
   sbreader.org/database (read 2026-12-07): `data/meta.json` lists every set (slug, name, count, `v`), each set is
   `data/bank/<slug>.json?v=<v>` (packets `{rl, r, q: [{n, qt, s, f, q, c: {W..Z}, a: {t, ac, rj}, im: [{f}]}]}`), pictures
   at `data/img/<f>`. Everything there is in the

@@ -6,8 +6,8 @@ no accounts, no server of its own. Every question lives in CSV files in this rep
 
 ## What's on the site
 
-**Questions.** About 60,700 tournament questions, 27,900 official Department of Energy questions and
-24,000 from practice question banks for Science Bowl, 579 visual bonuses with their pictures, and about
+**Questions.** About 61,800 tournament questions, 27,900 official Department of Energy questions and
+24,000 from practice question banks for Science Bowl, 594 visual bonuses with their pictures, and about
 2,700 Ocean Science Bowl questions. The Department of Energy questions and practice banks show on the
 Questions page only, unless settings add them to practice and rooms. The SB / OSB switch at the top picks the
 competition; each keeps its own settings, stats and scoring (OSB: 4 a toss-up, 6 a bonus, −4 a neg).

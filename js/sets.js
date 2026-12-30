@@ -62,6 +62,7 @@ const SETS = {
   'ICSBT2 2025': [`${DRIVE}1l201ieWA_q5eRqwoU5UfU7bDnBmfe5zu`],
   'ICSBT3 2026': [`${DRIVE}1nD2_8m_aVokkfA9yM5Cqab2USsYf_erh`],
   'ISOBowl 2026': [`${ISO}isobowl-invitational-tournament/packets`],
+  'ISOBowl MS 2026': [`${ISO}isobowl-invitational-tournament-ms-division/packets`],
   'Iolani 2024': [`${LIVE}isbl`],
   'Iolani 2025': [`${LIVE}isbi-2025`],
   'LOST1 2020': [`${LIVE}lost-1`],
