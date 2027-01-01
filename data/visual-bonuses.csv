@@ -1837,3 +1837,20 @@ rm1mdc,SBL 2020,2020,HS,Finals 1 Comp,22,BONUS,Biology,Short Answer,"Answer the 
 1) What group of antibiotics does this molecule represent
 2) This group of antibiotics is characterized by the thiazolidine ring bound to what structural motif indicated by A?
 3) This group of antibiotics interferes with peptidoglycan synthesis by acting as a suicide inactivator of what enzyme?",,,,,1) PENICILLINS; 2) $\beta$-LACTAM RING; 3) TRANSPEPTIDASE,,,writer: DJ,Biochemistry,data/visuals/rm1mdc.webp
+hzmyfc,LOST3 2026,2026,HS,DE7,12,BONUS,Mathematics,Short Answer,"Shown in the image are two pictures. Answer the following three questions about the pictures:
+1) What is the genus of the picture on the left?
+2) Given that the picture on the left has 32 faces and 32 vertices, how many edges does it have?
+3) In the picture on the right, find the Euler characteristic of the black shape, assuming red portions represent holes.",,,,,1) 1; 2) 64; 3) -7,,,packet answer: 1) 1; 2) 64; 3) -14; why: a flat shape with 8 holes has Euler characteristic 1 − 8 = −7.,Geometry,data/visuals/hzmyfc.webp
+1n09ff6,LOST3 2026,2026,HS,DE8,3,BONUS,Biology,Short Answer,"Shown in the image is our beloved playtester, Sean. Answer the following 3 questions about Sean:
+1) Is Sean a protostome or a deuterostome?
+2) Which pair of terms best describes the embryonic cleavage that occurred during Sean's development: W) Spiral, determinate; X) Spiral, indeterminate; Y) Radial, determinate; Z) Radial, indeterminate
+3) Into which of the following structures did Sean's blastopore develop: W) Mouth; X) Ears; Y) Belly button; Z) Anus",,,,,1) PROTOSTOME; 2) SPIRAL AND DETERMINATE; 3) MOUTH,,,,Zoology,data/visuals/1n09ff6.webp
+szwnkn,LOST3 MS 2026,2026,MS,DE6,8,BONUS,Biology,Short Answer,"Shown on the left is a fungus and on the right is the fruiting body of this fungus. Answer the following 3 questions about the image:
+1) What phylum is this fungus in?
+2) What is the name of the fruiting body on the right?
+3) What are the structures containing 8 spores called?",,,,,1) ASCOMYCOTA; 2) ASCOCARP; 3) ASCI,,,,Microbiology,data/visuals/szwnkn.webp
+10552zs,LOST3 MS 2026,2026,MS,DE7,9,BONUS,Chemistry,Short Answer,"The images shown below depict three atomic orbitals in a polyelectronic atom. Answer the following three questions about these orbitals:
+1) Which of the three orbitals has the highest energy, and which has the lowest?
+2) For image C, what is the azimuthal quantum number, and full orbital designation?
+3) How many radial and angular nodes, respectively, are in image B?",,,,,1) C AND A; 2) 2 AND $3d_{x^2-y^2}$; 3) 1 AND 1,,,,Bonding & Molecular Structure,data/visuals/10552zs.webp
+w2b3nb,SSBT,,HS,Playoff 4,21,BONUS,Chemistry,Short Answer,"Without stereo configuration, name the pictured compound using standard IUPAC nomenclature.",,,,,3-CHLORO-4-METHYL-2-PENTENE,3-CHLORO-4-METHYLPENT-2-ENE,,,Organic Chemistry,data/visuals/w2b3nb.webp
