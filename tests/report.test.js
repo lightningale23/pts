@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reportPayload, githubIssueUrl } from '../js/report.js';
+import { reportPayload, githubIssueUrl, stateOf } from '../js/report.js';
 import { cleanReport, reportBody, issueTitle, handleReport } from '../worker/presence/src/report.js';
 
 const q = {
@@ -49,4 +49,32 @@ test('a second report on the same question is added to its open issue', async ()
       { GITHUB_TOKEN: 't' }, '', async () => false);
     assert.equal(limited.status, 429);
   } finally { globalThis.fetch = realFetch; }
+});
+
+test('a username goes on a report only after the account server says whose it is, and the sign-in never does', async () => {
+  const sent = [], realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    if (init.method === 'POST') sent.push(init.body);
+    return new Response(JSON.stringify(init.method === 'POST' ? { number: 9 } : []));
+  };
+  const send = (extra, who) => handleReport(new Request('https://w/report', { method: 'POST', body: JSON.stringify({ ...reportPayload(q, { reason: 'text', comp: 'sb' }), ...extra }) }),
+    { GITHUB_TOKEN: 't' }, '', async () => true, who);
+  try {
+    await send({ account: { uid: 'u1', token: 'u1.secret' } }, async a => (a.token === 'u1.secret' ? 'ann' : ''));
+    await send({ from: 'faker', account: { uid: 'u1', token: 'wrong' } }, async () => '');
+    await send({ from: 'faker' }, async () => 'nobody asked');
+    assert.equal((await send({ account: {} }, async () => { throw new Error('down'); })).status, 200);
+  } finally { globalThis.fetch = realFetch; }
+  assert.match(JSON.parse(sent[0]).body, /\*\*From:\*\* ann\n/);
+  assert.equal(sent.length, 4);
+  for (const s of sent) assert.ok(!/secret|faker|u1/.test(s));
+  for (const s of sent.slice(1)) assert.ok(!s.includes('From:'));
+});
+
+test('what became of a report: by its issue number, or for older ones by the question and the time', () => {
+  const list = [{ n: 30, id: 'abc', s: 'open', end: 0 }, { n: 20, id: 'abc', s: 'fixed', end: 500 }, { n: 10, id: 'abc', s: 'closed', end: 100 }];
+  assert.deepEqual(stateOf({ id: 'abc', at: 50, issue: 10 }, list), { number: 10, state: 'closed' });
+  assert.deepEqual(stateOf({ id: 'abc', at: 300 }, list), { number: 20, state: 'fixed' });
+  assert.deepEqual(stateOf({ id: 'abc', at: 900 }, list), { number: 30, state: 'open' });
+  assert.equal(stateOf({ id: 'zzz', at: 1 }, list), null);
 });

@@ -76,6 +76,9 @@ or 30 days with "Keep me signed in". For local testing, put `DEV_PASSWORD=...` i
 Nothing to set up for usernames and passwords: deploying creates the storage (`src/accounts.js`; Durable Objects
 `AccountDirectory` and `AccountData`). Someone who loses both their password and recovery code can't be let back in.
 
+Profile pictures (`src/pictures.js`) are kept in the same storage and served at `/account/pic/<random ID>`. To take one
+down, use dev.html → Online → Take down a profile picture.
+
 ### Sign in with Google (once, about 5 minutes, free)
 
 1. Open https://console.cloud.google.com/auth/clients and make a project if it asks (any name, like `pts`).

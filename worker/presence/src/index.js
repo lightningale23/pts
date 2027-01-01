@@ -6,6 +6,7 @@
 //   POST https://<worker>/dev/...  the dev page's password and sessions (see devauth.js)
 //   POST https://<worker>/dev/online  (signed in) who is connected: IP, rough location, browser
 //                                     (see visitors.js; kept only on the open socket, never stored)
+//   POST https://<worker>/dev/picture  (signed in) {id}: takes down a profile picture
 //   https://<worker>/account/...   accounts: signing in and syncing between devices (see accounts.js;
 //                                     two more Durable Object classes, AccountDirectory and AccountData)
 // Connections use the hibernation API, so an idle connection costs nothing; the site's
@@ -15,6 +16,7 @@ import { handleReport, corsHeaders } from './report.js';
 import { DevAuth } from './devauth.js';
 import { tagRequest, visitorFrom, summarize, countPeople } from './visitors.js';
 import { Directory, Account, LIMITS as ACCOUNT } from './accounts.js';
+import { PIC_ID, pictureHeaders } from './pictures.js';
 
 const json = (body, origin) => new Response(JSON.stringify(body), {
   headers: { 'content-type': 'application/json', 'access-control-allow-origin': origin || '*', 'cache-control': 'no-store' },
@@ -58,7 +60,7 @@ export class Presence extends DurableObject {
 
   async fetch(request) {
     const path = new URL(request.url).pathname;
-    if (path === '/dev/online') return this.devOnline(request);
+    if (path === '/dev/online' || path === '/dev/picture') return this.devOnline(request, path);
     if (path.startsWith('/dev/')) {
       const [status, body] = await new DevAuth(this.ctx.storage, this.env).handle(request);
       return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -74,11 +76,20 @@ export class Presence extends DurableObject {
   }
 
   // The dev page's Online tab: who is connected right now (signed-in sessions only).
-  async devOnline(request) {
+  async devOnline(request, path) {
     const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
     if (request.method !== 'POST') return reply(405, { ok: false, error: 'POST' });
     const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     if (!(await new DevAuth(this.ctx.storage, this.env).verify(token))) return reply(401, { ok: false, error: 'signed-out' });
+    if (path === '/dev/picture') {
+      const id = String((await request.json().catch(() => ({})))?.id || '');
+      const holder = PIC_ID.test(id) && accountStub(this.env, `pic:${id}`);
+      const owner = holder && await holder.pictureOwner();
+      if (!owner) return reply(404, { ok: false, error: 'no such picture' });
+      await accountStub(this.env, owner).dropPicture(id);
+      await holder.wipe();
+      return reply(200, { ok: true });
+    }
     return reply(200, { ok: true, ...summarize(this.visitors()) });
   }
 
@@ -129,7 +140,7 @@ export class AccountData extends DurableObject {
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     const info = ws => { try { return ws.deserializeAttachment() || {}; } catch { return {}; } };
     this.acct = new Account({
-      storage: ctx.storage, env, directory: () => directoryStub(env),
+      storage: ctx.storage, env, directory: () => directoryStub(env), account: id => accountStub(env, id),
       sockets: {
         send: (message, exceptTab) => {
           const text = JSON.stringify(message);
@@ -150,6 +161,10 @@ export class AccountData extends DurableObject {
   recover(code, password, device) { return this.acct.recover(code, password, device); }
   openSession(device) { return this.acct.openSession(device); }
   wipe() { return this.acct.wipe(); }
+  keepPicture(owner, type, bytes) { return this.acct.keepPicture(owner, type, bytes); }
+  dropPicture(id) { return this.acct.dropPicture(id); }
+  whoIs(token) { return this.acct.whoIs(token); }
+  async pictureOwner() { return (await this.acct.picture())?.owner || ''; }
 
   async fetch(request) {
     if (request.headers.get('Upgrade') === 'websocket') {
@@ -158,6 +173,10 @@ export class AccountData extends DurableObject {
       const pair = new WebSocketPair();
       this.ctx.acceptWebSocket(pair[1]);
       return new Response(null, { status: 101, webSocket: pair[0] });
+    }
+    if (request.method === 'GET') {
+      const pic = await this.acct.picture();
+      return pic ? new Response(pic.bytes, { headers: pictureHeaders(pic.type) }) : new Response('no such picture\n', { status: 404 });
     }
     const body = await readBody(request);
     if (!body) return reply([400, { ok: false, error: 'bad-json' }]);
@@ -183,6 +202,11 @@ async function handleAccounts(request, env, origin, url) {
   const uid = url.searchParams.get('u') || '';
   const send = res => new Response(res.body, { status: res.status, headers: { 'content-type': 'application/json', ...cors } });
   if (what === 'config') return send(reply([200, { ok: true, google: env.GOOGLE_CLIENT_ID || '' }]));
+  if (what.startsWith('pic/')) {
+    const id = what.slice(4);
+    if (request.method !== 'GET' || !PIC_ID.test(id)) return new Response('no such picture\n', { status: 404 });
+    return accountStub(env, `pic:${id}`).fetch(request);
+  }
   if (what === 'live') {
     if (request.headers.get('Upgrade') !== 'websocket' || !/^[\w-]{22}$/.test(uid)) return send(reply([400, { ok: false, error: 'bad-request' }]));
     return accountStub(env, uid).fetch(request);
@@ -190,14 +214,14 @@ async function handleAccounts(request, env, origin, url) {
   if (request.method !== 'POST') return send(reply([405, { ok: false, error: 'POST' }]));
   if (Number(request.headers.get('content-length')) > ACCOUNT.maxBody) return send(reply([413, { ok: false, error: 'too-long' }]));
   if (/^(signup|signin|google|recover)$/.test(what)) return send(await directoryStub(env).fetch(request));
-  if (!/^(sync|me|password|recovery|link|signout|delete)$/.test(what) || !/^[\w-]{22}$/.test(uid)) return send(reply([404, { ok: false, error: 'not-found' }]));
+  if (!/^(sync|me|password|recovery|link|signout|delete|picture)$/.test(what) || !/^[\w-]{22}$/.test(uid)) return send(reply([404, { ok: false, error: 'not-found' }]));
   return send(await accountStub(env, uid).fetch(request));
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const dev = /^\/dev\/(login|check|password|logout|online)$/.test(url.pathname);
+    const dev = /^\/dev\/(login|check|password|logout|online|picture)$/.test(url.pathname);
     const account = url.pathname.startsWith('/account/');
     if (url.pathname !== '/online' && url.pathname !== '/report' && !dev && !account) return new Response('pts presence\n', { status: 404 });
     const origin = request.headers.get('Origin') || '';
@@ -216,7 +240,8 @@ export default {
     }
     if (url.pathname === '/report') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
-      return handleReport(request, env, origin, async () => (await (await site.fetch('https://do/report-allow')).json()).ok);
+      return handleReport(request, env, origin, async () => (await (await site.fetch('https://do/report-allow')).json()).ok,
+        a => (/^[\w-]{22}$/.test(a?.uid) ? accountStub(env, a.uid).whoIs(a.token) : ''));
     }
     return site.fetch(request.headers.get('Upgrade') === 'websocket' ? tagRequest(request) : request);
   },

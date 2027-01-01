@@ -40,11 +40,11 @@ export class GameEngine extends Emitter {
   }
 
   // ── Players ──────────────────────────────────────────────────────────
-  addPlayer(id, name, team = '') {
+  addPlayer(id, name, team = '', pic = '') {
     let p = this.players.get(id);
-    if (p) { p.online = true; p.name = name || p.name; if (team) p.team = team; }
+    if (p) { p.online = true; p.name = name || p.name; if (team) p.team = team; p.pic = pic; }
     else {
-      p = { id, name: name || 'Player', team, score: 0, tu: 0, neg: 0, wrong: 0, bonus: 0, bonusSeen: 0, buzzes: 0, online: true };
+      p = { id, name: name || 'Player', team, pic, score: 0, tu: 0, neg: 0, wrong: 0, bonus: 0, bonusSeen: 0, buzzes: 0, online: true };
       this.players.set(id, p);
     }
     this.emitScores();
@@ -64,6 +64,7 @@ export class GameEngine extends Emitter {
     if (!p) return;
     if (patch.name) p.name = String(patch.name).slice(0, 24);
     if (patch.team != null) p.team = patch.team;
+    if (patch.pic != null) p.pic = patch.pic;
     this.emitScores();
   }
 

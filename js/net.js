@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { Emitter, randomCode } from './util.js';
 import { maskTokens } from './text.js';
+import { cleanPic } from './picture.js';
 
 // Multiplayer rooms over WebRTC. The host's browser runs the GameEngine and is
 // the single source of truth; players send actions (buzz, answer, chat) and get
@@ -116,6 +117,8 @@ export class RoomHost extends Emitter {
     this.engine = engine;
     this.conns = new Set();
     this.summary = [];
+    this.keys = new Map();      // player → their account's key for this room (roomKey), so they get their score back on another device
+    this.noPicture = new Set(); // players (and keys) whose picture the host took off
     // players get the question's shape with its words masked, so it can't be read early
     engine.on('*', (ev, data) => this.broadcast({ t: 'ev', ev, data: ev === 'question' && data.layout ? { ...data, layout: maskTokens(data.layout) } : data }));
     // read aloud, the voices start a moment ahead so every player's device starts with the host's
@@ -174,16 +177,20 @@ export class RoomHost extends Emitter {
     if (msg.t === 'pong') { conn.rtt = Math.round(performance.now() - msg.ts); conn.waitingSince = 0; this.reportPing(); return; }
     const e = this.engine;
     if (msg.t === 'join') {
-      const pid = String(msg.pid || '').slice(0, 40);
+      let pid = String(msg.pid || '').slice(0, 40);
       if (!pid) return;
+      const key = typeof msg.key === 'string' ? msg.key.slice(0, 64) : '';
+      // the same account, back on another device or in a new tab after it left: the same player, score and all
+      if (key && !e.players.has(pid)) pid = [...this.keys].find(([p, k]) => k === key && e.players.get(p)?.online === false)?.[0] || pid;
+      if (key) this.keys.set(pid, key); else this.keys.delete(pid);
       conn.pid = pid;
       for (const old of this.conns) {
         if (old !== conn && old.pid === pid) { old.pid = null; this.conns.delete(old); try { old.close(); } catch { /* gone */ } }
       }
       const name = String(msg.name || 'Player').trim().slice(0, 24) || 'Player';
       const wasThere = e.players.has(pid);
-      e.addPlayer(pid, name, e.players.get(pid)?.team || '');
-      conn.send({ t: 'welcome', snapshot: e.snapshot(), summary: this.summary, teams: !!e.settings.teams, code: this.code });
+      e.addPlayer(pid, name, e.players.get(pid)?.team || '', this.picOf(pid, msg.pic));
+      conn.send({ t: 'welcome', you: pid, snapshot: e.snapshot(), summary: this.summary, teams: !!e.settings.teams, code: this.code });
       this.system(`${name} ${wasThere ? 'rejoined' : 'joined'}.`);
       return;
     }
@@ -197,9 +204,18 @@ export class RoomHost extends Emitter {
       case 'next': if (['revealed', 'idle', 'empty'].includes(e.phase)) e.next(); break;
       case 'team': if (e.settings.teams) e.updatePlayer(pid, { team: ['A', 'B'].includes(msg.team) ? msg.team : '' }); break;
       case 'name': e.updatePlayer(pid, { name: msg.name }); break;
+      case 'pic': e.updatePlayer(pid, { pic: this.picOf(pid, msg.pic) }); break;
       // how long this player's voice takes to start (read aloud; see speakQuestion in js/speech.js)
       case 'lag': if (Number.isFinite(msg.ms)) conn.lag = Math.max(0, Math.min(1000, msg.ms)); break;
     }
+  }
+
+  picOf(pid, pic) { return this.noPicture.has(pid) || this.noPicture.has(this.keys.get(pid)) ? '' : cleanPic(pic); }
+  // For everyone, and for as long as the room is open (a new picture doesn't show either).
+  removePicture(pid) {
+    this.noPicture.add(pid);
+    if (this.keys.has(pid)) this.noPicture.add(this.keys.get(pid));
+    this.engine.updatePlayer(pid, { pic: '' });
   }
 
   pingAll() {
@@ -247,9 +263,11 @@ export class RoomHost extends Emitter {
 export class RoomClient extends Emitter {
   constructor() { super(); this.clock = new ClockSync(); }
 
-  async join(code, name, pid) {
+  // me: {name, pid, pic, key(code)} (pic and key only when signed in)
+  async join(code, { name, pid, pic = '', key = null }) {
     const Peer = await getPeerClass();
     this.code = code.toUpperCase();
+    const roomKey = await Promise.resolve(key?.(this.code)).catch(() => '') || undefined;
     const opts = await peerOptions();
     this.peer = await new Promise((resolve, reject) => {
       const p = new Peer(undefined, opts);
@@ -270,7 +288,7 @@ export class RoomClient extends Emitter {
         else this.emit('error', friendly(err, this.code));
       });
       conn.on('error', err => { if (err?.type === 'negotiation-failed') fail(blocked()); });
-      conn.on('open', () => conn.send({ t: 'join', name, pid }));
+      conn.on('open', () => conn.send({ t: 'join', name, pid, pic, key: roomKey }));
       conn.on('data', msg => {
         if (msg?.t === 'ping') { this.send({ t: 'pong', ts: msg.ts }); return; }
         if (msg?.t === 'pong') {

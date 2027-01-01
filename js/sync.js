@@ -8,7 +8,8 @@ import { Emitter, store, changes } from './util.js';
 import { Stats } from './stats.js';
 import { Bookmarks } from './bookmarks.js';
 
-const KEY = 'pts.account.v1';       // { uid, token, me, seq, dirty: {key: time} }
+export const ACCOUNT_KEY = 'pts.account.v1';
+const KEY = ACCOUNT_KEY;       // { uid, token, me, seq, dirty: {key: time} }
 const LAST = 'pts.account.last';    // the account this browser's data was last part of (kept after signing out)
 const CLEARED = 'k:stats.cleared';
 const STATS_KEY = 'lockout.stats.v1', SAVED_KEY = 'pts.bookmarks.v1';
@@ -18,8 +19,9 @@ const STATS_KEY = 'lockout.stats.v1', SAVED_KEY = 'pts.bookmarks.v1';
 export const SYNCED_KEYS = [
   'pts.settings.v2', 'pts.settings.v2.osb', 'pts.roomSettings.v1', 'pts.roomSettings.v1.osb',
   'lockout.name', 'lockout.theme', 'pts.comp', 'pts.dbPerPage', 'pts.export.v1', 'pts.gestures.v1', 'pts.reported.v1', 'pts.secretQuestions',
+  'pts.myReports.v1', 'pts.reportName.v1', 'pts.hiddenPics.v1',
 ];
-const REPORTED = 'pts.reported.v1';
+const LISTS = ['pts.reported.v1', 'pts.myReports.v1'];   // {id: ...}: joined, not one or the other
 const isSettings = key => /^pts\.(settings|roomSettings)\./.test(key);
 
 const PUSH_MS = 2500;               // a burst of changes goes in one request
@@ -215,7 +217,7 @@ export class Sync extends Emitter {
           const mine = store.get(id, null);
           let next = v;
           if (isSettings(id)) next = { ...v, voiceURI: mine?.voiceURI || '' };
-          if (id === REPORTED && mine) {                 // a list from each device: keep both
+          if (LISTS.includes(id) && mine) {                 // a list from each device: keep both
             next = { ...v, ...mine };
             if (Object.keys(next).length > Object.keys(v).length) again.push(key);
           }
@@ -276,6 +278,7 @@ export class Sync extends Emitter {
     };
   }
   heard(m) {
+    if (typeof m.pic === 'string') { this.edit(st => { st.me.pic = m.pic; }); this.emit('account'); return; }   // a new profile picture
     const st = this.state;
     if (!st?.token || !(m.seq > st.seq) || st.first) return;
     if (m.items && m.prev === st.seq && !this.running) {

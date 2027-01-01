@@ -6,6 +6,7 @@ import { $, el, store, NO_AUTOCORRECT } from './util.js';
 import { CONFIG } from './config.js';
 import { plainText } from './text.js';
 import { sourceText } from './sets.js';
+import { ACCOUNT_KEY } from './sync.js';
 
 const KEY = 'pts.reported.v1';   // { [questionId]: time reported }, so the button can say "Reported"
 
@@ -22,6 +23,45 @@ export const REASONS = [
 const REASON_LABEL = Object.fromEntries(REASONS);
 
 export function wasReported(id) { return !!(store.get(KEY, {}) || {})[id]; }
+// What this person reported, for the Account page (follows the account): { [questionId]: {at, issue, reason, comp, src} }
+const MINE = 'pts.myReports.v1';
+const NAMED = 'pts.reportName.v1';       // "Put my username on it", as last chosen
+const account = () => { const a = store.get(ACCOUNT_KEY, null); return a?.token ? a : null; };
+export function myReports() {
+  const mine = store.get(MINE, {}) || {};
+  // ones from before this list was kept: only the question and the time
+  const older = Object.entries(store.get(KEY, {}) || {}).filter(([id]) => !mine[id]).map(([id, at]) => [id, { at }]);
+  return [...Object.entries(mine), ...older].map(([id, r]) => ({ id, ...r })).sort((a, b) => b.at - a.at);
+}
+function keepMine(p, issue) {
+  const mine = { ...(store.get(MINE, {}) || {}), [p.id]: { at: Date.now(), issue, reason: p.reason, comp: p.comp, src: [p.q.set, p.q.round, p.q.num].join('|') } };
+  store.set(MINE, Object.fromEntries(Object.entries(mine).sort((a, b) => b[1].at - a[1].at).slice(0, 300)));
+}
+// → (report) → {number, state: open | fixed | closed} or null, from the site's public issues. GitHub allows 60 looks an
+// hour from one network, so an answer is kept for 10 minutes.
+const SEEN = 'pts.reports.issues.v1';
+export async function reportStates() {
+  let list = null;
+  try { const c = JSON.parse(sessionStorage.getItem(SEEN)); if (Date.now() - c.at < 600e3) list = c.list; } catch { /* none kept */ }
+  if (!list) {
+    list = [];
+    for (let page = 1; page <= 5; page++) {
+      const r = await fetch(`https://api.github.com/repos/${CONFIG.repo}/issues?labels=question-report&state=all&per_page=100&page=${page}`, { headers: { accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error(`GitHub ${r.status}`);
+      const got = await r.json();
+      list.push(...got.map(i => ({ n: i.number, id: /^Question (\w+):/.exec(i.title)?.[1] || '', s: i.state === 'open' ? 'open' : i.state_reason === 'not_planned' ? 'closed' : 'fixed', end: Date.parse(i.closed_at) || 0 })));
+      if (got.length < 100) break;
+    }
+    try { sessionStorage.setItem(SEEN, JSON.stringify({ at: Date.now(), list })); } catch { /* full */ }
+  }
+  return rep => stateOf(rep, list);
+}
+export function stateOf(rep, list) {
+  // by its number, else the issue about that question that was still open when it was reported
+  const i = (rep.issue && list.find(x => x.n === rep.issue)) || list.filter(x => x.id === rep.id && (x.s === 'open' || x.end > rep.at)).at(-1);
+  return i ? { number: i.n, state: i.s } : null;
+}
+
 function markReported(id) {
   const all = store.get(KEY, {}) || {};
   all[id] = Date.now();
@@ -117,9 +157,12 @@ export function openReport(q, { given = '', ruled = '', where = 'practice', onDo
     placeholder: 'What’s wrong? For example: “should also accept ATP” or “choice Y is cut off”.',
   });
   const status = el('p', { class: 'report-status', role: 'status' });
+  const me = account();
+  const named = me?.me?.username ? el('label', { class: 'check report-named' },
+    el('input', { type: 'checkbox', checked: !!store.get(NAMED, false) }), ` Put my username (${me.me.username}) on it. Reports are public on GitHub.`) : null;
   const send = el('button', { class: 'btn primary', type: 'submit' }, 'Send report');
   const src = sourceText(q);
-  form.append(
+  form.append(...[
     el('h2', {}, 'Report a problem'),
     el('p', { class: 'meta' }, `${q.subject || ''} ${q.type === 'bonus' ? 'bonus' : 'toss-up'}${src ? `, ${src}` : ''} (ID ${q.id})`),
     el('fieldset', { class: 'report-reasons' }, el('legend', { class: 'sr-only' }, 'What’s wrong?'),
@@ -129,24 +172,30 @@ export function openReport(q, { given = '', ruled = '', where = 'practice', onDo
     el('label', { class: 'report-comment-label', for: 'report-comment' }, 'Details (optional)'),
     comment,
     given ? el('p', { class: 'meta' }, `Your answer “${given}” is sent with the report.`) : null,
+    named,
     status,
     el('div', { class: 'actions' },
       el('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Cancel'),
-      send));
+      send)].filter(Boolean));
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const reason = form.querySelector('input[name=reason]:checked')?.value;
     if (!reason) { status.textContent = 'Pick what’s wrong first.'; return; }
     if (reason === 'other' && !comment.value.trim()) { status.textContent = 'Say what’s wrong in the details box.'; comment.focus(); return; }
     const p = reportPayload(q, { reason, comment: comment.value, given, ruled, where });
+    const withName = !!named?.querySelector('input').checked;
+    if (named) store.set(NAMED, withName);
     send.disabled = true;
     status.textContent = 'Sending…';
     try {
-      await sendReport(p);
+      const sent = await sendReport(withName ? { ...p, account: { uid: me.uid, token: me.token } } : p);
       markReported(q.id);
+      keepMine(p, sent.issue);
+      try { sessionStorage.removeItem(SEEN); } catch { /* ignore */ }
       onDone?.();
       form.replaceChildren(el('h2', {}, 'Thanks!'),
-        el('p', {}, 'Your report was sent. It will be looked at and the question fixed.'),
+        el('p', {}, 'Your report was sent. It will be looked at and the question fixed.',
+          me ? ' You can see what happened to it on your account page.' : ''),
         el('div', { class: 'actions' }, el('button', { class: 'btn primary', type: 'button', onclick: () => d.close() }, 'Close')));
     } catch {
       send.disabled = false;

@@ -24,14 +24,15 @@
         <li>Your username, and a scrambled (salted and hashed) form of your password. The password itself is never stored.</li>
         <li>If you use Google: your Google account's ID number and email address, used only to sign you in and show which Google account is connected. pts can't see or do anything else in your Google account.</li>
         <li>The devices you're signed in on, as a browser name like "Chrome on Windows", with when each was last used.</li>
-        <li>What you sync: results of the questions you've played with the answers you typed, saved questions, settings, and the name you use in rooms.</li>
+        <li>What you sync: results of the questions you've played with the answers you typed, saved questions, settings, the questions you've reported, and the name you use in rooms.</li>
+        <li>Your picture, if you add one. Photos are shrunk and redrawn on your device first, which drops hidden details like where they were taken.</li>
       </ul>
-      <p>Other players can't see any of it. (Whoever runs the site has access to the server it's stored on.) You don't need to give your real name or an email address. If you're under 13, ask a parent first.</p>
+      <p>Players in the same room see your name and picture, and anyone who has the picture's web address (long and random) can open it. Removing or changing the picture deletes the old one; browsers that already loaded it may keep a copy for up to a day. Other players can't see anything else. (Whoever runs the site has access to the server it's stored on.) You don't need to give your real name or an email address. If you're under 13, ask a parent first.</p>
       <p>To remove it, open <a href="./#account">your account</a> and press <b>Delete account</b>: the account and everything synced to it are deleted right away. (Cloudflare, which hosts the server, may hold recovery copies for up to 30 days.)</p>
 
       <h2>While the site is open</h2>
       <p>The "online" badge counts open connections. While a page is open, the site's server can see its IP address, rough location and browser; that isn't saved and is gone when you close the page. To slow down password guessing, the server remembers in memory for 15 minutes which network wrong passwords came from.</p>
-      <p>In a room, players' browsers connect to each other, so the other players' devices can see your IP address. Fonts and math symbols load from Google Fonts and jsDelivr, and question reports go to the site's public GitHub page without your name.</p>
+      <p>In a room, players' browsers connect to each other, so the other players' devices can see your IP address. Fonts and math symbols load from Google Fonts and jsDelivr, and question reports go to the site's public GitHub page, without your name unless you tick the box that puts your username on them. Your account page checks GitHub to show which of your reports were fixed.</p>
 
       <h2>Questions</h2>
       <p>Ask on <a href="https://github.com/lightningale23/pts/issues">the site's GitHub page</a>.</p>

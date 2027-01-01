@@ -72,6 +72,7 @@ entry and once as a reworded commit line):
 | `js/gestures.js` | Touch shortcuts on the question (see Touch shortcuts) |
 | `js/changelog.js`, `js/presence.js` | Help-page changelog; "● N online" badge |
 | `js/account.js`, `js/sync.js`, `privacy.html`, `terms.html` | Accounts: signing in, the Account page, keeping devices in step; what's kept and the terms (Google's Branding page links both) (see Accounts) |
+| `js/picture.js`, `js/gif.js` | Profile pictures: choosing, cropping, shrinking (GIF writer), and the round avatars in rooms (see Accounts) |
 | `js/report.js` | The Report form on questions and the Share link (see Question reports) |
 | `js/export.js` | Download questions as PDF / Word / text / CSV / flashcards (see Downloading questions) |
 | `dev.html`, `js/dev.js`, `js/dev-gate.js` | Unlinked troubleshooting page behind a password (see below) |
@@ -554,7 +555,18 @@ everything synced. also include google sign in if possible". Optional; the site 
   device's saved questions even if the account took one off earlier (`join`); results from before the account's last stats reset are
   not brought back. "Sign out and clear this
   device" is for shared computers. Update `privacy.html` and Help → Accounts when what's kept changes.
-- Tests: `tests/accounts.test.js`, `tests/sync.test.js` (server code in-process, `tests/account-server.js`). To try it for real:
+- **Profile pictures** (owner, 2027-01-01: "enable photos/gifs for profile pictures, and make sure other players can also see them
+  when in rooms"): `worker/presence/src/pictures.js` takes only JPEG and GIF (checked by their bytes, ≤ 1.9 MB, ≤ 1024 px, 20 changes
+  a day), each in an `AccountData` object of its own named `pic:<random ID>`; public at `/account/pic/<ID>`, cached a day. The page
+  redraws photos as 256 px JPEGs (drops EXIF) and shrinks GIFs with `ImageDecoder` + `encodeGif`; browsers without `ImageDecoder`
+  send a GIF as it is, if it's small enough. Rooms pass only the ID (`cleanPic`), never an address. Tap a picture in the scoreboard: bigger, hide
+  (`pts.hiddenPics.v1`), or, as host, remove for everyone (`RoomHost.removePicture`). dev.html → Online → Take down a profile picture.
+- **Rooms**: a signed-in player sends `key` = hash(account ID + room code) (`roomKey`) to the host only; joining with the key of a player who
+  has left takes over that player (`welcome.you` is the ID to use), score included. Both still connected = two players.
+- **Reports**: `pts.myReports.v1` keeps what was reported with its issue number; the Account page looks up the issues (public GitHub
+  API, kept 10 min). "Put my username on it" (off by default) sends the sign-in to `/report`, which asks the account for the
+  username and writes `from`; the sign-in never goes into the issue.
+- Tests: `tests/picture.test.js`, `tests/gif.test.js`, `tests/accounts.test.js`, `tests/sync.test.js` (server code in-process, `tests/account-server.js`). To try it for real:
   `npx wrangler dev --port 8787` in `worker/presence` and point `accountApi` at `http://localhost:8787/account`.
 
 ## Question reports
@@ -830,7 +842,7 @@ reports (Reports tab, see Question reports), who's online (Online tab, see Onlin
 imports change; no changelog entries needed.
 
 Browser storage keys (`pts.*`): `settings.v2`, `roomSettings.v1`, `bookmarks.v1`, `reported.v1`,
-`account.v1` (signed-in account, unsent changes), `account.last`, `account.google`, `account.googleId`, `statsCleared`,
+`account.v1` (signed-in account, unsent changes), `account.last`, `account.google`, `account.googleId`, `statsCleared`, `myReports.v1`, `reportName.v1`, `hiddenPics.v1`, `reports.issues.v1` (sessionStorage),
 `voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
 `dev.session.v1` (dev page session), `dev.*` (Edit tab: `dev.edits.v1` unsaved edits, `dev.editDrafts.v1`). Changing a stored format needs a new version suffix or a migration.
 

@@ -1375,6 +1375,7 @@ tab('edit', 'Edit', pane => {
       el('h3', {}, 'Report ', el('a', { href: rep.url, target: '_blank', rel: 'noopener' }, `#${rep.number}`), `: ${rep.problem}`),
       rep.reports.map(x => el('div', { class: 'rv-simrow' },
         x.comment ? el('div', {}, `“${x.comment}”`) : el('div', { class: 'muted' }, '(no details)'),
+        x.from ? el('div', { class: 'muted' }, `From ${x.from}`) : null,
         x.given ? el('div', { class: 'muted' }, `Player answered “${x.given}”${x.ruled ? `, ruled ${x.ruled}` : ''}.`) : null)),
       !rep.loaded ? el('p', { class: 'muted' }, 'Loading more reports…') : null,
       el('label', { class: 'muted' }, closeBox, ` Close report #${rep.number} when this is applied`))]));
@@ -1605,6 +1606,7 @@ tab('reports', 'Reports', pane => {
       return el('div', { class: 'rv-simrow' },
         el('div', {}, el('b', {}, REASON_SHORT[x.reason] || x.reason || 'Report'), ': ',
           x.comment ? `“${x.comment}”` : el('span', { class: 'muted' }, '(no details)')),
+        x.from ? el('div', { class: 'muted' }, `From ${x.from}`) : null,
         x.given ? el('div', {}, `Answered “${x.given}”${x.ruled ? `, ruled ${x.ruled}` : ''}. `,
           verdict ? el('span', { class: verdict.correct ? 'ok' : 'bad' }, `Checker now: ${verdict.correct ? 'accepted' : 'rejected'}`) : null) : null,
         el('div', { class: 'muted', style: 'font-size:0.8rem' }, x.where || '', x.where ? ' · ' : '', when(x.at)));
@@ -1764,6 +1766,18 @@ tab('online', 'Online', pane => {
     el('p', { class: 'muted' }, 'Everyone with pts open, grouped by IP address. One address can be several people (a school or home network shares one), and one person can have several tabs. Location is Cloudflare’s rough guess for the address. A tab left in the background drops off after 5 minutes. Nothing here is saved: when someone leaves, the Worker forgets them.'),
     el('div', { class: 'row' }, btn('Refresh', load), el('label', {}, auto, ' Refresh every 15 seconds')),
     status, list));
+
+  // Takes a profile picture down for good (its account keeps going, without a picture).
+  const addr = el('input', { type: 'text', placeholder: 'https://…/account/pic/…', size: 50 }), said = el('p', { class: 'muted' });
+  const takeDown = async () => {
+    const id = /([\w-]{22})\s*$/.exec(addr.value)?.[1];
+    if (!id) { said.textContent = 'Paste the picture’s address.'; return; }
+    const r = await fetch(`${api}/picture`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session()}` }, body: JSON.stringify({ id }) }).catch(() => null);
+    said.textContent = r?.ok ? 'Taken down. Browsers that already had it may show it for up to a day.' : r?.status === 404 ? 'No picture there (changed or removed already).' : r?.status === 401 ? 'Your dev session has run out. Reload and sign in again.' : 'That didn’t work. Try again.';
+  };
+  pane.append(card('Take down a profile picture',
+    el('p', { class: 'muted' }, 'In a room, right-click the picture → Copy image address, and paste it here.'),
+    el('div', { class: 'row' }, addr, btn('Take it down', takeDown)), said));
   load();
 });
 

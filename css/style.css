@@ -501,9 +501,9 @@ fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
 .scoreboard tr:last-child td { border-bottom: none; }
 .scoreboard .num { text-align: right; white-space: nowrap; }
 .scoreboard .name { font-weight: 700; max-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scoreboard .name span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.scoreboard .name .pname { overflow: hidden; text-overflow: ellipsis; }
 .scoreboard .pts { font: 800 1.1rem/1 var(--font-display); }
-.scoreboard .me .name span:first-child::after { content: ' (you)'; color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+.scoreboard .me .name .pname::after { content: ' (you)'; color: var(--muted); font-weight: 400; font-size: 0.85rem; }
 .scoreboard .offline { opacity: 0.5; }
 .scoreboard .buzzing .name { box-shadow: inset 3px 0 0 var(--lamp); padding-left: 8px; }
 .team-tag { font-size: 0.75rem; border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; color: var(--muted); margin-left: 6px; font-weight: 700; }
@@ -1278,6 +1278,7 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 .account-note { margin-bottom: 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--surface-2); }
 .account-card .account-note { margin: 0; }
 .account-error { color: var(--bad); font-weight: 700; }
+.account > .account-error { margin-bottom: 14px; }
 .account-switch .link-btn { color: var(--ink); font-size: inherit; }
 .google-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; }
 .google-g { display: inline-flex; }
@@ -1293,6 +1294,39 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 .device-list small { display: block; }
 .account-more > summary { cursor: pointer; font-weight: 700; }
 .account-more-body { display: flex; flex-direction: column; gap: 14px; padding: 14px 0 6px; }
+/* profile pictures (js/picture.js): a letter on a color, and the picture over it */
+.avatar {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden;
+  width: 1.75em; height: 1.75em; margin: 0 0.45em 0 0; padding: 0; border: 0; border-radius: 50%; vertical-align: middle;
+  background: hsl(var(--hue) 45% 42%); color: #fff; font-style: normal; font-size: inherit;
+}
+.avatar > span { font: 700 0.85em/1 var(--font-display); }
+.avatar > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--surface); }
+button.avatar { cursor: pointer; }
+.avatar.big { width: 112px; height: 112px; margin: 0; font-size: 3rem; }
+.scoreboard .avatar { width: 28px; height: 28px; margin-right: 8px; }
+.chat-log .avatar { width: 20px; height: 20px; margin-right: 6px; font-size: 0.8rem; }
+.status .avatar { width: 24px; height: 24px; margin-right: 7px; font-size: 0.9rem; }
+.account-letter .avatar { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.lobby-me { display: flex; align-items: center; margin: 10px 0 0; color: var(--muted); font-size: 0.94rem; }
+.lobby-me .avatar { width: 40px; height: 40px; margin-right: 12px; font-size: 1.2rem; }
+.picture-view { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.picture-view h2 { margin: 0; overflow-wrap: anywhere; }
+.picture-view .avatar.big { width: 200px; height: 200px; font-size: 5rem; }
+.picture-view .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.crop-box { position: relative; width: 240px; height: 240px; overflow: hidden; border-radius: 50%; background: #fff; cursor: grab; touch-action: none; }
+.crop-box:active { cursor: grabbing; }
+.crop-img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.crop-zoom { display: flex; align-items: center; gap: 10px; }
+.account-card.profile { flex-direction: row; align-items: flex-start; gap: 20px; }
+.profile-pic { padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.profile-body { display: flex; flex: 1; flex-direction: column; gap: 12px; min-width: 0; }
+.profile-body .field input { width: 100%; max-width: 360px; }
+.profile-status:empty { display: none; }
+@media (max-width: 480px) { .account-card.profile { gap: 14px; } .profile .avatar.big { width: 76px; height: 76px; font-size: 2.1rem; } }
+.report-state { flex: none; font-size: 0.9rem; color: var(--muted); }
+.report-state[data-state="fixed"] { color: var(--ok); font-weight: 700; }
+.report-named { display: block; margin-top: 10px; }
 /* room in the top bar for one more button */
 @media (min-width: 821px) and (max-width: 1000px) {
   .topbar { gap: 9px; }

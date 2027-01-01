@@ -16,7 +16,8 @@ import { startPresence } from './presence.js';
 import { difficultyBadge, formatDifficulty, NOT_RATED, roundKey, parseIdNumbers, applyStored, installDifficultyTips } from './difficulty.js';
 import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
-import { initAccount, drawAccount, accountsOn, sync } from './account.js';
+import { initAccount, drawAccount, accountsOn, sync, roomKey } from './account.js';
+import { avatar, openPicture } from './picture.js';
 import { setName, setNodes, sourceNodes, packetsLink, compareSets } from './sets.js';
 
 // Science Bowl or Ocean Science Bowl: picked with the SB / OSB switch, remembered per browser.
@@ -110,6 +111,11 @@ const view = new GameView({
   hooks: {
     personal,
     lookup: id => state.byId?.get(id),
+    // a player's picture in the scoreboard was tapped
+    onPicture: p => openPicture({
+      name: p.name, pic: p.pic, mine: p.id === view.me, onChange: () => { view.redrawFaces(); view.on_scores({ players: [...view.players.values()] }); },
+      onRemove: state.role === 'host' && p.id !== pid ? () => state.host.removePicture(p.id) : null,
+    }),
     onChat: () => { if (!chatOpen()) { chatUnread++; drawChatButton(); } },
     averages: q => (state.ratings ? { set: state.ratings.sets.get(q.set), round: state.ratings.rounds.get(roundKey(q.set, q.round)) } : null),
     onReveal(d, mine) {
@@ -275,7 +281,7 @@ async function createRoom(name) {
   });
   setPing(undefined, 'Hosting: no players yet');
   view.configure({ me: pid, mode: 'room', isHost: true });
-  engine.addPlayer(pid, name);
+  engine.addPlayer(pid, name, '', myPic());
   panel.roomMode = true;
   panel.readOnly = false;
   renderPanel(rs);
@@ -296,7 +302,7 @@ async function joinRoom(code, name) {
   client.on('ping', ({ rtt }) => { if (state.client === client) setPing(rtt, 'Round trip to the host'); });
   state.pendingClient = client;
   try {
-    await client.join(code, name, pid);
+    await client.join(code, { name, pid, pic: myPic(), key: sync.signedIn ? roomKey : null });
   } catch (err) {
     state.pendingClient = null;
     client.leave();
@@ -313,7 +319,7 @@ function onHostMessage(msg) {
       Object.assign(state, { mode: 'room', role: 'player', client: state.pendingClient, roomSummary: msg.summary, roomTeams: msg.teams });
       state.client.code = msg.code || state.client.code;
       state.pendingClient = null;
-      view.configure({ me: pid, mode: 'room', isHost: false });
+      view.configure({ me: msg.you || pid, mode: 'room', isHost: false });
       view.loadSnapshot(msg.snapshot);
       panel.renderSummary(msg.summary, state.playerPersonal, onPlayerPersonal);
       view.addChat('', `You joined room ${state.client.code}.`, true);
@@ -345,6 +351,25 @@ function enterRoomUI() {
   setLobbyStatus('');
   if (location.hash !== '#rooms') location.hash = '#rooms';
   else route();
+}
+
+// Signed in, the account's picture goes along into rooms; a change shows right away.
+const myPic = () => (sync.signedIn && sync.state.me.pic) || '';
+function onAccountChange() {
+  if (!$('#view-stats').hidden) drawStats();
+  drawLobbyMe();
+  if (state.role === 'host') state.engine.updatePlayer(pid, { pic: myPic() });
+  else if (state.role === 'player') state.client.send({ t: 'pic', pic: myPic() });
+}
+// Under the name on the Rooms page: how the others will see you.
+function drawLobbyMe() {
+  const box = $('#lobby-me');
+  if (!box || !accountsOn()) return;
+  const name = $('#lobby-name').value.trim() || store.get('lockout.name', '');
+  const link = text => el('a', { href: '#account' }, text);
+  box.replaceChildren(avatar({ name, pic: myPic() }), el('span', {}, ...(!sync.signedIn
+    ? [link('Sign in'), ' to play with a picture, and to get your score back if you rejoin on another device.']
+    : myPic() ? ['Other players see your picture. ', link('Change it')] : [link('Add a picture'), ' for other players to see.'])));
 }
 
 function inviteLink(code) {
@@ -907,7 +932,8 @@ function route() {
     if (state.mode === 'room') show('view-play');
     else {
       show('view-rooms');
-      $('#lobby-name').value ||= store.get('lockout.name', '');
+      $('#lobby-name').value ||= store.get('lockout.name', '') || sync.state?.me?.username || '';
+      drawLobbyMe();
       const code = new URLSearchParams(location.search).get('room');
       if (code && !$('#lobby-code').value) $('#lobby-code').value = code;
     }
@@ -1216,6 +1242,7 @@ function wireLobby() {
     store.set('lockout.name', name);
     return name;
   };
+  $('#lobby-name').addEventListener('input', drawLobbyMe);
   $('#lobby-create').addEventListener('click', () => {
     const name = nameOk();
     if (!name) return;
@@ -1463,7 +1490,7 @@ async function switchComp(k) {
 // keys: the storage keys that changed; stats: results did.
 function onSynced({ keys, stats }) {
   if (keys.includes('lockout.theme')) useTheme();
-  if (keys.includes('lockout.name')) $('#lobby-name').value = store.get('lockout.name', '');
+  if (keys.includes('lockout.name')) { $('#lobby-name').value = store.get('lockout.name', ''); drawLobbyMe(); }
   if (keys.some(k => k.startsWith('pts.settings.v2'))) {
     // the game holds on to this object, so it's changed in place; a round in packet order only
     // starts over if which questions to read changed
@@ -1496,7 +1523,7 @@ function boot() {
   window.addEventListener('beforeunload', e => {
     if (state.role === 'host' && state.engine?.players.size > 1) { e.preventDefault(); e.returnValue = ''; }
   });
-  initAccount({ onApplied: onSynced, onChange: () => { if (!$('#view-stats').hidden) drawStats(); } });
+  initAccount({ onApplied: onSynced, onChange: onAccountChange });
   route();
   load().then(() => Bookmarks.emit('change', Bookmarks.size));
   // Works offline after one visit (sw.js), e.g. as an iPhone home-screen app.

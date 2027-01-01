@@ -1,7 +1,8 @@
 // Question reports: the site's "Report" form posts here, and each report becomes a GitHub issue
 // on the site's repo, labeled question-report (a second report on a question that already has an
 // open issue is added to it as a comment). Needs the secret GITHUB_TOKEN: a fine-grained token
-// with Issues read and write on the repo only (see README.md). Nothing about the sender is kept.
+// with Issues read and write on the repo only (see README.md). Nothing about the sender is kept,
+// unless they're signed in and tick "Put my username on it": then the username (checked with their account) goes in.
 
 const LABEL = 'question-report';
 const REASONS = {
@@ -67,6 +68,7 @@ export function reportBody(r) {
   const json = JSON.stringify(r).replace(/`/g, '\\u0060');
   return [
     `**Problem:** ${REASONS[r.reason]}`,
+    r.from ? `**From:** ${r.from}` : null,
     r.comment ? `**Details:**\n${quote(r.comment)}` : null,
     r.given ? `**Their answer:** ${r.given}${r.ruled ? ` (ruled ${r.ruled})` : ''}` : null,
     '',
@@ -104,15 +106,17 @@ async function openIssueFor(env, id) {
   return null;
 }
 
-export async function handleReport(request, env, origin, allow) {
+// who({uid, token}) → the username, or ''
+export async function handleReport(request, env, origin, allow, who = async () => '') {
   if (request.method !== 'POST') return reply({ ok: false, error: 'POST a report' }, 405, origin);
   if (!env.GITHUB_TOKEN) return reply({ ok: false, error: 'reports are not set up' }, 503, origin);
   const text = await request.text();
   if (text.length > 12000) return reply({ ok: false, error: 'too long' }, 413, origin);
-  let r;
-  try { r = cleanReport(JSON.parse(text)); } catch { r = null; }
+  let r, account;
+  try { const p = JSON.parse(text); r = cleanReport(p); account = p.account; } catch { r = null; }
   if (!r) return reply({ ok: false, error: 'bad report' }, 400, origin);
   if (!(await allow())) return reply({ ok: false, error: 'too many reports right now' }, 429, origin);
+  if (account) r.from = await Promise.resolve(who(account)).catch(() => '') || undefined;   // the report still goes through without it
   try {
     const body = reportBody(r);
     const open = await openIssueFor(env, r.id);

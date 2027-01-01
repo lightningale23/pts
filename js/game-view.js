@@ -1,3 +1,4 @@
+import { avatar } from './picture.js';
 import { $, el, escapeHtml } from './util.js';
 import { tokenHtml, tokensHtml, richText, plainText, spaceHtml, pickAnswer } from './text.js';
 import { play } from './sound.js';
@@ -27,6 +28,8 @@ export class GameView {
     this.mode = 'solo';
     this.isHost = true;
     this.names = new Map();
+    this.players = new Map();   // rooms: id → {name, pic, ...}
+    this.avatars = new Map();   // kept between draws, so pictures don't blink and GIFs don't start over
     this.phase = 'idle';
 
     this.stage = $('#stage');
@@ -436,6 +439,7 @@ export class GameView {
       if (ahead) this.setAnswer(false);   // someone else got there first
       this.setLamp('other', 'Buzz', true);
       this.status.innerHTML = `<span class="who">${escapeHtml(d.name)}</span> buzzed${d.interrupt ? ' early' : ''}.`;
+      this.status.prepend(...this.face('status', d.pid));
       this.sound('buzz-other');
     }
   }
@@ -443,6 +447,7 @@ export class GameView {
   on_live(d) {
     if (d.pid === this.me) return;
     this.status.innerHTML = `<span class="who">${escapeHtml(this.names.get(d.pid) || '?')}</span> is answering: ${escapeHtml(d.text)}`;
+    this.status.prepend(...this.face('status', d.pid));
   }
 
   on_judged(d) {
@@ -465,6 +470,7 @@ export class GameView {
       : d.unsimplified ? '. Right value, but not simplified.'
       : right ? ` (${right} of ${d.parts.length} parts right: ${d.parts.map((ok, i) => `${this.meta?.partLabels?.[i] ?? i + 1} ${ok ? '✓' : '✗'}`).join(', ')})` : '';
     this.status.innerHTML = `${who}<span class="${d.correct ? 'good' : 'bad'}">${verdict}${pts}</span>${said}${note}`;
+    if (!mine) this.status.prepend(...this.face('status', d.pid));
     const mark = this.marks?.[this.marks.length - 1];
     if (mark && !d.override && d.kind === 'tossup') mark.classList.add(d.correct ? 'good' : 'bad');
     if (mine) { this.setLamp(d.correct ? 'good' : 'bad', d.correct ? 'Right' : 'Wrong', true); if (!d.override) this.sound(d.correct ? 'correct' : 'wrong'); }
@@ -629,6 +635,9 @@ export class GameView {
 
   on_scores(d) {
     this.names = new Map(d.players.map(p => [p.id, p.name]));
+    const was = this.players;
+    this.players = new Map(d.players.map(p => [p.id, p]));
+    if (d.players.some(p => was.has(p.id) && (was.get(p.id).pic || '') !== (p.pic || ''))) this.redrawFaces();
     const me = d.players.find(p => p.id === this.me);
     if (me) this.myTeam = me.team || '';
     if (me) this.scoreLine.replaceChildren(el('span', { class: 'sum', title: 'Total points' }, `Σ ${me.score}`), ' ', tally(me));
@@ -642,7 +651,7 @@ export class GameView {
       el('tbody', {}, sorted.map(p => el('tr', {
         class: [p.id === this.me ? 'me' : '', p.online ? '' : 'offline'].join(' '),
       },
-        el('td', { class: 'name' }, el('span', {}, p.name), p.team ? el('span', { class: 'team-tag' }, p.team) : null),
+        el('td', { class: 'name' }, this.face('board', p.id), el('span', { class: 'pname' }, p.name), p.team ? el('span', { class: 'team-tag' }, p.team) : null),
         el('td', { class: 'num pts' }, p.score),
         el('td', { class: 'num' }, tally(p))))));
     // Team totals, when teams are on
@@ -655,7 +664,26 @@ export class GameView {
       el('div', {}, `Team ${name}`, el('b', {}, t.score), tally(t))));
   }
 
-  on_chat(d) { this.addChat(d.name, d.text); if (d.pid !== this.me) this.hooks.onChat?.(d); }
+  // A player's picture (or letter) for one place on the page, as a list (none outside rooms).
+  face(place, id) {
+    const p = this.players.get(id);
+    if (!p || this.mode !== 'room') return [];
+    const key = `${place}|${id}`, is = `${p.name}|${p.pic || ''}`, was = this.avatars.get(key);
+    if (was?.is === is) return [was.node];
+    const node = avatar(p, { onclick: place === 'board' ? () => this.hooks.onPicture?.(this.players.get(id)) : null });
+    if (place !== 'chat') this.avatars.set(key, { is, node });     // the chat needs one per line
+    node.dataset.pid = id;
+    return [node];
+  }
+  // Someone changed, hid or lost a picture: everywhere it's already shown. (The scoreboard is drawn after this.)
+  redrawFaces() {
+    this.avatars.clear();
+    for (const [place, sel] of [['chat', '#chat-log .avatar'], ['status', '#status .avatar']]) {
+      for (const a of document.querySelectorAll(sel)) if (this.players.has(a.dataset.pid)) a.replaceWith(...this.face(place, a.dataset.pid));
+    }
+  }
+
+  on_chat(d) { this.addChat(d.name, d.text, false, d.pid); if (d.pid !== this.me) this.hooks.onChat?.(d); }
 
   on_empty() {
     stopSpeaking();
@@ -682,9 +710,9 @@ export class GameView {
     if (s.phase === 'revealed' && s.reveal) this.on_reveal(s.reveal);
   }
 
-  addChat(name, text, sys = false) {
+  addChat(name, text, sys = false, pid = '') {
     const log = $('#chat-log');
-    log.append(el('li', { class: sys ? 'sys' : '' }, sys ? text : [el('b', {}, name), ' ', text]));
+    log.append(el('li', { class: sys ? 'sys' : '' }, sys ? text : [...this.face('chat', pid), el('b', {}, name), ' ', text]));
     while (log.children.length > 200) log.firstChild.remove();
     log.scrollTop = log.scrollHeight;
   }

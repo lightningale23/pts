@@ -7,6 +7,9 @@
 import { $, el, store, timeAgo, NO_AUTOCORRECT } from './util.js';
 import { CONFIG } from './config.js';
 import { Sync } from './sync.js';
+import { avatar, choosePicture } from './picture.js';
+import { setName } from './sets.js';
+import { myReports, reportStates, REASONS } from './report.js';
 
 const API = CONFIG.accountApi || '';
 export const accountsOn = () => !!API;
@@ -26,6 +29,11 @@ const ERRORS = {
   'google-taken': 'That Google account is already connected to another pts account.',
   'no-google': "Google sign-in isn't set up yet.",
   busy: 'Too many new accounts today. Try again tomorrow.',
+  'bad-picture': "That file isn't a picture this browser can open. Try a JPEG, PNG or GIF.",
+  'picture-file': 'That file is over 40 MB. Try a smaller one.',
+  'picture-too-big': 'That picture is too big. Try a smaller one.',
+  'big-gif': "That GIF is too big. Try one under 2 MB (Chrome, Edge and Firefox can shrink bigger ones).",
+  'picture-limit': 'You changed your picture a lot today. Try again tomorrow.',
   'signed-out': 'This device was signed out. Sign in again.',
   'no-storage': "This browser isn't letting pts save anything (private browsing, or storage is full), so it can't stay signed in.",
 };
@@ -61,6 +69,12 @@ export const sync = new Sync({
   post,
   openSocket: uid => new WebSocket(`${API.replace(/^http/, 'ws')}/live?u=${encodeURIComponent(uid)}`),
 });
+
+// Tells a room's host that this is the same account as before, without saying which: a new code for every room.
+export async function roomKey(code) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`pts-room|${sync.state?.uid}|${code}`));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 // ── Google ──────────────────────────────────────────────────────────────
 const G_TRY = 'pts.account.google';     // the try under way: { state, nonce, why, at }
@@ -227,6 +241,59 @@ const codeCard = () => el('div', { class: 'account-card code-card' },
   el('p', { class: 'recovery-code' }, el('code', {}, ui.code), copyButton(ui.code)),
   el('button', { class: 'btn primary', type: 'button', onclick: () => { ui.code = ''; draw(); } }, 'I saved it'));
 
+// Name and picture: what the other players in a room see.
+function profileCard(me, setMe) {
+  const name = store.get('lockout.name', '') || me.username || '';
+  const save = async data => { setMe(await askMine('picture', { ...data, tab: sync.tab })); sync.emit('account'); };
+  const file = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (f) work(async () => { const p = await choosePicture(f); if (p) { ui.saving = 'Uploading your picture…'; status(); try { await save({ data: p.base64 }); } finally { ui.saving = ''; } } });
+  } });
+  const status = () => { const s = root.querySelector('.profile-status'); if (s) s.textContent = ui.saving || ''; };
+  const pick = () => file.click();
+  const input = el('input', { ...NO_AUTOCORRECT, name: 'nickname', maxlength: 24, value: name, placeholder: 'e.g. Toby', onchange: e => {
+    const v = e.target.value.trim();
+    if (!v) { e.target.value = name; return; }
+    store.set('lockout.name', v);
+    sync.emit('account');
+  } });
+  return el('div', { class: 'account-card profile' },
+    el('button', { class: 'profile-pic', type: 'button', onclick: pick, 'aria-label': me.pic ? 'Change your picture' : 'Add a picture' }, avatar({ name, pic: me.pic }, { big: true, even: true })),
+    el('div', { class: 'profile-body' },
+      el('label', { class: 'field' }, 'Name in rooms', input),
+      el('div', { class: 'actions' },
+        el('button', { class: 'btn', type: 'button', onclick: pick }, me.pic ? 'Change picture' : 'Add a picture'),
+        me.pic ? el('button', { class: 'btn', type: 'button', onclick: () => work(() => save({ remove: true })) }, 'Remove picture') : null),
+      el('p', { class: 'small-note profile-status', role: 'status' }, ui.saving || ''),
+      el('p', { class: 'small-note' }, 'A photo or a GIF. Players in your rooms see it, so pick one you\'re fine with strangers seeing.'),
+      file));
+}
+
+// What this person reported and what came of it (looked up on the site's public GitHub issues).
+const redrawPage = () => draw();
+const STATES = { open: 'Not fixed yet', fixed: 'Fixed', closed: 'Closed, not changed' };
+let lookUp = null, looked = 0;
+function reportsCard() {
+  const all = myReports();
+  if (!all.length) return null;
+  const list = el('ul', { class: 'device-list my-reports' });
+  const draw = (find, failed) => list.replaceChildren(...all.slice(0, ui.allReports ? 300 : 5).map(r => {
+    const at = find?.(r), [set, round, num] = (r.src || '').split('|');
+    const where = set ? [setName(set), round && (/^\d+$/.test(round) ? `Round ${round}` : round), num && `#${num}`].filter(Boolean).join(', ') : `Question ${r.id}`;
+    return el('li', {},
+      el('span', {}, el('a', { href: `${r.comp ? `?comp=${r.comp}` : ''}#questions?id=${r.id}` }, where),
+        el('small', {}, [REASONS.find(([k]) => k === r.reason)?.[1], `reported ${timeAgo(r.at)}`].filter(Boolean).join(' · '))),
+      at ? el('a', { class: 'report-state', 'data-state': at.state, href: `https://github.com/${CONFIG.repo}/issues/${at.number}`, target: '_blank', rel: 'noopener', title: 'See it on GitHub' }, STATES[at.state])
+        : el('span', { class: 'report-state' }, find ? '' : failed ? 'Can\'t check right now' : '…'));
+  }));
+  draw(null);
+  if (!lookUp || Date.now() - looked > 60e3) { lookUp = reportStates(); looked = Date.now(); }
+  lookUp.then(find => draw(find), () => { lookUp = null; draw(null, true); });
+  return el('div', { class: 'account-card' }, el('h2', {}, 'Your question reports'), list,
+    all.length > 5 && !ui.allReports ? el('button', { class: 'btn small', type: 'button', onclick: () => { ui.allReports = true; redrawPage(); } }, `Show all ${all.length}`) : null);
+}
+
 function signedInView() {
   const me = sync.state.me;
   const setMe = r => { sync.edit(st => { st.me = r.me; }); if (r.recovery) ui.code = r.recovery; };
@@ -246,13 +313,15 @@ function signedInView() {
     ui.code ? codeCard() : null,
     ui.note ? el('p', { class: 'account-note' }, ui.note) : null,
     !ui.confirm ? errorLine() : null,
+    profileCard(me, setMe),
     el('div', { class: 'account-card' },
       el('h2', {}, 'What syncs'),
-      el('p', {}, 'Your stats, saved questions, practice and room settings, name, theme and SB/OSB choice. Changes show up on your other devices within a few seconds. The read-aloud voice stays separate on each device, since devices have different voices.'),
+      el('p', {}, 'Your stats, saved questions, question reports, practice and room settings, name, picture, theme and SB/OSB choice. Changes show up on your other devices within a few seconds. The read-aloud voice stays separate on each device, since devices have different voices.'),
       el('div', { class: 'actions' },
         el('button', { class: 'btn', type: 'button', onclick: () => work(() => sync.run()) }, 'Sync now'),
         el('button', { class: 'btn', type: 'button', onclick: () => signOut(false) }, 'Sign out'),
         el('button', { class: 'btn', type: 'button', onclick: () => signOut(true), title: 'For a shared computer: also removes your stats, saved questions and settings from this device. They stay in your account.' }, 'Sign out and clear this device'))),
+    reportsCard(),
     el('div', { class: 'account-card' },
       el('h2', {}, 'Devices'),
       el('ul', { class: 'device-list' }, me.devices.map(d => el('li', {},
@@ -297,7 +366,11 @@ function drawButton() {
   b.hidden = false;
   b.classList.toggle('in', !!st?.token);
   b.dataset.sync = !st ? '' : !st.token ? 'out' : sync.status === 'offline' ? 'offline' : 'ok';
-  b.querySelector('.account-letter').textContent = name ? name[0].toUpperCase() : '';
+  const pic = st?.token ? st.me.pic || '' : '', letter = b.querySelector('.account-letter');
+  if (letter.dataset.is !== `${name}|${pic}`) {
+    letter.dataset.is = `${name}|${pic}`;
+    letter.replaceChildren(...(pic ? [avatar({ name, pic }, { even: true })] : [name ? name[0].toUpperCase() : '']));
+  }
   b.title = name ? `Account: ${name}` : st ? 'Signed out: sign in again' : 'Sign in to sync your devices';
   b.setAttribute('aria-label', b.title);
   if (location.hash === '#account') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');

@@ -12,7 +12,7 @@ export function server({ env = {}, now = () => Date.now(), getKeys } = {}) {
   const objects = new Map(), sent = [], closed = [];
   const account = uid => {
     if (!objects.has(uid)) {
-      objects.set(uid, new Account({ storage: storage(), env, directory: () => dir, now, getKeys,
+      objects.set(uid, new Account({ storage: storage(), env, directory: () => dir, account, now, getKeys,
         sockets: { send: (m, tab) => sent.push([uid, m, tab]), close: h => closed.push(h) } }));
     }
     return objects.get(uid);

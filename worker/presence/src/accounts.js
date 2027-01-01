@@ -11,10 +11,13 @@
 // and, for a signed-in device (?u=<account ID> says which object; the token is in the body):
 //   POST /account/sync      {since, tab, items: [[key, t, value|null]]} → {seq, items, refused}
 //   POST /account/me | password | recovery | link | signout | delete
+//   POST /account/picture   {data: base64 JPEG or GIF} or {remove: true}  → {me}   (pictures.js)
+//   GET  /account/pic/<ID>  the picture itself, for anyone who has its random ID
 //   wss  /account/live?u=…  first message {token, tab}; then {seq, prev, items} after every change
 // Kept: the username, a salted password hash, the Google account's ID and email if it's connected, each
-// device's browser name, and the synced data. No IP addresses are stored.
+// device's browser name, the profile picture, and the synced data. No IP addresses are stored.
 import { describeUA } from './visitors.js';
+import { PICTURES, readPicture } from './pictures.js';
 
 const enc = new TextEncoder();
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -108,7 +111,7 @@ export const deviceName = ua => describeUA(ua).slice(0, 60) || 'Unknown device';
 
 // ── The directory ───────────────────────────────────────────────────────
 export class Directory {
-  // account(uid) → that Account (a Durable Object stub, or an Account in tests)
+  // account(uid) → that Account (a Durable Object stub, or an Account in tests); account(`pic:${id}`) holds a picture
   constructor({ storage, env = {}, account, now = () => Date.now(), getKeys = googleKeys }) {
     Object.assign(this, { storage, env, account, now, getKeys });
     this.ipFails = new Map();
@@ -205,8 +208,8 @@ const MAX_VALUE = { s: 4000, b: 20000, k: 300000 };
 
 export class Account {
   // directory() → the Directory; sockets: {send(message, exceptTab), close(sessionHash | null = all, exceptHash)}
-  constructor({ storage, env = {}, directory, sockets = { send() {}, close() {} }, now = () => Date.now(), getKeys = googleKeys }) {
-    Object.assign(this, { storage, env, directory, sockets, now, getKeys });
+  constructor({ storage, env = {}, directory, account, sockets = { send() {}, close() {} }, now = () => Date.now(), getKeys = googleKeys }) {
+    Object.assign(this, { storage, env, directory, account, sockets, now, getKeys });
   }
 
   // ── signing in ──
@@ -232,7 +235,7 @@ export class Account {
     const idx = await this.index();
     const devices = Object.entries(await this.sessions()).sort((a, b) => b[1].seen - a[1].seen)
       .map(([h, s]) => ({ id: h.slice(0, 12), device: s.device, at: s.at, seen: s.seen, here: h === hash }));
-    return { uid: acct.uid, username: acct.username, google: acct.google?.email || (acct.google ? 'Google' : ''), password: !!acct.pw, created: acct.created, devices, seq: idx.seq };
+    return { uid: acct.uid, username: acct.username, google: acct.google?.email || (acct.google ? 'Google' : ''), password: !!acct.pw, pic: acct.pic || '', created: acct.created, devices, seq: idx.seq };
   }
   // → the session's hash, or null
   async verify(token) {
@@ -283,7 +286,30 @@ export class Account {
     await this.storage.put('sessions', all);
     for (const h of gone) this.sockets.close(h);
   }
-  async wipe() { this.sockets.close(null); await this.storage.deleteAll(); }
+  async wipe() {
+    this.sockets.close(null);
+    const pic = (await this.storage.get('acct'))?.pic;
+    await this.storage.deleteAll();
+    if (pic) await this.account(`pic:${pic}`).wipe();
+  }
+
+  // ── the profile picture ──
+  // In the picture's own object:
+  keepPicture(owner, type, bytes) { return this.storage.put('pic', { owner, type, bytes }); }
+  async picture() { return (await this.storage.get('pic')) || null; }
+  // In the account's: a new one (bytes), or none. Its other devices hear about it.
+  async setPicture(type, bytes, tab = '') {
+    const acct = await this.storage.get('acct'), old = acct.pic;
+    acct.pic = bytes ? randomB64u(16) : '';
+    if (bytes) await this.account(`pic:${acct.pic}`).keepPicture(acct.uid, type, bytes);
+    await this.storage.put('acct', acct);
+    if (old) await this.account(`pic:${old}`).wipe();
+    this.sockets.send({ pic: acct.pic }, String(tab));
+  }
+  // Taken down from the dev page.
+  async dropPicture(id) { if ((await this.storage.get('acct'))?.pic === id) await this.setPicture(); }
+  // The username of whoever holds this token ('' = signed out, or an account with only Google).
+  async whoIs(token) { return (await this.verify(token)) ? (await this.storage.get('acct')).username || '' : ''; }
 
   // ── what a signed-in device asks for ──
   async handle(path, body) {
@@ -333,6 +359,16 @@ export class Account {
         if (acct.google && acct.google.sub !== g.sub) await this.directory().release(`g:${acct.google.sub}`, acct.uid);
         acct.google = g;
         await this.storage.put('acct', acct);
+        return mine();
+      }
+      case '/account/picture': {
+        if (body.remove) { await this.setPicture('', null, body.tab); return mine(); }
+        const t = this.now(), times = ((await this.storage.get('picTimes')) || []).filter(x => t - x < 86400e3);
+        if (times.length >= PICTURES.perDay) return no(429, 'picture-limit');
+        const p = readPicture(body.data);
+        if (p.error) return no(400, p.error);
+        await this.storage.put('picTimes', [...times, t]);
+        await this.setPicture(p.type, p.bytes, body.tab);
         return mine();
       }
       case '/account/delete': {
