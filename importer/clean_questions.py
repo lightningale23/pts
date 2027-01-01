@@ -8,7 +8,8 @@ Without --write it lists what would change. merge_into_bank.py applies the same 
 new rows.
 
 What it removes (only at the very start of the question):
-  - the round number in brackets on every question ("[11] What is ..." in Round 11)
+  - the round number in brackets on every question ("[11] What is ..." in Round 11),
+    or any other number there (SBL 2020 and MOSFET 2021 print a difficulty: "[6] A function ...")
   - empty brackets ("[] Order the ...")
   - a writer's initials already in the notes ("[AB] – Order ...")
   - a header the reader left in ("Tossup - Physics (EM) - Multiple Choice - ...", "MC: ...")
@@ -30,19 +31,14 @@ READER = re.compile(r'^\s*[\[(]\s*((?:reader[’\']?s?\s+note\s*:\s*)?(?:read|pr
 HEADER = re.compile(r'^\s*(?:toss[\s-]*up|bonus)\s*[-–—:]\s*[A-Za-z &/]+(?:\([^)]*\))?\s*[-–—:]\s*(?:short\s*answer|multiple\s*choice)\s*[-–—:]\s*', re.I)
 
 
-def round_number(rnd):
-    m = re.search(r'(\d+)\s*$', rnd or '')
-    return m.group(1) if m else None
-
-
 def clean(row, writers=()):
     """Return (new question, notes to add) for one row. writers: initials known to be writer
     tags in this set, also removed when they end the question right after a word."""
     q, notes = row['question'], []
     for _ in range(3):                                   # (a few can stack: "[11] [read slowly] ...")
         before = q
-        m = re.match(r'^\s*\[(\d{1,2})\]\s+(?=\S)', q)    # the round number, with a space after (not "[18]-annulene")
-        if m and m.group(1) == round_number(row['round']):
+        m = re.match(r'^\s*\[\d{1,2}\]\s+(?=\S)', q)      # a round or difficulty number, with a space after (not "[18]-annulene")
+        if m:
             q = q[m.end():]
         q = re.sub(r'^\s*\[\s*\]\s*', '', q)              # "[] "
         m = re.match(r'^\s*\[([A-Z][a-z]?[A-Z]{1,3})\]' + SEP, q)   # "[AB] – ": writer initials

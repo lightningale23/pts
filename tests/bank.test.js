@@ -51,7 +51,7 @@ test('no \\ce{...} in the banks: the site\'s KaTeX has no mhchem, so it would sh
   }
 });
 
-test('bonuses that need a picture nobody has (CONFIG.hiddenIds) stay in the bank file but off the site', async () => {
+test('questions missing a picture or an equation (CONFIG.hiddenIds) stay in the bank file but off the site', async () => {
   const { CONFIG } = await import('../js/config.js');
   const { loadQuestions } = await import('../js/questions.js');
   const real = globalThis.fetch;
@@ -60,9 +60,9 @@ test('bonuses that need a picture nobody has (CONFIG.hiddenIds) stay in the bank
     const cfg = { ...CONFIG, bankFiles: ['data/questions.csv'], sheetCsvUrl: '', sheetId: '' };
     const all = new Set((await loadQuestions({ ...cfg, hiddenIds: [] })).questions.map(q => q.id));
     const shown = new Set((await loadQuestions(cfg)).questions.map(q => q.id));
-    assert.equal(CONFIG.hiddenIds.length, 9);
+    assert.equal(CONFIG.hiddenIds.length, 11);
     for (const id of CONFIG.hiddenIds) assert.ok(all.has(id) && !shown.has(id), id);
-    assert.equal(shown.size, all.size - 9);
+    assert.equal(shown.size, all.size - CONFIG.hiddenIds.length);
     // these make sense without their picture (owner, 2026-12-25)
     for (const id of ['1g0s7k5', '1i8ad5x', 'ungkgw', 'z4l6b6', '3hu2lv']) assert.ok(shown.has(id), id);
   } finally { globalThis.fetch = real; }

@@ -256,6 +256,19 @@ test('numbered statements can be answered by name', () => {
   ok(pick, 'pith and phloem'); ok(pick, 'phloem, pith'); no(pick, 'pith'); no(pick, 'xylem and phloem');
 });
 
+test('"all but ..." names the statements left out (report #77)', () => {
+  const q = (question, answer) => normalizeRow({ question, answer, type: 'bonus', subject: 'Earth and Space' });
+  const list = 'Identify all of the following three types of galaxies with a visible nucleus:\n1) Type I Seyfert\n2) Type II Seyfert\n3) Quasars.';
+  const two = q(list, '1, 2');
+  for (const a of ['all but quasar', 'All but quasars', 'all but 3', 'everything except 3', 'all of them except quasars', 'all except for 3']) ok(two, a);
+  for (const a of ['all but 2', 'all but type I Seyfert', 'all but 1 and 2', 'all but blazars', 'all', 'all but 4']) no(two, a);
+  no(q(list, '1, 2, 3'), 'all but 3');
+  ok(q(list, '3 ONLY'), 'all but 1 and 2');
+  const roman = q('Which of the following are true?\nI) One\nII) Two\nIII) Three', 'I AND III');
+  ok(roman, 'all but II'); no(roman, 'all but III');
+  no(q('Order the following three by size:\n1) Alpha\n2) Beta\n3) Gamma', '1, 2'), 'all but 3');
+});
+
 test('no typo tolerance between different numbers', () => {
   const q = normalizeRow({ question: 'How many seconds would it take?', answer: '√2', type: 'tossup', subject: 'Physics' });
   no(q, '2sqrt2'); no(q, '2 sqrt 2'); ok(q, 'sqrt 2'); ok(q, 'root 2'); ok(q, '1.414');

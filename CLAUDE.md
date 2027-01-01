@@ -166,8 +166,8 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
 - `accept` / `reject`: alternates split on `;` **and** `|`, so never put absolute-value bars
   there.
 - `notes`: `writer: AB`, `reader note: ...`, `replacement question`, `packet answer: ...` (below), anything not the answer.
-- `importer/clean_questions.py BANK [--write]` tidies question text: leading round numbers
-  ("[11]"), empty brackets, reader notes ("[read slowly]" → notes), headers, and trailing
+- `importer/clean_questions.py BANK [--write]` tidies question text: leading round or difficulty numbers
+  ("[11]"; SBL 2020 printed a difficulty on every question, report #80), empty brackets, reader notes ("[read slowly]" → notes), headers, and trailing
   writer initials ("...? [SA]" → `writer: SA`). Imports run it automatically.
 - **Wrong answer keys (owner, 2026-11-24):** a key a player reports as wrong is fixed when the science is clear, and the
   printed answer is kept in `notes` as `packet answer: <old key>; why: <reason>` (always last in notes; the old key runs
@@ -419,6 +419,7 @@ has a Subcategory dropdown.
   left than the key plus one (`mathSteps` in `js/mathval.js`; scientific notation counts as a number). "1/sqrt(1-49/25^2)"
   for 25/24 is rejected (reason `unsimplified`, judged `unsimplified: true`, the view says "not simplified");
   "1/2 sqrt 3" for √3/2, "50/48", decimals stay right. Expressions with variables aren't affected.
+- "All but 3" / "everything except quasars" on a select-all list counts as the statements left (`allBut`, report #77), by number or name.
 - "the" and "and" between words are optional ("kamacite taenite" = KAMACITE AND TAENITE); a key
   written as a number word ("Two") takes the digit.
 - Questions in parts (most visual bonuses, ~115 bank bonuses): a key labeled `1) X; 2) Y`, `I) ...`,
@@ -684,7 +685,10 @@ When the owner says "check the reports" / "fix the issues":
   `$^{13}$C`) and LOST1 2020's joke footnotes ("$^{2}$ Gideon is...") were fixed in ~30 rows, from sbreader.org's text
   where it had them. Rerun after big imports: MC answer text vs option, `\[[A-Z]{2,3}\]`
   at the end of answers, `\d{4}-\d\d-\d\d 00:00:00` in xlsx-read sets, `*` at the end of choices. 2026-12-27 (report #74): lost square roots (`2 119` = 2√119: an answer or choice that is just two numbers with a space, not a list) and choices
-  still in a short answer's last four lines under wrong letters (`W) X) X) Z)`), ~40 rows. BASIS Peoria DE9 `xyvvgb` has no right choice as printed (key x^3). Also raw `\ce{`, `\readas{`, `\pron{` (2026-11-30: 23 NSBA4 / Packets 2026 rows; formulas →
+  still in a short answer's last four lines under wrong letters (`W) X) X) Z)`), ~40 rows. BASIS Peoria DE9 `xyvvgb` has no right choice as printed (key x^3).
+  2027-01-01 (reports #75-#84): powers flattened into the number (`32022` = 3^{2022}; compare with the read guide), `❑` or "If," where an
+  equation was, answers that are only "−". `14obnvv` (NWI 2024) and `138qct5` (LACES) lost their equation and are in `CONFIG.hiddenIds`.
+  95 math questions without calculus (binomial coefficients, asymptotes, tangent of 60°, conics) left the Calculus subcategory. Also raw `\ce{`, `\readas{`, `\pron{` (2026-11-30: 23 NSBA4 / Packets 2026 rows; formulas →
   `$\text{...}$`, guides → `[READ: ...]`).
 
 ## Packets, rounds and packet order

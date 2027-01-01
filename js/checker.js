@@ -391,6 +391,21 @@ function namesToNumbers(given, names) {
   return found.sort((a, b) => a[0] - b[0]).map(([, n]) => n).join(', ');
 }
 
+// "All but 3", "everything except quasars": the numbers of the statements that are left, or null
+// when it isn't that kind of answer or what's left out can't be found in the list.
+function allBut(q, givenRaw) {
+  const m = normalize(givenRaw).match(/^(?:all|everything|every one)(?: of (?:them|these|those|the above))?,? (?:but|except|besides|other than|excluding)(?: for)? (.+)$/);
+  if (!m) return null;
+  const n = statementCount(q);
+  if (n < 2 || isOrdering(q)) return null;
+  const names = (statementNames(q.question) || []).map(x => x || '');
+  const out = numberList(m[1], n <= 9, false, usesRoman(q)) ||
+    [m[1], stem(m[1])].map(t => namesToNumbers(t, names)).find(Boolean)?.split(', ').map(Number);
+  if (!out || out.some(k => k < 1 || k > n)) return null;
+  const left = Array.from({ length: n }, (_, i) => i + 1).filter(k => !out.includes(k));
+  return left.length ? left.join(', ') : null;
+}
+
 export function checkAnswer(q, givenRaw) {
   // Questions in parts ("1) PEARLITE; 2) 3"): each part is checked on its own (see checkParts).
   const parts = answerParts(q);
@@ -399,6 +414,13 @@ export function checkAnswer(q, givenRaw) {
 }
 
 function checkWhole(q, givenRaw) {
+  if (!q.choices) {
+    const left = allBut(q, givenRaw);
+    if (left) {
+      const r = checkWhole(q, left);
+      if (r.correct) return r;
+    }
+  }
   if (!q.choices && /\b[a-z]{2,}/i.test(String(givenRaw ?? ''))) {
     const names = statementNames(q.question);
     const asNumbers = names && namesToNumbers(normalize(givenRaw), names.map(n => n || ''));
