@@ -55,10 +55,10 @@ export const CONFIG = {
   excludeSubjects: ['General Science'],
 
   // Questions to leave out by ID: bonuses that can't be answered without a picture their packet
-  // never included, and (last line) two whose equation the packet lost. They stay in the bank file;
+  // never included, and (last line) one whose equation was lost. They stay in the bank file;
   // if the missing part turns up, take the ID off this list.
   hiddenIds: ['1adep69', '1moj3wd', '11bbyhr', '1bm7hh3', '1r61b55', '1mls1xa', 'zmccyh', '1qontkp', 'wgpbvt',
-    '14obnvv', '138qct5'],
+    '138qct5'],
 
   // Used only when no other questions could be loaded.
   fallbackCsv: 'data/sample-questions.csv',
