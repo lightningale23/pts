@@ -430,6 +430,26 @@ addEventListener('resize', measureScreen);
 addEventListener('orientationchange', () => setTimeout(measureScreen, 300));
 addEventListener('pageshow', measureScreen);
 
+// The tab bar is hidden while a text box has focus, and comes back when it loses it (css). A tap on a button low on the
+// screen takes the focus first, so the bar came up under the finger and the button never got its click ("Join room" after
+// typing the code): body.tap-hold keeps the bar away until the tap is done.
+let holdEnd = 0;
+addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' || !document.activeElement?.matches('input:not([type="checkbox"], [type="radio"], [type="range"]), textarea')) return;
+  clearTimeout(holdEnd);
+  document.body.classList.add('tap-hold');
+}, true);
+for (const ev of ['pointerup', 'pointercancel']) {
+  addEventListener(ev, () => {
+    if (!document.body.classList.contains('tap-hold')) return;
+    clearTimeout(holdEnd);
+    holdEnd = setTimeout(() => {
+      document.body.classList.remove('tap-hold');
+      if (!$('#view-play').hidden && !$('#reveal').hidden) view.revealIntoView();   // the buttons just moved up by the bar
+    }, 300);
+  }, true);
+}
+
 let chatUnread = 0;
 const phoneLayout = () => matchMedia('(max-width: 820px)').matches;
 const chatOpen = () => document.body.dataset.sheet === 'chat' || !phoneLayout();
@@ -874,7 +894,7 @@ function drawSaved() {
     el('div', { class: 'actions' }, practice, download, clearAll));
   if (!items.length) {
     root.replaceChildren(head, el('div', { class: 'stats-empty' },
-      el('p', {}, 'Press the star next to a question, or the B key while practicing, to save it for later.'),
+      el('p', {}, el('span', { class: 'keys-only' }, 'Press the star next to a question, or the B key while practicing,'), el('span', { class: 'touch-only' }, 'Tap the star next to a question'), ' to save it for later.'),
       el('a', { class: 'btn primary', href: '#practice' }, 'Start practicing')));
     return;
   }

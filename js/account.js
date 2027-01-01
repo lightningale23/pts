@@ -367,11 +367,25 @@ function signedInView() {
       el('p', { class: 'small-note' }, el('a', { href: 'privacy.html' }, "What's kept about your account")))];
 }
 
+// Another form, or signing in or out, starts at the top: on a phone the button that led there is far down.
+let shown = '';
 function draw() {
   drawButton();
   if (!visible()) return;
   const parts = sync.signedIn ? signedInView() : signedOutView();
   root.replaceChildren(...parts.filter(Boolean));
+  const now = sync.signedIn ? 'account' : ui.mode;
+  if (shown && now !== shown) scrollTo(0, 0);
+  shown = now;
+}
+// For news from the server that comes in while someone may be typing: keeps what they typed and where they are.
+const typing = () => visible() && root.contains(document.activeElement) && document.activeElement.matches('input:not([type="checkbox"])');
+function drawKeeping() {
+  const inputs = () => [...(root?.querySelectorAll('input[name]') || [])];
+  const old = inputs().map(i => i.value), at = typing() ? inputs().indexOf(document.activeElement) : -1;
+  draw();
+  inputs().forEach((i, k) => { if (old[k]) i.value = old[k]; });
+  if (at >= 0) inputs()[at]?.focus({ preventScroll: true });
 }
 
 // The top bar's button: a person, or the account's first letter with a dot for how syncing is going.
@@ -394,9 +408,9 @@ function drawButton() {
 
 export function drawAccount() {
   draw();
-  askConfig(draw);
+  askConfig(drawKeeping);
   // the devices list, as of now
-  if (sync.signedIn && !pendingGoogle) askMine('me').then(r => { sync.edit(st => { st.me = r.me; }); if (!ui.confirm && !ui.busy) draw(); }).catch(() => {});
+  if (sync.signedIn && !pendingGoogle) askMine('me').then(r => { sync.edit(st => { st.me = r.me; }); if (!ui.confirm && !ui.busy && !typing()) draw(); }).catch(() => {});
 }
 
 async function finishGoogle() {

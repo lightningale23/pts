@@ -145,16 +145,25 @@ function cropDialog(img) {
       Object.assign(img.style, { width: `${W * k}px`, height: `${H * k}px`, left: `${box / 2 - at.x * W * k}px`, top: `${box / 2 - at.y * H * k}px` });
     };
     const move = (dx, dy) => { const k = box / (at.size * Math.min(W, H)); at.x -= dx / k / W; at.y -= dy / k / H; draw(); };
-    const frame = el('div', { class: 'crop-box', tabindex: '0', role: 'img', 'aria-label': 'Your picture. Drag, or use the arrow keys, to move it.' }, img);
-    let from = null;
-    frame.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; frame.setPointerCapture(e.pointerId); });
-    frame.addEventListener('pointermove', e => { if (from) { move(e.clientX - from[0], e.clientY - from[1]); from = [e.clientX, e.clientY]; } });
-    for (const ev of ['pointerup', 'pointercancel']) frame.addEventListener(ev, () => { from = null; });
+    const frame = el('div', { class: 'crop-box', tabindex: '0', role: 'img', 'aria-label': 'Your picture. Drag, or use the arrow keys, to move it; pinch to zoom.' }, img);
+    // one finger (or the mouse) drags; two fingers pinch to zoom, and move it by the point between them
+    const down = new Map();
+    const grip = () => { const p = [...down.values()].slice(0, 2), [a, b = a] = p; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, far: Math.hypot(a[0] - b[0], a[1] - b[1]) }; };
+    frame.addEventListener('pointerdown', e => { down.set(e.pointerId, [e.clientX, e.clientY]); frame.setPointerCapture(e.pointerId); });
+    frame.addEventListener('pointermove', e => {
+      if (!down.has(e.pointerId)) return;
+      const was = grip();
+      down.set(e.pointerId, [e.clientX, e.clientY]);
+      const now = grip();
+      if (was.far && now.far) { zoom.value = zoom.value * now.far / was.far; at.size = 1 / zoom.value; }
+      move(now.x - was.x, now.y - was.y);
+    });
+    for (const ev of ['pointerup', 'pointercancel']) frame.addEventListener(ev, e => { down.delete(e.pointerId); });
     frame.addEventListener('keydown', e => {
       const v = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key];
       if (v) { e.preventDefault(); move(...v); }
     });
-    const zoom = el('input', { type: 'range', min: 1, max: 4, step: 0.01, value: 1, 'aria-label': 'Zoom', oninput: e => { at.size = 1 / e.target.value; draw(); } });
+    const zoom = el('input', { type: 'range', min: 1, max: 4, step: 'any', value: 1, 'aria-label': 'Zoom', oninput: e => { at.size = 1 / e.target.value; draw(); } });
     frame.addEventListener('wheel', e => { e.preventDefault(); zoom.value = +zoom.value - e.deltaY / 400; at.size = 1 / zoom.value; draw(); }, { passive: false });
     const use = el('button', { class: 'btn primary', type: 'button' }, 'Use this picture');
     const cancel = el('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Cancel');

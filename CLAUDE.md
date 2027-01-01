@@ -753,12 +753,14 @@ Owner asked (2026-11-22) for consistent locations on phones and a top bar that d
 - ≤ 820px (phones, iPad portrait): `.tabs` becomes a fixed bottom tab bar (icons `.tab-icon` in each tab in
   `index.html`, labels `.tab-label`; the Saved count is `.tab-count`, "(3)" on desktop, a badge on phones, set by
   `drawSavedCount` in `js/app.js`); the top bar is one row (wordmark, badges, SB/OSB, theme). Hidden while a text box
-  has focus on touch screens (keyboard open). `body` gets bottom padding; safe areas via `viewport-fit=cover` + `env()`.
+  has focus on touch screens (keyboard open), and until the tap that ends the typing is over (`body.tap-hold`, `js/app.js`): the bar
+  used to come up under the finger, so a button low on the screen (Join room) missed its first tap (2027-01-01). `body` gets bottom padding; safe areas via `viewport-fit=cover` + `env()`.
 - Practice: `#dock` wraps `.buzz-row` and `.controls` (`display: contents` on desktop, where `order` keeps question,
   buzzer, answer, buttons). On phones the stage fills the screen, the reveal sits right under the question, and the dock
   is `position: sticky` at the bottom (above the tab bar), so the buzzer and Next/Give up/Skip/Pause are in the same place for
   every question. `revealIntoView`/`stageIntoView` in `js/game-view.js` scroll the answer / the new question into sight
   (only when the dock is sticky). Landscape phones (height ≤ 500px) don't pin it.
+- Text boxes are at least 16px on phones, or an iPhone zooms the page in when one is tapped.
 - Key hints (`kbd`) in buttons are hidden on touch screens; `.keys-only`/`.touch-only` spans pick "Press N" vs "Tap".
 - Questions page filters are a two-column grid. Changing tabs scrolls to the top (`route`).
 - Question cards (Questions and Saved pages; owner, 2026-11-23: "standardize"): the header is `.head` (subject,
