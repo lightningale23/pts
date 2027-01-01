@@ -99,7 +99,7 @@ function goToGoogle(why) {              // why: signin | link
   store.set(G_TRY, t);
   const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   u.search = new URLSearchParams({
-    client_id: googleId, redirect_uri: pageUrl(), response_type: 'id_token', scope: 'openid email',
+    client_id: googleId, redirect_uri: pageUrl(), response_type: 'id_token', scope: 'openid email profile',
     state: t.state, nonce: t.nonce, prompt: 'select_account',
   });
   location.assign(u);
@@ -116,6 +116,16 @@ function takeGoogleReturn() {
   if (h.has('error')) { pendingGoogle = h.get('error') === 'access_denied' ? null : { error: 'google-failed' }; return; }
   pendingGoogle = { idToken: h.get('id_token'), nonce: t.nonce, why: t.why };
 }
+
+// What Google's token says about the picture, to show it before the account is made (the Worker checks the token).
+function pictureIn(idToken) {
+  try {
+    const bytes = Uint8Array.from(atob(idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const u = new URL(JSON.parse(new TextDecoder().decode(bytes)).picture);
+    return u.protocol === 'https:' && u.hostname.endsWith('.googleusercontent.com') ? u.href : '';
+  } catch { return ''; }
+}
+const FROM_GOOGLE = 'Your picture is the one from your Google account. Players in your rooms see it; you can change or remove it here.';
 
 const googleLogo = () => el('span', { class: 'google-g', 'aria-hidden': 'true', html: '<svg viewBox="0 0 48 48" width="18" height="18"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' });
 const googleButton = (text, why) => el('button', { class: 'btn google-btn', type: 'button', onclick: () => goToGoogle(why) }, googleLogo(), text);
@@ -147,11 +157,11 @@ async function enter(res) {
 }
 async function finish(res, keep) {
   await sync.start(res, { keep });
-  Object.assign(ui, { mode: 'signin', merge: null, google: null, error: '', note: '', username: '' });
+  Object.assign(ui, { mode: 'signin', merge: null, google: null, error: '', note: res.googlePic ? FROM_GOOGLE : '', username: '' });
 }
 
 const field = (label, attrs, hint) => el('label', { class: 'field' }, label, el('input', { ...NO_AUTOCORRECT, ...attrs }), hint ? el('small', {}, hint) : null);
-const userField = (attrs = {}) => field('Username', { name: 'username', autocomplete: 'username', maxlength: 24, required: true, value: ui.username, oninput: e => { ui.username = e.target.value; }, ...attrs });
+const userField = (attrs = {}, hint = null) => field('Username', { name: 'username', autocomplete: 'username', maxlength: 24, required: true, value: ui.username, oninput: e => { ui.username = e.target.value; }, ...attrs }, hint);
 const passField = (label, name, auto, hint) => field(label, { name, type: 'password', autocomplete: auto, maxlength: 200, required: true }, hint);
 const errorLine = () => (ui.error ? el('p', { class: 'account-error', role: 'alert' }, say(ui.error)) : null);
 const link = (text, onclick) => el('button', { class: 'link-btn', type: 'button', onclick }, text);
@@ -180,12 +190,18 @@ function signedOutView() {
   }
   if (ui.mode === 'google-new') {
     const g = ui.google;
-    return [el('h1', {}, 'New to pts?'), el('div', { class: 'account-card' },
-      el('p', {}, 'There\'s no pts account for ', el('b', {}, g.email || 'this Google account'), ' yet.'),
-      el('div', { class: 'actions' },
-        el('button', { class: 'btn primary', type: 'button', onclick: () => work(async () => enter(await ask('google', { idToken: g.idToken, nonce: g.nonce, create: true }))) }, 'Create my account'),
-        el('button', { class: 'btn', type: 'button', onclick: () => go('signin', { google: null, note: 'Sign in with your username, then connect Google from the account page.' }) }, 'I already have a username')),
-      errorLine())];
+    return [el('h1', {}, 'Pick a username'), el('div', { class: 'account-card' },
+      el('p', {}, 'There\'s no pts account for ', el('b', {}, g.email || 'this Google account'), ' yet. Choose a username to make one.'),
+      form(f => work(async () => enter(await ask('google', { idToken: g.idToken, nonce: g.nonce, create: true, username: f.username, picture: !!g.usePicture }))),
+        userField({ minlength: 3 }, 'Other players can see it, so it doesn\'t have to be your real name.'),
+        g.picture ? el('label', { class: 'check google-pic' },
+          el('input', { type: 'checkbox', checked: g.usePicture, onchange: e => { g.usePicture = e.target.checked; } }),
+          el('img', { src: g.picture, alt: '', width: 40, height: 40, referrerpolicy: 'no-referrer', onerror: e => e.target.remove() }),
+          el('span', {}, 'Use my Google picture', el('small', {}, 'Players in your rooms see it. You can change it any time.'))) : null,
+        errorLine(),
+        el('button', { class: 'btn primary', type: 'submit' }, 'Create my account')),
+      el('p', { class: 'small-note' }, el('a', { href: 'privacy.html' }, 'What\'s kept'), ' · ', el('a', { href: 'terms.html' }, 'Terms')),
+      el('p', { class: 'account-switch' }, 'Already have a pts account? ', link('Sign in to it', () => go('signin', { google: null, username: '', note: 'Sign in with your username, then connect Google from the account page.' }))))];
   }
   if (ui.mode === 'signup') {
     return [el('h1', {}, 'Create an account'), intro, el('div', { class: 'account-card' }, ...google('Continue with Google'),
@@ -337,9 +353,9 @@ function signedInView() {
           el('input', { type: 'text', name: 'username', autocomplete: 'username', value: me.username, hidden: true }),
           passField('Current password', 'current', 'current-password'), passField('New password', 'next', 'new-password', 'At least 8 characters.'),
           el('button', { class: 'btn primary', type: 'submit' }, 'Change password')))
-        : open('password', 'Add a username and password', el('p', {}, 'For devices where Google sign-in is blocked, like some school Chromebooks.'),
+        : open('password', me.username ? 'Add a password' : 'Add a username and password', el('p', {}, 'For devices where Google sign-in is blocked, like some school Chromebooks.'),
           form(f => work(async () => { setMe(await askMine('password', { username: f.username, next: f.next })); ui.confirm = ''; }),
-            userField({ minlength: 3 }), passField('Password', 'next', 'new-password', 'At least 8 characters.'),
+            me.username ? el('input', { type: 'text', name: 'username', autocomplete: 'username', value: me.username, hidden: true }) : userField({ minlength: 3 }), passField('Password', 'next', 'new-password', 'At least 8 characters.'),
             el('button', { class: 'btn primary', type: 'submit' }, 'Add'))),
       me.password ? open('recovery', 'Get a new recovery code', el('p', {}, 'The old one stops working.'),
         form(f => work(async () => { setMe(await askMine('recovery', { current: f.current })); ui.confirm = ''; scrollTo(0, 0); }, { wrong: 'wrong-current' }),
@@ -389,14 +405,14 @@ async function finishGoogle() {
   if (!g) return;
   if (g.error) { ui.error = g.error; draw(); return; }
   if (g.why === 'link' && sync.signedIn) {
-    await work(async () => { const r = await askMine('link', g); sync.edit(st => { st.me = r.me; }); ui.note = `Google is connected: you can sign in with ${r.me.google} now.`; });
+    await work(async () => { const r = await askMine('link', g); sync.edit(st => { st.me = r.me; }); ui.note = `Google is connected: you can sign in with ${r.me.google} now.${r.googlePic ? ` ${FROM_GOOGLE}` : ''}`; sync.emit('account'); });
     return;
   }
   await work(async () => {
     try { await enter(await ask('google', { idToken: g.idToken, nonce: g.nonce })); }
     catch (err) {
       if (err.message !== 'no-account') throw err;
-      Object.assign(ui, { mode: 'google-new', google: { ...g, email: err.info?.email } });
+      Object.assign(ui, { mode: 'google-new', username: '', google: { ...g, email: err.info?.email, picture: pictureIn(g.idToken), usePicture: true } });
     }
   });
 }

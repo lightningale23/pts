@@ -95,6 +95,8 @@ down, use dev.html → Online → Take down a profile picture.
    Google's review). Save.
 6. **Audience → Publish app**, so anyone can sign in, not only test users.
 
+The site asks Google for the account's email and basic profile (only the picture is used). Neither needs Google's review.
+
 ## Who's online (dev page)
 
 dev.html → **Online** lists everyone with the site open: IP address, Cloudflare's rough location for

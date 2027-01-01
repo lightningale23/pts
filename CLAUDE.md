@@ -561,7 +561,9 @@ everything synced. also include google sign in if possible". Optional; the site 
 - **Google**: OpenID Connect redirect (`response_type=id_token`, comes back in the `#`; `takeGoogleReturn` runs before the first
   `route()`), no Google script or pop-up (they fail in iPhone home-screen apps). Needs only `GOOGLE_CLIENT_ID` in
   `worker/presence/wrangler.toml` (not a secret, fine to commit; README there has the steps); blank = no Google button. On since 2027-01-01. The
-  redirect address is exactly `https://lightningale23.github.io/pts/`.
+  redirect address is exactly `https://lightningale23.github.io/pts/`. Scope `openid email profile` (profile only for the picture).
+- **Signing up always asks for a username**, with Google too (owner, 2027-01-01); the server refuses `create` without one. Accounts
+  made with Google before that may have none and aren't asked (owner: "when signing up", not when signing in).
 - **Sync** (`js/sync.js`): entries `s:<rid>` results, `b:<qid>` saved questions (null = removed), `k:<storage key>` settings
   (`SYNCED_KEYS`); newest change wins. localStorage stays the site's storage; `changes` (`js/util.js`) says what changed, `dirty`
   in `pts.account.v1` holds what's unsent, sends are batched 2.5 s, other devices hear over a WebSocket (`/account/live`).
@@ -580,6 +582,9 @@ everything synced. also include google sign in if possible". Optional; the site 
   redraws photos as 256 px JPEGs (drops EXIF) and shrinks GIFs with `ImageDecoder` + `encodeGif`; browsers without `ImageDecoder`
   send a GIF as it is, if it's small enough. Rooms pass only the ID (`cleanPic`), never an address. Tap a picture in the scoreboard: bigger, hide
   (`pts.hiddenPics.v1`), or, as host, remove for everyone (`RoomHost.removePicture`). dev.html → Online → Take down a profile picture.
+- **Google picture by default** (owner, 2027-01-01): `firstPicture` in `accounts.js` copies it (the Worker fetches it, `googlePicture`: only
+  `*.googleusercontent.com`, as a 256 px JPEG through the address's `-rj`) at sign-up (checkbox, on), or at a Google sign-in / connect for an account that
+  never had a picture; the page then says so. `acct.pic`: undefined = never had one, `''` = removed or turned down, so it never comes back by itself.
 - **Rooms**: a signed-in player sends `key` = hash(account ID + room code) (`roomKey`) to the host only; joining with the key of a player who
   has left takes over that player (`welcome.you` is the ID to use), score included. Both still connected = two players.
 - **Reports**: `pts.myReports.v1` keeps what was reported with its issue number; the Account page looks up the issues (public GitHub

@@ -159,7 +159,7 @@ export class AccountData extends DurableObject {
   create(info, device) { return this.acct.create(info, device); }
   signIn(password, device) { return this.acct.signIn(password, device); }
   recover(code, password, device) { return this.acct.recover(code, password, device); }
-  openSession(device) { return this.acct.openSession(device); }
+  openSession(device, picture) { return this.acct.openSession(device, picture); }
   wipe() { return this.acct.wipe(); }
   keepPicture(owner, type, bytes) { return this.acct.keepPicture(owner, type, bytes); }
   dropPicture(id) { return this.acct.dropPicture(id); }

@@ -90,7 +90,7 @@ async function google() {
 test('a Google token counts only if Google signed it, for this site, for this try, and it is still good', async () => {
   const g = await google(), other = await google();
   const check = (idToken, more) => verifyGoogle({ idToken, nonce: 'n'.repeat(20), clientId: 'client-1', getKeys: g.getKeys, ...more });
-  assert.deepEqual(await check(await g.sign({})), { sub: '42', email: 'a@gmail.com' });
+  assert.deepEqual(await check(await g.sign({})), { sub: '42', email: 'a@gmail.com', picture: '' });
   assert.equal(await check(await other.sign({})), null);
   assert.equal(await check(await g.sign({ aud: 'client-2' })), null);
   assert.equal(await check(await g.sign({ iss: 'https://evil.example' })), null);
@@ -105,16 +105,58 @@ test('Google: asks before making an account, connects to a username account, and
   const g = await google(), s = server({ env: { GOOGLE_CLIENT_ID: 'client-1' }, getKeys: g.getKeys });
   const body = async claims => ({ idToken: await g.sign(claims), nonce: 'n'.repeat(20) });
   assert.deepEqual((await s.open('google', await body({})))[1], { ok: false, error: 'no-account', email: 'a@gmail.com' });
-  const [, a] = await s.open('google', { ...(await body({})), create: true });
+  assert.equal((await s.open('google', { ...(await body({})), create: true }))[1].error, 'bad-username');
+  await s.open('signup', { username: 'Taken', password: 'another one 1' });
+  assert.equal((await s.open('google', { ...(await body({})), create: true, username: 'taken' }))[1].error, 'taken');
+  const [, a] = await s.open('google', { ...(await body({})), create: true, username: 'chromebook' });
   assert.equal(a.me.google, 'a@gmail.com');
+  assert.equal(a.me.username, 'chromebook');
+  assert.equal(a.me.password, false);
+  assert.equal((await s.open('signup', { username: 'Chromebook', password: 'another one 1' }))[1].error, 'taken');
+  assert.equal((await s.open('signin', { username: 'chromebook', password: 'undefined' }))[1].error, 'wrong');
+  assert.equal((await s.open('google', { ...(await body({})), create: true, username: 'again' }))[1].me.username, 'chromebook');
   assert.equal((await s.open('google', await body({})))[1].me.uid, a.me.uid);
-  const added = (await s.mine(a.token, 'password', { username: 'chromebook', next: 'for school 1' }))[1];
+  const added = (await s.mine(a.token, 'password', { next: 'for school 1' }))[1];
   assert.ok(added.recovery);
   assert.equal((await s.open('signin', { username: 'chromebook', password: 'for school 1' }))[1].me.uid, a.me.uid);
   const [, u] = await s.open('signup', { username: 'second', password: 'another one 2' });
   assert.equal((await s.mine(u.token, 'link', await body({})))[1].error, 'google-taken');
   assert.equal((await s.mine(u.token, 'link', await body({ sub: '43', email: 'b@gmail.com' })))[1].me.google, 'b@gmail.com');
   assert.equal((await s.open('google', await body({ sub: '43' })))[1].me.uid, u.me.uid);
+});
+
+test('two sign-ups at once for one username: one gets it, and nothing of the other is left', async () => {
+  const g = await google(), s = server({ env: { GOOGLE_CLIENT_ID: 'client-1' }, getKeys: g.getKeys });
+  const join = async sub => (await s.open('google', { idToken: await g.sign({ sub }), nonce: 'n'.repeat(20), create: true, username: 'same' }))[1];
+  const both = await Promise.all([join('1'), join('2')]), lost = both.findIndex(r => !r.ok);
+  assert.equal(both[lost].error, 'taken');
+  assert.equal(both[1 - lost].me.username, 'same');
+  const idToken = await g.sign({ sub: String(lost + 1) });
+  assert.equal((await s.open('google', { idToken, nonce: 'n'.repeat(20), create: true, username: 'other' }))[1].me.username, 'other');
+});
+
+test('the Google picture is used until they have picked, removed or turned one down', async () => {
+  const g = await google(), asked = [];
+  let sends = true;
+  const jpg = { type: 'image/jpeg', bytes: new Uint8Array([1, 2, 3]) };
+  const s = server({ env: { GOOGLE_CLIENT_ID: 'client-1' }, getKeys: g.getKeys, getPicture: async u => { asked.push(u); return sends ? jpg : null; } });
+  const go = async (sub, more = {}) => (await s.open('google', { idToken: await g.sign({ sub, picture: `https://pic/${sub}` }), nonce: 'n'.repeat(20), ...more }))[1];
+  const a = await go('1', { create: true, username: 'one1' });
+  assert.ok(a.googlePic && a.me.pic);
+  assert.deepEqual(asked, ['https://pic/1']);
+  assert.equal((await s.account(`pic:${a.me.pic}`).picture()).type, 'image/jpeg');
+  assert.equal((await go('1')).me.pic, a.me.pic);
+  await s.mine(a.token, 'picture', { remove: true });
+  assert.equal((await go('1')).me.pic, '');
+  assert.equal((await go('2', { create: true, username: 'two2', picture: false })).me.pic, '');
+  assert.equal((await go('2')).me.pic, '');
+  sends = false;                                   // Google didn't send it: the next sign-in tries again
+  assert.equal((await go('3', { create: true, username: 'three3' })).me.pic, '');
+  sends = true;
+  assert.ok((await go('3')).googlePic);
+  const [, u] = await s.open('signup', { username: 'four4', password: 'another one 2' });
+  const link = (await s.mine(u.token, 'link', { idToken: await g.sign({ sub: '4', picture: 'https://pic/4' }), nonce: 'n'.repeat(20) }))[1];
+  assert.ok(link.googlePic && link.me.pic);
 });
 
 test('without a client ID, Google sign-in is off', async () => {

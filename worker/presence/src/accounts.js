@@ -6,7 +6,8 @@
 //   GET  /account/config                    → {google: <client ID or ''>}
 //   POST /account/signup    {username, password, device}            → {token, me, recovery}
 //   POST /account/signin    {username, password, device}            → {token, me}
-//   POST /account/google    {idToken, nonce, device, create}        → {token, me} | error 'no-account'
+//   POST /account/google    {idToken, nonce}                        → {token, me} | error 'no-account', and then
+//                           {idToken, nonce, create: true, username, picture: false to go without Google's}
 //   POST /account/recover   {username, code, password, device}      → {token, me, recovery}
 // and, for a signed-in device (?u=<account ID> says which object; the token is in the body):
 //   POST /account/sync      {since, tab, items: [[key, t, value|null]]} → {seq, items, refused}
@@ -17,7 +18,7 @@
 // Kept: the username, a salted password hash, the Google account's ID and email if it's connected, each
 // device's browser name, the profile picture, and the synced data. No IP addresses are stored.
 import { describeUA } from './visitors.js';
-import { PICTURES, readPicture } from './pictures.js';
+import { PICTURES, readPicture, googlePicture } from './pictures.js';
 
 const enc = new TextEncoder();
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -101,7 +102,7 @@ export async function verifyGoogle({ idToken, nonce, clientId, now = Date.now(),
     if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, fromB64u(s), enc.encode(`${h}.${p}`)))) return null;
     if (c.aud !== clientId || !['accounts.google.com', 'https://accounts.google.com'].includes(c.iss)) return null;
     if (!(c.exp * 1000 > now) || c.nonce !== nonce || !c.sub) return null;
-    return { sub: String(c.sub), email: String(c.email || '').slice(0, 200) };
+    return { sub: String(c.sub), email: String(c.email || '').slice(0, 200), picture: typeof c.picture === 'string' ? c.picture : '' };
   } catch { return null; }
 }
 
@@ -142,13 +143,17 @@ export class Directory {
     return true;
   }
 
-  async newAccount(name, info, device) {
+  // names: what signs in to it, "u:..." and with Google "g:..." too
+  async newAccount(names, info, device) {
+    for (const name of names) if (await this.storage.get(name)) return no(409, name[0] === 'g' ? 'google-taken' : 'taken');
     if (!(await this.allowSignup())) return no(429, 'busy');
     const uid = randomB64u(16);
     const made = await this.account(uid).create({ uid, ...info }, device);
-    if (!(await this.claim(name, uid))) {          // someone took the name meanwhile
+    for (const name of names) {
+      if (await this.claim(name, uid)) continue;   // else someone took it meanwhile
+      for (const n of names) await this.release(n, uid);
       await this.account(uid).wipe();
-      return no(409, 'taken');
+      return no(409, name[0] === 'g' ? 'google-taken' : 'taken');
     }
     return ok({ ...made, created: true });
   }
@@ -160,18 +165,19 @@ export class Directory {
       if (!username) return no(400, 'bad-username');
       const bad = passwordProblem(body.password, username);
       if (bad) return no(400, bad);
-      const name = `u:${username.toLowerCase()}`;
-      if (await this.storage.get(name)) return no(409, 'taken');
-      return this.newAccount(name, { username, password: body.password }, device);
+      return this.newAccount([`u:${username.toLowerCase()}`], { username, password: body.password }, device);
     }
     if (path === '/account/google') {
       if (!this.env.GOOGLE_CLIENT_ID) return no(503, 'no-google');
       const g = await verifyGoogle({ ...body, clientId: this.env.GOOGLE_CLIENT_ID, now: this.now(), getKeys: this.getKeys });
       if (!g) return no(401, 'google-failed');
       const uid = await this.storage.get(`g:${g.sub}`);
-      if (uid) return ok(await this.account(uid).openSession(device));
+      if (uid) return ok(await this.account(uid).openSession(device, g.picture));
       if (!body.create) return no(404, 'no-account', { email: g.email });
-      return this.newAccount(`g:${g.sub}`, { google: g }, device);
+      const username = cleanUsername(body.username);      // every new account picks one (owner, 2027-01-01)
+      if (!username) return no(400, 'bad-username');
+      return this.newAccount([`g:${g.sub}`, `u:${username.toLowerCase()}`],
+        { username, google: { sub: g.sub, email: g.email }, picture: body.picture === false ? null : g.picture }, device);
     }
     if (path === '/account/signin' || path === '/account/recover') {
       if (this.recentFails(ip).length >= LIMITS.maxIpFails) return no(429, 'locked');
@@ -208,24 +214,27 @@ const MAX_VALUE = { s: 4000, b: 20000, k: 300000 };
 
 export class Account {
   // directory() → the Directory; sockets: {send(message, exceptTab), close(sessionHash | null = all, exceptHash)}
-  constructor({ storage, env = {}, directory, account, sockets = { send() {}, close() {} }, now = () => Date.now(), getKeys = googleKeys }) {
-    Object.assign(this, { storage, env, directory, account, sockets, now, getKeys });
+  constructor({ storage, env = {}, directory, account, sockets = { send() {}, close() {} }, now = () => Date.now(), getKeys = googleKeys, getPicture = googlePicture }) {
+    Object.assign(this, { storage, env, directory, account, sockets, now, getKeys, getPicture });
   }
 
   // ── signing in ──
-  async create({ uid, username = '', password = '', google = null }, device) {
+  // picture: the Google picture's address, or null = they said no to it
+  async create({ uid, username = '', password = '', google = null, picture = '' }, device) {
     const acct = { uid, username, google, created: this.now() };
+    if (picture === null) acct.pic = '';
     let recovery;
     if (password) { acct.pw = await hashPassword(password); recovery = newCode(); acct.rec = await codeHash(recovery); }
     await this.storage.put('acct', acct);
-    return { ...(await this.openSession(device)), ...(recovery ? { recovery } : {}) };
+    return { ...(await this.openSession(device, picture)), ...(recovery ? { recovery } : {}) };
   }
-  async openSession(device) {
+  async openSession(device, picture = '') {
+    const googlePic = await this.firstPicture(picture);
     const acct = await this.storage.get('acct');
     const secret = randomB64u(24), hash = await sha256(secret), t = this.now();
     const live = Object.entries(await this.sessions()).sort((a, b) => b[1].seen - a[1].seen).slice(0, LIMITS.maxSessions - 1);
     await this.storage.put('sessions', { ...Object.fromEntries(live), [hash]: { at: t, seen: t, device } });
-    return { token: `${acct.uid}.${secret}`, me: await this.me(acct, hash) };
+    return { token: `${acct.uid}.${secret}`, me: await this.me(acct, hash), ...(googlePic ? { googlePic } : {}) };
   }
   async sessions() {
     const all = (await this.storage.get('sessions')) || {}, t = this.now();
@@ -306,9 +315,20 @@ export class Account {
     if (old) await this.account(`pic:${old}`).wipe();
     this.sockets.send({ pic: acct.pic }, String(tab));
   }
+  // The Google account's picture, until they pick their own: only for an account that never had one (acct.pic is
+  // '' once a picture was removed or turned down). → true if it was added now. If Google doesn't send it, the next
+  // Google sign-in tries again.
+  async firstPicture(url) {
+    const never = async () => (await this.storage.get('acct'))?.pic === undefined;
+    if (!url || !(await never())) return false;
+    const p = await this.getPicture(url);
+    if (!p || p.error || !(await never())) return false;
+    await this.setPicture(p.type, p.bytes);
+    return true;
+  }
   // Taken down from the dev page.
   async dropPicture(id) { if ((await this.storage.get('acct'))?.pic === id) await this.setPicture(); }
-  // The username of whoever holds this token ('' = signed out, or an account with only Google).
+  // The username of whoever holds this token ('' = signed out, or an older account with only Google).
   async whoIs(token) { return (await this.verify(token)) ? (await this.storage.get('acct')).username || '' : ''; }
 
   // ── what a signed-in device asks for ──
@@ -357,9 +377,9 @@ export class Account {
         if (!g) return no(401, 'google-failed');
         if (!(await this.directory().claim(`g:${g.sub}`, acct.uid))) return no(409, 'google-taken');
         if (acct.google && acct.google.sub !== g.sub) await this.directory().release(`g:${acct.google.sub}`, acct.uid);
-        acct.google = g;
+        acct.google = { sub: g.sub, email: g.email };
         await this.storage.put('acct', acct);
-        return mine();
+        return mine(await this.firstPicture(g.picture) ? { googlePic: true } : {});
       }
       case '/account/picture': {
         if (body.remove) { await this.setPicture('', null, body.tab); return mine(); }

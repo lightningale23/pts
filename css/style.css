@@ -1282,6 +1282,10 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 .account-switch .link-btn { color: var(--ink); font-size: inherit; }
 .google-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; }
 .google-g { display: inline-flex; }
+.google-pic { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.google-pic input { flex: none; width: 18px; height: 18px; margin: 0; }
+.google-pic img { flex: none; border-radius: 50%; }
+.google-pic small { display: block; }
 .or { display: flex; align-items: center; gap: 12px; max-width: 360px; color: var(--muted); font-size: 0.9rem; }
 .or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--rule); }
 .row-line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

@@ -24,11 +24,33 @@ export function readPicture(base64) {
   let bytes;
   try { const s = atob(base64); bytes = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i); }
   catch { return { error: 'bad-picture' }; }
+  return checkPicture(bytes);
+}
+function checkPicture(bytes) {
   if (bytes.length > PICTURES.maxBytes) return { error: 'picture-too-big' };
   const is = sniff(bytes);
   if (!is || !is.w || !is.h) return { error: 'bad-picture' };
   if (Math.max(is.w, is.h) > PICTURES.maxSide) return { error: 'picture-too-big' };
   return { type: is.type, bytes };
+}
+
+// The picture of a Google account (the address comes from Google's signed token), as a 256 px JPEG: {type, bytes}, or null.
+export function googlePictureUrl(address) {
+  let u;
+  try { u = new URL(address); } catch { return null; }
+  if (u.protocol !== 'https:' || !/\.googleusercontent\.com$/.test(u.hostname) || u.port) return null;
+  const old = u.pathname.replace(/\/s\d+(-c)?\/(?=[^/]*$)/, '/s256-c-rj/');         // older addresses: .../s96-c/photo.jpg
+  return `${u.origin}${old !== u.pathname ? old : `${u.pathname.replace(/=[^=/]*$/, '')}=s256-c-rj`}`;
+}
+export async function googlePicture(address, get = fetch) {
+  const url = googlePictureUrl(address);
+  if (!url) return null;
+  try {
+    const r = await get(url, { redirect: 'manual', signal: AbortSignal.timeout(5000) });
+    if (r.status !== 200 || Number(r.headers.get('content-length')) > PICTURES.maxBytes) return null;
+    const p = checkPicture(new Uint8Array(await r.arrayBuffer()));
+    return p.error ? null : p;
+  } catch { return null; }
 }
 
 // Kept a day by browsers, so one that's taken down is gone soon; never treated as anything but a picture.

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIMITS } from '../worker/presence/src/accounts.js';
-import { sniff, readPicture, PICTURES, PIC_ID } from '../worker/presence/src/pictures.js';
+import { sniff, readPicture, googlePicture, googlePictureUrl, PICTURES, PIC_ID } from '../worker/presence/src/pictures.js';
 import { encodeGif } from '../js/gif.js';
 import { RoomHost } from '../js/net.js';
 import { GameEngine } from '../js/engine.js';
@@ -24,6 +24,19 @@ test('only real JPEGs and GIFs of a sensible size get in', () => {
   const huge = new Uint8Array(PICTURES.maxBytes + 1);
   huge.set(gif());
   assert.equal(readPicture(b64(huge)).error, 'picture-too-big');
+});
+
+test('a Google picture comes only from Google, as a small JPEG', async () => {
+  assert.equal(googlePictureUrl('https://lh3.googleusercontent.com/a/AbC-d_1=s96-c'), 'https://lh3.googleusercontent.com/a/AbC-d_1=s256-c-rj');
+  assert.equal(googlePictureUrl('https://lh3.googleusercontent.com/a/AbC'), 'https://lh3.googleusercontent.com/a/AbC=s256-c-rj');
+  assert.equal(googlePictureUrl('https://lh5.googleusercontent.com/-x/AAA/s96-c/photo.jpg'), 'https://lh5.googleusercontent.com/-x/AAA/s256-c-rj/photo.jpg');
+  for (const bad of ['', 'x', 'http://lh3.googleusercontent.com/a/b', 'https://evil.example/a', 'https://googleusercontent.com.evil.example/a', 'https://lh3.googleusercontent.com:8443/a'])
+    assert.equal(googlePictureUrl(bad), null, bad);
+  const at = 'https://lh3.googleusercontent.com/a/b=s96-c', from = (body, status = 200) => async () => new Response(body, { status });
+  assert.equal((await googlePicture(at, from(jpeg(256, 256)))).type, 'image/jpeg');
+  assert.equal(await googlePicture(at, from('<svg/>')), null);
+  assert.equal(await googlePicture(at, from(jpeg(256, 256), 404)), null);
+  assert.equal(await googlePicture(at, async () => { throw new Error('offline'); }), null);
 });
 
 test('adding, changing and removing a picture; the old one is gone each time, and with the account', async () => {
