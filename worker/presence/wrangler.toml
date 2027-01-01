@@ -8,7 +8,7 @@ compatibility_date = "2025-04-01"
 [vars]
 # "Sign in with Google": the OAuth client ID of a Google Cloud project (not a secret; README.md says how to
 # make one). Blank leaves the button off; usernames and passwords work either way.
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "652705281847-tav41sviku73aqg7gd9h2iug8pe5pk40.apps.googleusercontent.com"
 # Sites allowed to connect, comma separated (blank allows any).
 ALLOWED_ORIGINS = "https://lightningale23.github.io"
 

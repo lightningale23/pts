@@ -86,9 +86,11 @@ Nothing to set up for usernames and passwords: deploying creates the storage (`s
    exactly, with the slash at the end. (To test locally, also add `http://localhost:8000/`.) Press **Create**.
 4. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) into `GOOGLE_CLIENT_ID` in `wrangler.toml` and push. The
    client *secret* isn't used; don't put it anywhere.
-5. **Audience → Publish app**, so anyone can sign in, not only test users. It asks for no special permissions, so there's
-   no Google review. If **Branding** wants links: home page `https://lightningale23.github.io/pts/`, privacy policy
-   `https://lightningale23.github.io/pts/privacy.html`.
+5. **Branding**: fill in all three links, or **Publish app** stays greyed out: home page
+   `https://lightningale23.github.io/pts/`, privacy policy `https://lightningale23.github.io/pts/privacy.html`, terms
+   `https://lightningale23.github.io/pts/terms.html`. Authorized domain: `lightningale23.github.io`. No logo (a logo needs
+   Google's review). Save.
+6. **Audience → Publish app**, so anyone can sign in, not only test users.
 
 ## Who's online (dev page)
 

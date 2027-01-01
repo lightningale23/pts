@@ -184,7 +184,7 @@ function signedOutView() {
       passField('Password again', 'again', 'new-password'),
       errorLine(),
       el('button', { class: 'btn primary', type: 'submit' }, 'Create account')),
-      el('p', { class: 'small-note' }, 'No email needed. ', el('a', { href: 'privacy.html' }, 'What\'s kept')),
+      el('p', { class: 'small-note' }, 'No email needed. ', el('a', { href: 'privacy.html' }, 'What\'s kept'), ' · ', el('a', { href: 'terms.html' }, 'Terms')),
       el('p', { class: 'account-switch' }, 'Have an account? ', link('Sign in', () => go('signin'))))];
   }
   if (ui.mode === 'recover') {

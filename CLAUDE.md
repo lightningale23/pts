@@ -71,7 +71,7 @@ entry and once as a reworded commit line):
 | `js/difficulty.js`, `data/difficulty.csv`, `js/english-words.js`, `importer/difficulty/`, `data/ai-difficulty.csv` | Difficulty: the stored ratings, the old fallback model and its word list (importer tools and tests only), the rating tools and rubric, the unused AI ladder's numbers (see Difficulty) |
 | `js/gestures.js` | Touch shortcuts on the question (see Touch shortcuts) |
 | `js/changelog.js`, `js/presence.js` | Help-page changelog; "● N online" badge |
-| `js/account.js`, `js/sync.js`, `privacy.html` | Accounts: signing in, the Account page, keeping devices in step; what's kept (see Accounts) |
+| `js/account.js`, `js/sync.js`, `privacy.html`, `terms.html` | Accounts: signing in, the Account page, keeping devices in step; what's kept and the terms (Google's Branding page links both) (see Accounts) |
 | `js/report.js` | The Report form on questions and the Share link (see Question reports) |
 | `js/export.js` | Download questions as PDF / Word / text / CSV / flashcards (see Downloading questions) |
 | `dev.html`, `js/dev.js`, `js/dev-gate.js` | Unlinked troubleshooting page behind a password (see below) |
@@ -540,7 +540,7 @@ everything synced. also include google sign in if possible". Optional; the site 
   **recovery code** shown once is the way back in (no mail service). No IPs stored; wrong passwords: 20 per account per 15 min.
 - **Google**: OpenID Connect redirect (`response_type=id_token`, comes back in the `#`; `takeGoogleReturn` runs before the first
   `route()`), no Google script or pop-up (they fail in iPhone home-screen apps). Needs only `GOOGLE_CLIENT_ID` in
-  `worker/presence/wrangler.toml` (not a secret, fine to commit; README there has the steps); blank = no Google button. The
+  `worker/presence/wrangler.toml` (not a secret, fine to commit; README there has the steps); blank = no Google button. On since 2027-01-01. The
   redirect address is exactly `https://lightningale23.github.io/pts/`.
 - **Sync** (`js/sync.js`): entries `s:<rid>` results, `b:<qid>` saved questions (null = removed), `k:<storage key>` settings
   (`SYNCED_KEYS`); newest change wins. localStorage stays the site's storage; `changes` (`js/util.js`) says what changed, `dirty`
