@@ -1,11 +1,11 @@
 import { sourceText, sourceNodes, packetsLink } from './sets.js';
-import { el, store, pct, timeAgo } from './util.js';
+import { el, store, pct, timeAgo, changes } from './util.js';
 import { SUBJECT_ORDER } from './questions.js';
 
 const KEY = 'lockout.stats.v1';
 const MAX = 8000;
 
-// Results are stored in this browser only (localStorage).
+// Results are stored in this browser (localStorage) and, when signed in, in the account too (js/sync.js).
 // result: correct | incorrect | neg (wrong answer after buzzing early) | dead (nobody buzzed) | skipped | none (room: someone else answered)
 export const Stats = {
   all() { return store.get(KEY, []); },
@@ -19,14 +19,23 @@ export const Stats = {
     rec.ts = Date.now();
     list.push(rec);
     this.save(list);
+    changes.emit('stat', rec.rid);
     return rec.rid;
   },
   update(rid, patch) {
     const list = this.all();
     const r = list.find(x => x.rid === rid);
-    if (r) { Object.assign(r, patch); this.save(list); }
+    if (r) { Object.assign(r, patch); this.save(list); changes.emit('stat', rid); }
   },
-  clear() { store.remove(KEY); },
+  clear() { store.remove(KEY); changes.emit('cleared', Date.now()); },
+
+  // Results from the account's other devices join this one's, in the order they were played; ones up to
+  // `cleared` (stats were reset on some device) go.
+  merge(recs, cleared = 0) {
+    const byId = new Map(this.all().map((r, i) => [r.rid || `?${i}`, r]));
+    for (const r of recs) byId.set(r.rid, r);
+    this.save([...byId.values()].filter(r => !(r.ts <= cleared)).sort((a, b) => a.ts - b.ts));
+  },
 
   // Latest outcome per question decides whether it's still "missed".
   missedIds() {
@@ -70,7 +79,7 @@ function sourceOf(r, lookup) {
   return { set, round, num };
 }
 
-export function renderStats(root, { onPracticeMissed, onReset, onDownload, missedCount, comp = 'sb', compName = '', lookup = null }) {
+export function renderStats(root, { onPracticeMissed, onReset, onDownload, missedCount, where = null, comp = 'sb', compName = '', lookup = null }) {
   // Results from the other competition (Science Bowl / Ocean Science Bowl) are kept but not shown here.
   const recs = Stats.all().filter(r => (r.comp || 'sb') === comp);
   const actions = el('div', { class: 'actions' },
@@ -163,7 +172,7 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
       el('p', { class: 'meta' }, [src, r.type === 'bonus' ? 'Bonus' : 'Toss-up', r.mode === 'room' ? 'room' : 'solo'].filter(Boolean).join(', '), ' ', packetsLink(from.set))))); }));
 
   root.replaceChildren(
-    el('div', { class: 'stats-top' }, el('h1', {}, compName ? `Stats: ${compName}` : 'Stats'), el('p', { class: 'lede', style: 'margin:0' }, `${all.points} points across ${recs.length} questions, saved in this browser.`), actions),
+    el('div', { class: 'stats-top' }, el('h1', {}, compName ? `Stats: ${compName}` : 'Stats'), el('p', { class: 'lede', style: 'margin:0' }, `${all.points} points across ${recs.length} questions, `, where || 'saved in this browser.'), actions),
     figures,
     attempts,
     el('h2', { style: 'margin-bottom:8px' }, 'By subject'),

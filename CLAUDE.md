@@ -71,6 +71,7 @@ entry and once as a reworded commit line):
 | `js/difficulty.js`, `data/difficulty.csv`, `js/english-words.js`, `importer/difficulty/`, `data/ai-difficulty.csv` | Difficulty: the stored ratings, the old fallback model and its word list (importer tools and tests only), the rating tools and rubric, the unused AI ladder's numbers (see Difficulty) |
 | `js/gestures.js` | Touch shortcuts on the question (see Touch shortcuts) |
 | `js/changelog.js`, `js/presence.js` | Help-page changelog; "● N online" badge |
+| `js/account.js`, `js/sync.js`, `privacy.html` | Accounts: signing in, the Account page, keeping devices in step; what's kept (see Accounts) |
 | `js/report.js` | The Report form on questions and the Share link (see Question reports) |
 | `js/export.js` | Download questions as PDF / Word / text / CSV / flashcards (see Downloading questions) |
 | `dev.html`, `js/dev.js`, `js/dev-gate.js` | Unlinked troubleshooting page behind a password (see below) |
@@ -86,7 +87,7 @@ entry and once as a reworded commit line):
 | `data/pronunciations.csv` | Respellings for hard terms (unused while respellings are off) |
 | `data/changelog.json` | Changelog entries |
 | `importer/` | Packet readers and bank tools (see Importing); `visual_bonuses.py` finds visual bonus pictures; `sbreader.py` turns a sbreader.org set's JSON into bank rows, `isobowl.py` an isobowl.com tournament's |
-| `worker/presence/` | Cloudflare Worker for the online badge, question reports and the dev page password |
+| `worker/presence/` | Cloudflare Worker for the online badge, question reports, the dev page password and accounts |
 | `importer/guess_stats.mjs` | One-off guessing stats for players (owner, 2026-12-04; the results went to the owner as a PDF, not kept in the repo): W/X/Y/Z answer shares, select-all ("identify all") and ordering answer patterns, by subject, ending in a cheat sheet; prints markdown (`--out FILE`) |
 | `importer/lost2/` | LOST2 2021's proofread packet text (from the scan) and `fixes.py` (dropped / corrected questions with reasons) |
 | `importer/answers/` | Answer-key check: API batch script and hand-checked fixes, applied 2026-12-25 (see Question banks) |
@@ -529,6 +530,31 @@ pushes to `main` that touch it; the "Workers Builds: pts-presence" check on GitH
 Durable Object setup this Worker doesn't have, so it failed on every push and turned the check red.
 Secrets (`GITHUB_TOKEN`, `DEV_PASSWORD`) are set by the owner in Cloudflare and survive deploys.
 
+## Accounts
+
+Owner, 2027-01-01: "an account system, where someone can sign in to the same account on multiple devices and have
+everything synced. also include google sign in if possible". Optional; the site works the same without one.
+- **Server** (`worker/presence/src/accounts.js`, same Worker as the badge, `/account/*`; `CONFIG.accountApi`, blank = off): two
+  Durable Object classes, `AccountDirectory` (one: username / Google ID → account) and `AccountData` (one per account:
+  PBKDF2 600k password hash, recovery code hash, devices, data). No new service or secret. Username + password, no email: a
+  **recovery code** shown once is the way back in (no mail service). No IPs stored; wrong passwords: 20 per account per 15 min.
+- **Google**: OpenID Connect redirect (`response_type=id_token`, comes back in the `#`; `takeGoogleReturn` runs before the first
+  `route()`), no Google script or pop-up (they fail in iPhone home-screen apps). Needs only `GOOGLE_CLIENT_ID` in
+  `worker/presence/wrangler.toml` (not a secret, fine to commit; README there has the steps); blank = no Google button. The
+  redirect address is exactly `https://lightningale23.github.io/pts/`.
+- **Sync** (`js/sync.js`): entries `s:<rid>` results, `b:<qid>` saved questions (null = removed), `k:<storage key>` settings
+  (`SYNCED_KEYS`); newest change wins. localStorage stays the site's storage; `changes` (`js/util.js`) says what changed, `dirty`
+  in `pts.account.v1` holds what's unsent, sends are batched 2.5 s, other devices hear over a WebSocket (`/account/live`).
+  Resetting stats sends `k:stats.cleared`. **A new setting that should follow people goes in `SYNCED_KEYS` and must be saved with
+  `store.set`** (not localStorage directly); `onSynced` in `js/app.js` applies it to the open page. Not synced: `voiceURI` (stripped;
+  voices differ by device), voicePace, the open settings tab, dev pages.
+- The server keeps many entries per row (a day's results, 1/16 of saved questions) because the free plan allows 100k rows written
+  a day, shared with the badge: don't go to a row per result. Requests are `text/plain` to skip the CORS preflight.
+- First sign-in joins the device's data to the account; if the account has data it asks (`mustAsk`). "Sign out and clear this
+  device" is for shared computers. Update `privacy.html` and Help → Accounts when what's kept changes.
+- Tests: `tests/accounts.test.js`, `tests/sync.test.js` (server code in-process, `tests/account-server.js`). To try it for real:
+  `npx wrangler dev --port 8787` in `worker/presence` and point `accountApi` at `http://localhost:8787/account`.
+
 ## Question reports
 
 Players press **Report** on a question (after the answer, in the session history, on the
@@ -802,6 +828,7 @@ reports (Reports tab, see Question reports), who's online (Online tab, see Onlin
 imports change; no changelog entries needed.
 
 Browser storage keys (`pts.*`): `settings.v2`, `roomSettings.v1`, `bookmarks.v1`, `reported.v1`,
+`account.v1` (signed-in account, unsent changes), `account.last`, `account.google`, `account.googleId`, `statsCleared`,
 `voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
 `dev.session.v1` (dev page session), `dev.*` (Edit tab: `dev.edits.v1` unsaved edits, `dev.editDrafts.v1`). Changing a stored format needs a new version suffix or a migration.
 

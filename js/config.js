@@ -97,6 +97,11 @@ export const CONFIG = {
   // see worker/presence/README.md) and signs sessions. Blank leaves dev.html locked.
   devAuthApi: 'https://pts-presence.albertsonseinstein.workers.dev/dev',
 
+  // Accounts (sign in on several devices, everything synced; js/account.js, js/sync.js): the same Worker.
+  // Blank turns accounts off. "Sign in with Google" appears once GOOGLE_CLIENT_ID is set in
+  // worker/presence/wrangler.toml.
+  accountApi: 'https://pts-presence.albertsonseinstein.workers.dev/account',
+
   // The site's GitHub repo (owner/name). The changelog on the help page also shows any line
   // starting with "Changelog:" in its recent commit messages. Leave blank to use only
   // data/changelog.json.

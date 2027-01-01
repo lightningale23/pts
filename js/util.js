@@ -54,6 +54,10 @@ export function hash(str) {
   return (h >>> 0).toString(36);
 }
 
+// What changed in this browser's storage, for accounts (js/sync.js): 'key' (a storage key set through `store`),
+// 'stat' (a result's rid), 'saved' (a question's ID), 'cleared' (stats reset, the time).
+export const changes = new Emitter();
+
 const hasLS = (() => { try { return typeof localStorage !== 'undefined'; } catch { return false; } })();
 
 export const store = {
@@ -64,8 +68,12 @@ export const store = {
   },
   set(key, value) {
     if (!hasLS) return false;
-    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
-    catch { return false; }
+    try {
+      const text = JSON.stringify(value), was = localStorage.getItem(key);
+      localStorage.setItem(key, text);
+      if (was !== text) changes.emit('key', key);
+      return true;
+    } catch { return false; }
   },
   remove(key) { if (hasLS) try { localStorage.removeItem(key); } catch { /* ignore */ } },
 };

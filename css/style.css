@@ -1245,3 +1245,64 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 }
 .gesture-flash.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 @media (prefers-reduced-motion: reduce) { .gesture-flash { transition: none; } }
+
+/* ── Accounts (js/account.js) ────────────────────────────── */
+.account-btn { position: relative; text-decoration: none; color: inherit; }
+.account-btn[hidden] { display: none; }
+.account-btn[aria-current="page"] { background: var(--surface-2); }
+.account-btn.in svg { display: none; }
+.account-letter { font: 800 1.02rem/1 var(--font-display); }
+.account-letter:empty { display: none; }
+.account-btn:is([data-sync="ok"], [data-sync="offline"], [data-sync="out"])::after {
+  content: ''; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%;
+  border: 2px solid var(--paper); background: var(--ok);
+}
+.account-btn[data-sync="offline"]::after { background: var(--muted); }
+.account-btn[data-sync="out"]::after { background: var(--bad); }
+.account h1 { margin: 0 0 16px; overflow-wrap: anywhere; }
+.account :is(.account-top h1, h1:has(+ .lede)) { margin-bottom: 0; }
+.account h2 { margin: 0; font-size: 1.15rem; }
+.account p { margin: 0; }
+.account .lede { margin: 8px 0 20px; }
+.account-top { margin-bottom: 20px; }
+.account-status { color: var(--muted); }
+.account-card {
+  display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; padding: 20px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg);
+}
+.account-card .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-form { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.account-form .field { width: 100%; max-width: 360px; }
+.account-form .field input { width: 100%; }
+.account small, .small-note { font-weight: 400; font-size: 0.88rem; color: var(--muted); }
+.account-note { margin-bottom: 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--surface-2); }
+.account-card .account-note { margin: 0; }
+.account-error { color: var(--bad); font-weight: 700; }
+.account-switch .link-btn { color: var(--ink); font-size: inherit; }
+.google-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; }
+.google-g { display: inline-flex; }
+.or { display: flex; align-items: center; gap: 12px; max-width: 360px; color: var(--muted); font-size: 0.9rem; }
+.or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--rule); }
+.row-line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.code-card { border-color: var(--lamp); align-items: flex-start; }
+.recovery-code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.recovery-code code { font-size: clamp(1.05rem, 5vw, 1.4rem); font-weight: 700; letter-spacing: 0.04em; user-select: all; }
+.device-list { list-style: none; margin: 0; padding: 0; }
+.device-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.device-list li:first-child { border-top: 0; padding-top: 0; }
+.device-list small { display: block; }
+.account-more > summary { cursor: pointer; font-weight: 700; }
+.account-more-body { display: flex; flex-direction: column; gap: 14px; padding: 14px 0 6px; }
+/* room in the top bar for one more button */
+@media (min-width: 821px) and (max-width: 1000px) {
+  .topbar { gap: 9px; }
+  .tabs { gap: 0; }
+  .tabs a { padding: 7px 7px; }
+  .topbar:has(#ping:not([hidden])) :is(.online, #site-name) { display: none; }
+}
+@media (max-width: 400px) {
+  .topbar { gap: 6px; }
+  .topbar .icon-btn { width: 36px; height: 36px; }
+  .topbar:has(#ping:not([hidden])) .account-btn { display: none; }   /* in a room */
+}
+@media (max-width: 340px) { .topbar { gap: 3px; padding-left: 12px; padding-right: 12px; } }

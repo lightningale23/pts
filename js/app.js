@@ -16,6 +16,7 @@ import { startPresence } from './presence.js';
 import { difficultyBadge, formatDifficulty, NOT_RATED, roundKey, parseIdNumbers, applyStored, installDifficultyTips } from './difficulty.js';
 import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
+import { initAccount, drawAccount, accountsOn, sync } from './account.js';
 import { setName, setNodes, sourceNodes, packetsLink, compareSets } from './sets.js';
 
 // Science Bowl or Ocean Science Bowl: picked with the SB / OSB switch, remembered per browser.
@@ -830,7 +831,7 @@ function drawSaved() {
   }, 'Download');
   const clearAll = el('button', {
     class: 'btn', type: 'button', disabled: !items.length,
-    onclick: () => confirmDialog('Remove all bookmarks?', 'This clears every saved question in this browser.', 'Remove all', () => Bookmarks.clear()),
+    onclick: () => confirmDialog('Remove all bookmarks?', sync.signedIn ? 'This clears every saved question in your account, on all your devices.' : 'This clears every saved question in this browser.', 'Remove all', () => Bookmarks.clear()),
   }, 'Remove all');
   const head = el('div', { class: 'saved-head' },
     el('h1', {}, 'Saved'),
@@ -919,6 +920,7 @@ function route() {
   }
   else if (r === 'stats') { show('view-stats'); drawStats(); }
   else if (r === 'saved') { show('view-saved'); drawSaved(); }
+  else if (r === 'account' && accountsOn()) { show('view-account'); drawAccount(); }
   else if (r === 'help') { show('view-help'); updateOfflineStatus(); }
   else { location.hash = '#practice'; return; }
   document.title = `${CONFIG.siteName} — ${COMPS[state.comp].name} practice`;
@@ -977,8 +979,10 @@ function drawStats() {
       location.hash = '#practice';
     },
     onDownload: downloadPast,
+    where: !accountsOn() ? null : sync.signedIn ? 'synced with your account.'
+      : el('span', {}, 'saved in this browser. ', el('a', { href: '#account' }, 'Sign in'), ' to have them on all your devices.'),
     onReset() {
-      confirmDialog('Reset all stats?', 'This deletes every saved result in this browser. It can’t be undone.', 'Reset stats', () => { Stats.clear(); drawStats(); });
+      confirmDialog('Reset all stats?', sync.signedIn ? 'This deletes every saved result in your account, on all your devices. It can’t be undone.' : 'This deletes every saved result in this browser. It can’t be undone.', 'Reset stats', () => { Stats.clear(); drawStats(); });
     },
   });
 }
@@ -1190,9 +1194,12 @@ function helpContents() {
 }
 
 // ── Wiring ──────────────────────────────────────────────────────────────
-function initTheme() {
+function useTheme() {
   const saved = store.get('lockout.theme', null);
-  if (saved) document.documentElement.dataset.theme = saved;
+  if (saved) document.documentElement.dataset.theme = saved; else delete document.documentElement.dataset.theme;
+}
+function initTheme() {
+  useTheme();
   $('#theme-toggle').addEventListener('click', () => {
     const cur = document.documentElement.dataset.theme ||
       (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -1452,6 +1459,27 @@ async function switchComp(k) {
   Bookmarks.emit('change', Bookmarks.size);
 }
 
+// Changes from the account's other devices (or another tab), already in localStorage: js/sync.js.
+// keys: the storage keys that changed; stats: results did.
+function onSynced({ keys, stats }) {
+  if (keys.includes('lockout.theme')) useTheme();
+  if (keys.includes('lockout.name')) $('#lobby-name').value = store.get('lockout.name', '');
+  if (keys.some(k => k.startsWith('pts.settings.v2'))) {
+    // the game holds on to this object, so it's changed in place; a round in packet order only
+    // starts over if which questions to read changed
+    const s = state.settings, next = loadSettings();
+    const which = x => JSON.stringify([x.filters, x.typeMode, x.order]);
+    const same = which(s) === which(next), all = JSON.stringify(s) === JSON.stringify(next);
+    for (const k of Object.keys(s)) if (!(k in next)) delete s[k];
+    Object.assign(s, next);
+    if (!all && state.mode === 'solo' && state.engine) {
+      renderPanel(s);
+      if (same) updatePoolCount(); else reconfigureSource();
+    }
+  }
+  if (stats && !$('#view-stats').hidden) drawStats();
+}
+
 function boot() {
   $('#site-name').textContent = CONFIG.siteName;
   renderCompSwitch();
@@ -1468,6 +1496,7 @@ function boot() {
   window.addEventListener('beforeunload', e => {
     if (state.role === 'host' && state.engine?.players.size > 1) { e.preventDefault(); e.returnValue = ''; }
   });
+  initAccount({ onApplied: onSynced, onChange: () => { if (!$('#view-stats').hidden) drawStats(); } });
   route();
   load().then(() => Bookmarks.emit('change', Bookmarks.size));
   // Works offline after one visit (sw.js), e.g. as an iPhone home-screen app.

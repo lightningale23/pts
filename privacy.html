@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>pts — privacy</title>
+  <meta name="description" content="What pts keeps about you, and what it doesn't.">
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script>try { const t = JSON.parse(localStorage.getItem('lockout.theme')); if (t) document.documentElement.dataset.theme = t; } catch { /* default theme */ }</script>
+</head>
+<body>
+  <main id="main">
+    <div class="narrow prose help">
+      <h1>Privacy</h1>
+      <p class="lede">pts is a free Science Bowl practice site. It has no ads and no trackers, and nothing about you is sold or shared.</p>
+
+      <h2>Without an account</h2>
+      <p>Your stats, saved questions and settings stay in your browser. They aren't sent anywhere.</p>
+
+      <h2>With an account</h2>
+      <p>An account is optional. If you make one, this is kept on pts's server (Cloudflare) so your devices can share it:</p>
+      <ul>
+        <li>Your username, and a scrambled (salted and hashed) form of your password. The password itself is never stored.</li>
+        <li>If you use Google: your Google account's ID number and email address, used only to sign you in and show which Google account is connected. pts can't see or do anything else in your Google account.</li>
+        <li>The devices you're signed in on, as a browser name like "Chrome on Windows", with when each was last used.</li>
+        <li>What you sync: results of the questions you've played with the answers you typed, saved questions, settings, and the name you use in rooms.</li>
+      </ul>
+      <p>Other players can't see any of it. (Whoever runs the site has access to the server it's stored on.) You don't need to give your real name or an email address. If you're under 13, ask a parent first.</p>
+      <p>To remove it, open <a href="./#account">your account</a> and press <b>Delete account</b>: the account and everything synced to it are deleted right away. (Cloudflare, which hosts the server, may hold recovery copies for up to 30 days.)</p>
+
+      <h2>While the site is open</h2>
+      <p>The "online" badge counts open connections. While a page is open, the site's server can see its IP address, rough location and browser; that isn't saved and is gone when you close the page. To slow down password guessing, the server remembers in memory for 15 minutes which network wrong passwords came from.</p>
+      <p>In a room, players' browsers connect to each other, so the other players' devices can see your IP address. Fonts and math symbols load from Google Fonts and jsDelivr, and question reports go to the site's public GitHub page without your name.</p>
+
+      <h2>Questions</h2>
+      <p>Ask on <a href="https://github.com/lightningale23/pts/issues">the site's GitHub page</a>.</p>
+      <p><a href="./">Back to pts</a></p>
+    </div>
+  </main>
+</body>
+</html>

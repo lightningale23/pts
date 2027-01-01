@@ -12,11 +12,11 @@
 const CACHE = 'pts-offline-v1';
 
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/style.css',
+  './', 'index.html', 'privacy.html', 'manifest.webmanifest', 'css/style.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'js/app.js', 'js/bookmarks.js', 'js/changelog.js', 'js/checker.js', 'js/config.js', 'js/csv.js',
+  'js/account.js', 'js/app.js', 'js/bookmarks.js', 'js/changelog.js', 'js/checker.js', 'js/config.js', 'js/csv.js',
   'js/difficulty.js', 'js/engine.js', 'js/export.js', 'js/game-view.js', 'js/gestures.js', 'js/mathval.js', 'js/net.js', 'js/presence.js', 'js/questions.js',
-  'js/report.js', 'js/rounds.js', 'js/sets.js', 'js/settings.js', 'js/sound.js', 'js/speech.js', 'js/stats.js',
+  'js/report.js', 'js/rounds.js', 'js/sets.js', 'js/settings.js', 'js/sound.js', 'js/speech.js', 'js/stats.js', 'js/sync.js',
   'js/text.js', 'js/util.js',
 ];
 // Big files: fetched at install only if not cached yet (online visits keep them fresh).
@@ -32,7 +32,7 @@ const CDN_CSS = [
 const CDN = ['https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js'];
 const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 // Same-origin paths kept for offline use (dev.html, review/ etc. aren't).
-const OWN = /^(|index\.html|manifest\.webmanifest|css\/.*|js\/.*|icons\/.*|data\/.*)$/;
+const OWN = /^(|index\.html|privacy\.html|manifest\.webmanifest|css\/.*|js\/.*|icons\/.*|data\/.*)$/;
 
 const scope = () => new URL(self.registration.scope);
 const abs = p => new URL(p, scope()).href;

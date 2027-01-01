@@ -1,4 +1,4 @@
-import { $, el, escapeHtml } from './util.js';
+import { $, el, escapeHtml, store } from './util.js';
 import { richText, plainText } from './text.js';
 import { packetAnswer } from './questions.js';
 import { setName, sourceText } from './sets.js';
@@ -346,9 +346,7 @@ export async function exportItems(items, format, opts = {}) {
 }
 
 const FORMAT_KEY = 'pts.export.v1';
-function lastChoice() {
-  try { return JSON.parse(localStorage.getItem(FORMAT_KEY)) || {}; } catch { return {}; }
-}
+const lastChoice = () => store.get(FORMAT_KEY, null) || {};
 
 // The Download dialog. sets: [{ label, items }] (a "Which questions" choice when more than one);
 // mine: the items carry the player's own answers. file: the file name's start ("pts-saved").
@@ -391,7 +389,7 @@ export function openExport({ title, sets, file, mine = false }) {
   missed?.addEventListener('change', draw);
   go.addEventListener('click', async () => {
     const opts = { answers: answers.querySelector('input:checked')?.value || 'inline', mine: !!mineBox?.checked, title, file };
-    try { localStorage.setItem(FORMAT_KEY, JSON.stringify({ ...last, format: fmt, answers: opts.answers, ...(mineBox ? { mine: opts.mine } : {}) })); } catch { /* private mode */ }
+    store.set(FORMAT_KEY, { ...last, format: fmt, answers: opts.answers, ...(mineBox ? { mine: opts.mine } : {}) });
     const items = chosen();
     d.close();
     await exportItems(items, fmt, opts);

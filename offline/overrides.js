@@ -6,6 +6,7 @@ Object.assign(CONFIG, {
   sheetCsvUrl: '', sheetId: '',   // Google Sheet
   presenceUrl: '',                // "● N online" badge
   reportApi: '',                  // Report button (hidden too)
+  accountApi: '',                 // accounts
   repo: '',                       // changelog from GitHub commits
   iceServersUrl: '',              // rooms
 });

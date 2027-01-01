@@ -1,8 +1,8 @@
 # pts: Science Bowl practice
 
 A free buzzer-practice site for Science Bowl and Ocean Science Bowl, live at
-**https://lightningale23.github.io/pts/**. It's a static site on GitHub Pages: no build step,
-no accounts, no server of its own. Every question lives in CSV files in this repo.
+**https://lightningale23.github.io/pts/**. It's a static site on GitHub Pages: no build step.
+A small Cloudflare Worker (`worker/presence`) runs the optional extras: accounts, the online badge and reports. Every question lives in CSV files in this repo.
 
 ## What's on the site
 
@@ -49,9 +49,11 @@ that isn't rated yet (a new import) shows NR (not rated).
 - **Download:** saved questions, this session's or the ones you've played (Stats) as a PDF (print),
   Word file, text, spreadsheet or flashcards, with answers inline, as a key at the end, or left out.
 - **Stats:** accuracy, negs and buzz point by subject, recent questions, practice missed questions,
-  CSV export. Kept in the browser.
+  CSV export. Kept in the browser, and in your account if you sign in.
 - **Rooms:** create a room, share the code, everyone races to buzz on the same question. Scoreboard,
   chat, optional Team A vs B, host overrules, read-aloud with the host's voice.
+- **Account** (optional): sign in with a username or Google to have the same stats, saved questions and
+  settings on every device, updated live.
 - **Help:** how everything works, keyboard keys (`?` anywhere), and the changelog.
 
 It works on phones (bottom tab bar, buzzer and buttons pinned in place, touch shortcuts on the question:

@@ -37,6 +37,10 @@
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
       <span class="menu-badge" hidden></span>
     </button>
+    <!-- online --><a class="icon-btn account-btn" id="account-btn" href="#account" title="Sign in to sync your devices" aria-label="Sign in to sync your devices" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.5-3.9 3.5-6 7.2-6s6.7 2.1 7.2 6"/></svg>
+      <span class="account-letter" aria-hidden="true"></span>
+    </a><!-- /online -->
     <button class="icon-btn" id="theme-toggle" type="button" title="Switch light/dark theme" aria-label="Switch light/dark theme">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
     </button>
@@ -245,6 +249,11 @@
       <div class="wide" id="stats-root"></div>
     </section>
 
+    <!-- online --><!-- ───────── Account (js/account.js draws it) ───────── -->
+    <section id="view-account" class="view" hidden>
+      <div class="narrow account" id="account-root"></div>
+    </section><!-- /online -->
+
     <!-- ───────── Help ─────────
          Grouped into .help-part sections (data-label names the group in the "On this page" list,
          helpContents in app.js). The "online" … "/online" comments mark parts the offline build drops. -->
@@ -429,7 +438,7 @@
           <p><b>How it's rated.</b> The number comes from the question itself, not from anyone's answers, so it's the same for everyone. Each question was rated by an AI reading it against example questions at every level of the scale. A rare answer you have to come up with yourself counts most; a routine calculation counts low however technical it looks, and a long question, a picture or a story setup doesn't make a question hard by itself. The few questions that haven't been rated yet show <b>NR</b>, not rated, and the Difficulty slider leaves them out. It's a good guide, not a measurement: a question can still be easy for you and rated hard.</p>
 
           <h2 id="help-saved">Saved questions</h2>
-          <p>Press the star next to a question<span class="keys-only">, or <kbd>B</kbd> while practicing,</span> to save it. The <b>Saved</b> page lists them, where you can review them or practice just those. They're kept in this browser.</p>
+          <p>Press the star next to a question<span class="keys-only">, or <kbd>B</kbd> while practicing,</span> to save it. The <b>Saved</b> page lists them, where you can review them or practice just those. They're kept in this browser<!-- online -->, and in your <a href="#account">account</a> if you're signed in<!-- /online -->.</p>
 
           <h2 id="help-download">Downloading questions</h2>
           <p>Take questions with you: a printout, a Word file to study from, or flashcards.</p>
@@ -450,11 +459,11 @@
           <p class="help-part-label" aria-hidden="true">Playing together</p>
 
           <!-- online --><h2 id="help-rooms">Rooms</h2>
-          <p>Rooms connect browsers directly, so there's no account or sign-up. Create a room and share its code; friends join with it on the <b>Rooms</b> page.</p>
+          <p>Rooms connect browsers directly, so you don't need an account. Create a room and share its code; friends join with it on the <b>Rooms</b> page.</p>
           <ul>
             <li>The person who creates the room runs it. If they close their tab, the room ends.</li>
             <li>Turn on <b>Teams (A vs B)</b> to play team against team: every question is buzz-in, and a wrong answer locks out the whole team.</li>
-            <li>Your hosting settings are remembered on this device for your next room; your solo settings stay separate.</li>
+            <li>Your hosting settings are remembered for your next room; your solo settings stay separate.</li>
           </ul>
           <p class="tip"><b>Can't connect?</b> School Wi-Fi, VPNs like Cloudflare WARP and managed Chromebooks block direct connections, so rooms switch to a relay server on their own. If joining still fails with "this device couldn't connect to the host", the network blocks the relay too: try a phone hotspot or a home network.</p><!-- /online -->
 
@@ -466,10 +475,21 @@
         <section class="help-part" data-label="About">
           <p class="help-part-label" aria-hidden="true">About</p>
 
+          <!-- online --><h2 id="help-account">Accounts and syncing</h2>
+          <p>Press the person button at the top to sign in. Sign in to the same <a href="#account">account</a> on your phone, laptop or any other device and they all have the same stats, saved questions, settings, room name and theme. An account is optional; everything works without one.</p>
+          <ul>
+            <li>Make one with a username and password (no email needed)<span data-google hidden>, or with your Google account</span>. Write down the <b>recovery code</b> you get: it's the way back in if you forget your password.</li>
+            <li>What you did on a device before signing in joins your account. If the account already has data, you're asked first.</li>
+            <li>Changes reach your other open devices within a few seconds. Without internet they wait, then sync when you're back online.</li>
+            <li>The read-aloud voice is picked on each device, since devices have different voices.</li>
+            <li>On a shared computer, use <b>Sign out and clear this device</b>.</li>
+            <li><b>Reset stats</b> while signed in resets them on every device. <a href="privacy.html">What's kept about you</a>, and how to delete it.</li>
+          </ul><!-- /online -->
+
           <!-- online --><h2 id="help-offline">Without internet</h2>
           <p id="offline-status" class="offline-status" role="status">Checking whether pts is saved for offline use…</p>
           <p>Once pts has loaded with internet, it keeps working without it: practice, every setting, both question banks, visual bonuses, saved questions and stats. Rooms, Report, Search Google and the online badge need a connection. Each time you open pts online it picks up new questions on its own.</p>
-          <p><b>iPhone or iPad:</b> open pts in Safari, tap Share → <b>Add to Home Screen</b>, then open it once from the new icon while you have internet so it can save everything (about 45 MB); the line above says when it's done. After that it works anywhere, even in airplane mode. The home-screen app keeps its own stats and saved questions, separate from Safari's.</p><!-- /online -->
+          <p><b>iPhone or iPad:</b> open pts in Safari, tap Share → <b>Add to Home Screen</b>, then open it once from the new icon while you have internet so it can save everything (about 45 MB); the line above says when it's done. After that it works anywhere, even in airplane mode. The home-screen app keeps its own stats and saved questions, separate from Safari's, unless you sign in to the same account in both.</p><!-- /online -->
 
           <h2 id="help-source-title">Where the questions come from</h2>
           <p id="help-source">Loading questions…</p>
