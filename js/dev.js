@@ -20,6 +20,7 @@ import { choiceStarts } from './engine.js';
 import { Stats } from './stats.js';
 import { googleUrl } from './game-view.js';
 import { REASONS } from './report.js';
+import { presenceIds } from './presence.js';
 import { iceServers, getPeerClass, DEFAULT_ICE } from './net.js';
 
 // ── Shared state ─────────────────────────────────────────────────────────
@@ -1713,8 +1714,8 @@ async function loopback(policy) {
 }
 // ── Online ───────────────────────────────────────────────────────────────
 // Who has pts open right now: the presence Worker's /dev/online (worker/presence/src/visitors.js),
-// which only answers a signed-in dev session. The Worker keeps each visitor's IP, rough location
-// and browser on their open connection only; nothing is stored once they leave.
+// which only answers a signed-in dev session. The Worker keeps each visitor's IP, rough location,
+// browser and device ID on their open connection only; nothing is stored once they leave.
 tab('online', 'Online', pane => {
   const api = String(CONFIG.devAuthApi || '').replace(/\/$/, '');
   const session = () => {
@@ -1737,7 +1738,7 @@ tab('online', 'Online', pane => {
     try {
       let r;
       try {
-        r = await fetch(`${api}/online`, { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: `Bearer ${session()}` }, body: '{}' });
+        r = await fetch(`${api}/online`, { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: `Bearer ${session()}` }, body: JSON.stringify(await presenceIds()) });
       } catch {
         status.textContent = 'Couldn’t reach the presence Worker. If it hasn’t been redeployed since the Online tab was added, run npx wrangler deploy in worker/presence.';
         status.className = 'bad';
@@ -1747,15 +1748,14 @@ tab('online', 'Online', pane => {
       if (!r.ok) { status.textContent = `The Worker said ${r.status}. If it hasn’t been redeployed since the Online tab was added, run npx wrangler deploy in worker/presence.`; status.className = 'bad'; return; }
       const d = await r.json();
       status.className = 'muted';
-      status.textContent = `${d.online} open ${d.online === 1 ? 'tab' : 'tabs'} from ${d.people} ${d.people === 1 ? 'address' : 'addresses'} · updated ${new Date(d.at).toLocaleTimeString()}`;
-      list.replaceChildren(d.visitors.length ? el('div', { class: 'table-scroll' }, el('table', { class: 'dt' },
-        el('thead', {}, el('tr', {}, ...['IP address', 'Location', 'Browser', 'Tabs', 'Connected'].map(h => el('th', {}, h)))),
-        el('tbody', {}, d.visitors.map(v => el('tr', {},
-          el('td', {}, el('code', {}, v.ip || '(unknown)')),
-          el('td', {}, [v.city, v.region, v.country].filter(Boolean).join(', ') || '—'),
-          el('td', {}, v.devices.join(', ') || '—'),
-          el('td', { class: 'num' }, String(v.tabs)),
-          el('td', { title: new Date(v.since).toLocaleString() }, ago(d.at - v.since))))))) : el('p', { class: 'muted' }, 'Nobody has pts open right now.'));
+      const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+      status.textContent = `${n(d.people, 'person', 'people')} · ${n(d.online, 'open tab', 'open tabs')} · updated ${new Date(d.at).toLocaleTimeString()}`;
+      list.replaceChildren(d.visitors.length ? el('ul', { class: 'who' }, d.visitors.map(v => el('li', {},
+        el('div', { class: 'who-head' }, el('b', {}, v.devices.join(', ') || 'Unknown browser'), v.you && el('span', { class: 'ok' }, 'You'),
+          el('span', { class: 'muted', title: `Since ${new Date(v.since).toLocaleString()}` },
+            [v.tabs > 1 && `${v.tabs} tabs`, v.signedIn && 'signed in', ago(d.at - v.since)].filter(Boolean).join(' · '))),
+        el('div', {}, v.places.join(' / ') || 'Location unknown'),
+        v.addresses.map(x => el('div', { class: 'who-ip' }, el('code', {}, x.ip), x.relay && el('span', { class: 'muted' }, ' relay')))))) : el('p', { class: 'muted' }, 'Nobody has pts open right now.'));
     } finally { busy = false; }
   }
   const tick = () => { if (auto.checked && !pane.hidden && !document.hidden) load(); };
@@ -1763,7 +1763,7 @@ tab('online', 'Online', pane => {
   document.addEventListener('visibilitychange', tick);
 
   pane.append(card('Online now',
-    el('p', { class: 'muted' }, 'Everyone with pts open, grouped by IP address. One address can be several people (a school or home network shares one), and one person can have several tabs. Location is Cloudflare’s rough guess for the address. A tab left in the background drops off after 5 minutes. Nothing here is saved: when someone leaves, the Worker forgets them.'),
+    el('p', { class: 'muted' }, 'Everyone with pts open, one entry per person. Tabs are put together when they share a browser, a signed-in account or an internet connection, so a school or home on one network can show as one person. Two browsers on different networks with no account show as two. “Relay” is iCloud Private Relay or Cloudflare WARP: it hides the real address and changes it often. Location is a rough guess from the address. A tab left in the background drops off within 5 minutes. Nothing here is saved: when someone leaves, the Worker forgets them.'),
     el('div', { class: 'row' }, btn('Refresh', load), el('label', {}, auto, ' Refresh every 15 seconds')),
     status, list));
 

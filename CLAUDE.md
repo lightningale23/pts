@@ -542,14 +542,19 @@ so old settings below 250 load as 250.
 (auto-response ping/pong, so idle tabs cost nothing). Deployed by the owner at
 `wss://pts-presence.albertsonseinstein.workers.dev/online` (`CONFIG.presenceUrl`), allowed
 origin `https://lightningale23.github.io`. Tabs disconnect after 5 minutes hidden.
-The badge counts IPs, not tabs (`countPeople` in `worker/presence/src/visitors.js`: tabs from one IP
-count once, a socket with no IP noted counts alone), so people sharing a network (a school) count as one;
-the Durable Object only sends the count when it changes (a new tab always gets it).
+The badge counts people (`groupPeople` in `worker/presence/src/visitors.js`; owner, 2027-01-01: "most of these are from my
+phone"): sockets sharing a device ID (`pts.deviceId.v1`, random per browser), an account (a hash of its ID) or a network
+(IPv4 address, or IPv6 /64) are one person, so a school still counts as one. `presenceIds` in `js/presence.js` sends the two IDs
+as `?d=&a=`. Addresses of iCloud Private Relay / WARP (`RELAY_ASNS`) change on every connection, so they only count for
+pages too old to send a device ID. An iPhone freezes a page without closing its socket, so sockets with no ping for `STALE_MS`
+(2.5 min) are marked `gone` and closed (`dropDead`, on every connection and by an alarm while anyone is on). The Durable Object
+only sends the count when it changes (a new tab always gets it).
 **Online tab** (owner, 2026-11-21): when a tab connects, the outer Worker copies its IP
 (`CF-Connecting-IP`) and Cloudflare's city/region/country onto the request (`x-pts-*` headers,
 overwritten so visitors can't fake them), and the Durable Object keeps them plus a browser label as
 that WebSocket's attachment (`worker/presence/src/visitors.js`, tests in `tests/visitors.test.js`).
-`POST /dev/online` (signed-in dev session only) returns them grouped by IP for dev.html → Online.
+`POST /dev/online` (signed-in dev session only) returns them grouped by person for dev.html → Online
+(the asking browser's own entry marked You).
 Nothing about visitors is written to storage or logged; it lives only on the open socket and is gone
 when the tab closes. Help → About says so; keep that line accurate if this changes. The same Worker takes question
 reports at `/report` (see Question reports) and the dev page password at `/dev/*` (see dev.html). It deploys itself:
@@ -878,7 +883,7 @@ imports change; no changelog entries needed.
 
 Browser storage keys (`pts.*`): `settings.v2`, `roomSettings.v1`, `bookmarks.v1`, `reported.v1`,
 `account.v1` (signed-in account, unsent changes), `account.last`, `account.google`, `account.googleId`, `statsCleared`, `myReports.v1`, `reportName.v1`, `hiddenPics.v1`, `reports.issues.v1` (sessionStorage),
-`voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
+`voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `deviceId.v1` (online badge), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
 `dev.session.v1` (dev page session), `dev.*` (Edit tab: `dev.edits.v1` unsaved edits, `dev.editDrafts.v1`). Changing a stored format needs a new version suffix or a migration.
 
 ## Review queue

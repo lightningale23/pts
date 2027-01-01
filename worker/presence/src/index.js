@@ -1,5 +1,5 @@
 // pts presence: one Durable Object holds a WebSocket from every open copy of the site and
-// tells them all how many people that is (tabs from one IP count once) whenever it changes.
+// tells them all how many people that is (not tabs or addresses; see visitors.js) whenever it changes.
 //   wss://<worker>/online     the site's connection (gets {"online": N} messages)
 //   https://<worker>/online   the count once, as JSON
 //   POST https://<worker>/report   a question report from the site → a GitHub issue (see report.js)
@@ -14,7 +14,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { handleReport, corsHeaders } from './report.js';
 import { DevAuth } from './devauth.js';
-import { tagRequest, visitorFrom, summarize, countPeople } from './visitors.js';
+import { tagRequest, visitorFrom, summarize, countPeople, isStale, STALE_MS } from './visitors.js';
 import { Directory, Account, LIMITS as ACCOUNT } from './accounts.js';
 import { PIC_ID, pictureHeaders } from './pictures.js';
 
@@ -28,12 +28,34 @@ export class Presence extends DurableObject {
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
+  info(ws) { try { return ws.deserializeAttachment(); } catch { return null; } }
+
+  // Everyone connected, without the sockets dropDead has given up on.
   visitors(except) {
-    return this.ctx.getWebSockets().filter(ws => ws !== except)
-      .map(ws => { try { return ws.deserializeAttachment(); } catch { return null; } });
+    return this.ctx.getWebSockets().filter(ws => ws !== except).map(ws => this.info(ws)).filter(v => !v?.gone);
   }
 
-  // People, not tabs: several tabs from one IP count once (countPeople in visitors.js).
+  // Gives up on sockets that stopped pinging (a phone that froze the page or changed networks). Closing
+  // one can take a while when nobody is at the other end, so it's marked too. A page that was only
+  // asleep sees the close when it wakes and connects again.
+  dropDead() {
+    const now = Date.now();
+    for (const ws of this.ctx.getWebSockets()) {
+      const v = this.info(ws);
+      if (v?.gone || !isStale(v, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime(), now)) continue;
+      try { ws.serializeAttachment({ ...v, gone: true }); ws.close(4000, 'no ping'); } catch { /* closing */ }
+    }
+  }
+
+  // While anyone is connected, look for dead sockets every STALE_MS.
+  async alarm() {
+    const before = this.count();
+    this.dropDead();
+    this.broadcast({ before });
+    if (this.visitors().length) await this.ctx.storage.setAlarm(Date.now() + STALE_MS);
+  }
+
+  // People, not tabs (countPeople in visitors.js).
   count(except) { return countPeople(this.visitors(except)); }
 
   // Tell every tab the count, but only when it changed; `only` (a new tab) is told either way.
@@ -68,10 +90,12 @@ export class Presence extends DurableObject {
     if (path === '/report-allow') return new Response(JSON.stringify({ ok: await this.allowReport() }));
     if (request.headers.get('Upgrade') !== 'websocket') return json({ online: this.count() }, request.headers.get('Origin'));
     const before = this.count();
+    this.dropDead();
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
     pair[1].serializeAttachment(visitorFrom(request));
     this.broadcast({ before, only: pair[1] });
+    if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(Date.now() + STALE_MS);
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
 
@@ -90,7 +114,11 @@ export class Presence extends DurableObject {
       await holder.wipe();
       return reply(200, { ok: true });
     }
-    return reply(200, { ok: true, ...summarize(this.visitors()) });
+    const me = await request.json().catch(() => null);   // the asking browser's own IDs (presenceIds in js/presence.js)
+    const before = this.count();
+    this.dropDead();
+    this.broadcast({ before });
+    return reply(200, { ok: true, ...summarize(this.visitors(), Date.now(), { id: String(me?.d || ''), acct: String(me?.a || '') }) });
   }
 
   async webSocketMessage(ws, message) {
@@ -99,8 +127,8 @@ export class Presence extends DurableObject {
 
   // A tab left: the count before counts it whether or not getWebSockets() still lists it.
   left(ws) {
-    let mine = null;
-    try { mine = ws.deserializeAttachment(); } catch { /* none */ }
+    const mine = this.info(ws);
+    if (mine?.gone) return;      // already taken off the count
     this.broadcast({ except: ws, before: countPeople([...this.visitors(ws), mine]) });
   }
 

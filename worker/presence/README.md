@@ -1,7 +1,7 @@
 # pts presence worker
 
 Counts how many people have the site open right now, for the "online" badge in the top bar
-(tabs from the same IP address count once),
+(tabs of the same browser, account or network count once),
 runs the site's accounts (signing in and syncing between devices),
 and turns question reports from the site's **Report** button into GitHub issues.
 It runs on Cloudflare Workers' free plan (a Worker plus Durable Objects).
@@ -99,15 +99,16 @@ The site asks Google for the account's email and basic profile (only the picture
 
 ## Who's online (dev page)
 
-dev.html → **Online** lists everyone with the site open: IP address, Cloudflare's rough location for
-it, browser, number of tabs and how long they've been connected. It comes from `POST /dev/online`,
+dev.html → **Online** lists everyone with the site open, one entry per person: browser, number of tabs,
+how long they've been connected, Cloudflare's rough location and the IP addresses. It comes from `POST /dev/online`,
 which only answers a signed-in dev session (set up the dev page password first). The Worker keeps
 these details on each open connection only; nothing is written to storage or logs, and they're gone
-when the tab closes. After pulling this change, run `npx wrangler deploy` once (or let the GitHub
+when the tab closes (or stops answering for 2.5 minutes). After pulling this change, run `npx wrangler deploy` once (or let the GitHub
 build do it) for the tab to work.
 
 ## Cost
 
 Each open copy of the site holds one WebSocket. Idle connections hibernate and the 30-second
-keep-alive is answered by Cloudflare without waking the Worker, so a few dozen people at a
+keep-alive is answered by Cloudflare without waking the Worker (it wakes once every 2.5 minutes to
+drop dead connections), so a few dozen people at a
 time is far inside the free plan's daily limits.
