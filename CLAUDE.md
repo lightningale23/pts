@@ -236,7 +236,7 @@ Questions that come with a picture. They live apart from the bank in `data/visua
 competition's `bankFiles` in `js/config.js`, so they load with the bank (`normalizeRow` keeps
 `image`). Built 2026-11-11: 294 SB bonuses from 22 sets (160 from slide decks); 2026-11-16: 65 more
 moved in from the bank with `--from-bank` (below), 359 in all; 2026-11-21: 27 added by hand (SMH 2026,
-BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; 2026-12-04: TOMB 2026's 12 (pictures downloaded from the `IMAGE:` links in its `.ibp` files), 437 in all; 2026-12-04: LOST2 2021's 42 (cut from its round 11-13 slide PDFs), 479 in all; 2026-12-06: LOST1 2020's 33 (same way: its Round 11-13 "Visual Bonuses" slide PDFs from scibowl.live, the "Bonus N" label blanked out), 512 in all; 2026-12-07: 66 with pictures from sbreader.org (SBL 2020 34, LOST3 2026 16, LOST3 MS 2026 16) and DASONI 2 DE9 `1cnd7vo` moved in from the bank, 579 in all; 2026-12-30: ISOBowl 2026's 10 and ISOBowl MS 2026's 5 (from the tournament's Google Slides, which have none for the HS DE8 #4 olivine bonus, kept as an ordinary one), 594 in all; 2027-01-01: SBL 2020 `rm1mdc` and LOST1 2020 `1vmp7le` moved in from the bank (pictures from sbreader.org), 596 in all, plus five LOST3 / LOST3 MS / SSBT ones from the review queue, 601 in all; OSB has none yet
+BASED, BASH, WSBT, SSBT, CLASH duality 21A/B; see Known issues), 386 in all (385 after FE!M DE8 B6 `k68epw`, a broken packet question, was removed); 2026-11-29: MIT 2026's 34 from its Round 14-16 slide decks, 419 in all; 2026-11-30: NASTI 2026's 6 (by hand), 425 in all; 2026-12-04: TOMB 2026's 12 (pictures downloaded from the `IMAGE:` links in its `.ibp` files), 437 in all; 2026-12-04: LOST2 2021's 42 (cut from its round 11-13 slide PDFs), 479 in all; 2026-12-06: LOST1 2020's 33 (same way: its Round 11-13 "Visual Bonuses" slide PDFs from scibowl.live, the "Bonus N" label blanked out), 512 in all; 2026-12-07: 66 with pictures from sbreader.org (SBL 2020 34, LOST3 2026 16, LOST3 MS 2026 16) and DASONI 2 DE9 `1cnd7vo` moved in from the bank, 579 in all; 2026-12-30: ISOBowl 2026's 10 and ISOBowl MS 2026's 5 (from the tournament's Google Slides, which have none for the HS DE8 #4 olivine bonus, kept as an ordinary one), 594 in all; 2027-01-01: SBL 2020 `rm1mdc` and LOST1 2020 `1vmp7le` moved in from the bank (pictures from sbreader.org), 596 in all, plus five LOST3 / LOST3 MS / SSBT ones from the review queue, 601 in all, plus 33 with drawn pictures (see Known issues), 634 in all; OSB has none yet
 (`data/osb-visual-bonuses.csv` would be its file).
 - Site: the picture shows above the question from the moment it starts (also in listen mode) and
   stays after the answer; click to zoom (`zoomImage`/`visualFigure` in `js/game-view.js`).
@@ -1084,15 +1084,19 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
 - 14 bank bonuses point at a picture that isn't in the released packets (checked 2026-11-16, most again in the public Drive folders 2026-12-25; sbreader.org has none of them either; everything searched again 2027-01-01 with the
   organizers' sites, oly.mehvix.com and the web: nothing; scibowl.live's copies of SBST Spring, SBSTWO, ESBOT, ICSBT1 have no picture either. Berkeley's Round 12 and 13 decks don't have `1adep69` either). scibowl.live's PDFs are at
   `lebot.djiang.xyz/packets/<folder>/<file>.pdf` (WebFetch reads their text when the container can't reach the host).
-  Owner, 2026-12-25: the 9 that need it are hidden (`CONFIG.hiddenIds` in `js/config.js`, left out by `loadQuestions`; the
-  rows stay in the bank and dev.html still loads them): SBST Spring `1bm7hh3`, SBSTWO R14 `1r61b55` `1mls1xa`, Texas 2026 `zmccyh`
-  `1qontkp`, ICSBT1 DE7 `11bbyhr`, NCB DE6 `wgpbvt`, ESBOT DE13 `1moj3wd`, Berkeley Fall 2023 `1adep69` (no slide in the
-  Round 14 deck). If a picture turns up, move the question to `data/visual-bonuses.csv` and take its ID off the list. The 5 that
+  Owner, 2026-12-25: the 9 that need it were hidden (`CONFIG.hiddenIds` in `js/config.js`, left out by `loadQuestions`; the
+  rows stay in the bank and dev.html still loads them). 7 got drawn pictures on 2027-01-01 (below); still hidden: Texas 2026 `zmccyh`
+  (two sandstones), ESBOT DE13 `1moj3wd` (the organizers' own mechanism). If a picture turns up, move the question to `data/visual-bonuses.csv` and take its ID off the list. The 5 that
   can be answered without it stay: `1g0s7k5` `1i8ad5x` `ungkgw` `z4l6b6` `3hu2lv`. The rest were moved to
   `data/visual-bonuses.csv` with pictures (see Visual bonuses).
 - 2027-01-01: everything still missing a picture, choice or equation is in the owner's doc "Questions to research by hand" (link in project memory).
   sbreader.org serves pictures the packets lack for LOST1 / LOST3 / SBL / SSBT (`data/img/<slug>/<n>.webp`), none for SBST, SBSTWO, NCB, Texas, Berkeley.
   Five queue items got theirs that way and are in `data/visual-bonuses.csv` (`hzmyfc` `1n09ff6` `szwnkn` `10552zs` `w2b3nb`), not rated yet (NR).
+- **Drawn pictures** (owner, 2027-01-01: "for images that have enough information to be drawn and labeled by you, do that ... any online
+  images that you are decently confident the question is referring to, you can also label and add those"): 33 pictures (7 hidden, 26 from the
+  review queue) come from `importer/drawn_visuals/` (`plots.py`, `schematics.py`, `scenes.py`; `OUT=DIR/ python3 scenes.py`; needs matplotlib,
+  rdkit, radioactivedecay, periodictable). Notes say `picture drawn for the site ...`, and when values were made up to fit the key
+  (testcross counts, sandstone block, weighted graph, pipe) they say so. Don't draw when the key depends on something the question doesn't give.
 - Missing question numbers (sweeps of 2026-11-21 and 2026-12-04, every set re-read against the packets): what's left
   is explained, not lost; the 12-04 sweep found nothing new to add. (Theme-slot questions printed as General Science
   used to be hidden and looked missing, e.g. Prometheus 2022 RR1 #1; they now have real subjects, see Question banks.)

@@ -60,7 +60,7 @@ test('questions missing their picture (CONFIG.hiddenIds) stay in the bank file b
     const cfg = { ...CONFIG, bankFiles: ['data/questions.csv'], sheetCsvUrl: '', sheetId: '' };
     const all = new Set((await loadQuestions({ ...cfg, hiddenIds: [] })).questions.map(q => q.id));
     const shown = new Set((await loadQuestions(cfg)).questions.map(q => q.id));
-    assert.equal(CONFIG.hiddenIds.length, 9);
+    assert.equal(CONFIG.hiddenIds.length, 2);
     for (const id of CONFIG.hiddenIds) assert.ok(all.has(id) && !shown.has(id), id);
     assert.equal(shown.size, all.size - CONFIG.hiddenIds.length);
     // these make sense without their picture (owner, 2026-12-25)
