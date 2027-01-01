@@ -550,7 +550,9 @@ everything synced. also include google sign in if possible". Optional; the site 
   voices differ by device), voicePace, the open settings tab, dev pages.
 - The server keeps many entries per row (a day's results, 1/16 of saved questions) because the free plan allows 100k rows written
   a day, shared with the badge: don't go to a row per result. Requests are `text/plain` to skip the CORS preflight.
-- First sign-in joins the device's data to the account; if the account has data it asks (`mustAsk`). "Sign out and clear this
+- First sign-in joins the device's data to the account; if the account has data it asks (`mustAsk`). "Add" keeps the
+  device's saved questions even if the account took one off earlier (`join`); results from before the account's last stats reset are
+  not brought back. "Sign out and clear this
   device" is for shared computers. Update `privacy.html` and Help → Accounts when what's kept changes.
 - Tests: `tests/accounts.test.js`, `tests/sync.test.js` (server code in-process, `tests/account-server.js`). To try it for real:
   `npx wrangler dev --port 8787` in `worker/presence` and point `accountApi` at `http://localhost:8787/account`.

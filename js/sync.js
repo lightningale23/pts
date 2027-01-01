@@ -90,9 +90,10 @@ export class Sync extends Emitter {
   // setting already, the account's wins); otherwise they're replaced by the account's.
   async start({ token, me }, { keep = true } = {}) {
     const old = this.state;
+    const join = keep && store.get(LAST, '') !== me.uid;   // data the account has never seen
     if (!keep) this.wipeLocal();
     else this.giveIds();
-    const saved = store.set(KEY, { uid: me.uid, token, me, seq: 0, dirty: old?.uid === me.uid ? old.dirty : {}, first: true });
+    const saved = store.set(KEY, { uid: me.uid, token, me, seq: 0, dirty: old?.uid === me.uid ? old.dirty : {}, first: true, join });
     if (!saved) throw new Error('no-storage');
     store.set(LAST, me.uid);
     this.emit('account');
@@ -168,7 +169,7 @@ export class Sync extends Emitter {
       this.edit(s => { for (const [k, t] of Object.entries(sent)) if (s.dirty[k] === t) delete s.dirty[k]; });
       this.apply(res.body.items);
       if (st.first) this.noteMissing(new Map(res.body.items.map(([k, t, v]) => [k, { t, v }])));
-      this.edit(s => { s.seq = res.body.seq; delete s.first; s.at = this.now(); });
+      this.edit(s => { s.seq = res.body.seq; delete s.first; delete s.join; s.at = this.now(); });
       if (!rest) return;
     }
   }
@@ -193,7 +194,7 @@ export class Sync extends Emitter {
   // Entries from the account. A change made here that hasn't been sent yet wins if it's newer.
   apply(items) {
     if (!items?.length) return;
-    const dirty = this.state?.dirty || {}, done = [];
+    const { dirty = {}, join = false } = this.state || {}, done = [];
     const stats = [], saved = [], keys = [], again = [];
     let cleared = 0;
     this.applying = true;
@@ -205,8 +206,9 @@ export class Sync extends Emitter {
         if (key === CLEARED) { cleared = +v || 0; store.set('pts.statsCleared', cleared); }
         else if (key[0] === 's') { if (v) stats.push(v); }
         else if (key[0] === 'b') {
-          // taken off on another device, but saved again here since (while signed out)
-          if (!v && Bookmarks.map.get(id)?.ts > t) again.push(key);
+          // taken off on another device, but saved again here since (while signed out), or saved on a device
+          // that's only now joining the account
+          if (!v && (join ? Bookmarks.has(id) : Bookmarks.map.get(id)?.ts > t)) again.push(key);
           else saved.push([id, v]);
         }
         else if (SYNCED_KEYS.includes(id) && v != null) {

@@ -71,6 +71,23 @@ test('data on both sides is joined: results in order, the account\'s settings wi
   assert.ok(got.has('b:s2') && !got.has('k:pts.settings.v2'));
 });
 
+test('a device joining the account keeps its saved questions, even ones taken off the account; one that was in it before doesn\'t', async () => {
+  Bookmarks.add('gone', q('gone'));
+  Bookmarks.add('here', q('here'));
+  Bookmarks.map.get('gone').ts -= 60000;      // saved a minute ago, before the account took it off
+  const t = Date.now() - 5000;
+  await other.push([['b:gone', t, { qid: 'gone', ts: t, q: q('gone') }], ['b:there', t, { qid: 'there', ts: t, q: q('there') }]]);
+  await other.push([['b:gone', t + 1, null]]);
+  await signIn({ keep: true });
+  assert.deepEqual([...Bookmarks.ids()].sort(), ['gone', 'here', 'there']);
+  assert.equal(sync.pending, 0);
+  assert.ok((await other.push()).some(i => i[0] === 'b:gone' && i[2]));
+  sync.stop();
+  await other.push([['b:gone', Date.now() + 5000, null]]);
+  await signIn();
+  assert.deepEqual([...Bookmarks.ids()].sort(), ['here', 'there']);
+});
+
 test('"not mine" replaces the device\'s data with the account\'s', async () => {
   const t = Date.now();
   await other.push([['s:r0', t, { rid: 'r0', ts: t, qid: 'z', result: 'correct' }]]);
