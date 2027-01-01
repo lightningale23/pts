@@ -1826,3 +1826,14 @@ II) What is the formula for this chemical compound?",,,,,1) 4 AND 8; 2) $\text{M
 1xgufs6,ISOBowl MS 2026,2026,MS,DE7,5,BONUS,Mathematics,Short Answer,"Shown here is a graph of the probabilities of the first digits 1 through 9 in a set of numbers. Answer the following 2 questions regarding this graph:
 1) Timmy attempts to falsify his tax records, but instead of following the above distribution he decides to uniformly distribute the first digits, resulting in him getting caught by the IRS and charged with tax fraud. What statistical observation states that over most large datasets, the leading digits of numbers are more likely to be small, rather than large?
 2) Using this observation and assuming all conditions are met, which of the following is closest to the probability that the leading digit of a randomly chosen number in a large dataset is 1: W) $\log\frac{5}{4}$; X) $\log\frac{4}{3}$; Y) $\log\frac{3}{2}$; Z) $\log 2$",,,,,1) BENFORD'S LAW; 2) Z) $\log 2$,1) Newcomb-Benford law; 1) Law of anomalous numbers; 1) First-digit law,,,Probability & Statistics,data/visuals/1xgufs6.webp
+1vmp7le,LOST1 2020,2020,HS,Round 13,6,BONUS,Energy,Short Answer,"DOE researchers at Argonne National Labs have been studying the properties of the SARS-COV2 spike protein via the crystallization of different encoded proteins in the two reading frames, termed rep1a and rep1b. Depicted in the image is an image of the virus, along with labeled proteins. Answer the following two questions concerning SARS-COV2:
+1) What specific receptor does the spike protein attach to in order to enter cells?
+2) Which of the following is the genome of SARS-COV2?
+W) ssRNA
+X) ssDNA
+Y) dsRNA
+Z) dsDNA",,,,,1) ACE II RECEPTOR; 2) W) SSRNA.,,,,Biology,data/visuals/1vmp7le.webp
+rm1mdc,SBL 2020,2020,HS,Finals 1 Comp,22,BONUS,Biology,Short Answer,"Answer the following three questions concerning the molecule depicted above:
+1) What group of antibiotics does this molecule represent
+2) This group of antibiotics is characterized by the thiazolidine ring bound to what structural motif indicated by A?
+3) This group of antibiotics interferes with peptidoglycan synthesis by acting as a suicide inactivator of what enzyme?",,,,,1) PENICILLINS; 2) $\beta$-LACTAM RING; 3) TRANSPEPTIDASE,,,writer: DJ,Biochemistry,data/visuals/rm1mdc.webp
