@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { $, $$, el, escapeHtml, store, randomCode, grabSlider, whenIdle, breathe } from './util.js';
 import { loadQuestions, loadExtras, isDoeFile, extrasAllowed, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
 import { GameEngine } from './engine.js';
-import { GameView, starButton, visualFigure, reportButton, shareButton, packetAnswerLine } from './game-view.js';
+import { GameView, starButton, visualFigure, reportButton, shareButton, googleButton, packetAnswerLine } from './game-view.js';
 import { Bookmarks } from './bookmarks.js';
 import { STAGE_LABEL, comparePacketOrder } from './rounds.js';
 import { SettingsPanel, loadSettings, saveSettings, loadRoomSettings, saveRoomSettings, DEFAULTS, useCompetition } from './settings.js';
@@ -676,7 +676,8 @@ function renderDb() {
       q.accept ? el('p', { html: `Also accepted: ${hl(richText(q.accept))}` }) : null,
       packetAnswerLine(q)),
     el('div', { class: 'actions' },
-      el('button', { class: 'btn small', type: 'button', onclick: () => playOne(q) }, 'Read this one')))) :
+      el('button', { class: 'btn small', type: 'button', onclick: () => playOne(q) }, 'Read this one'),
+      googleButton(q)))) :
     [el('li', { class: 'stats-empty' }, looksLikeId(term)
       ? extrasLoading().length ? `Still loading ${extrasName(extrasLoading())}…` : `No ${COMPS[state.comp].name} question has the ID “${term.replace(/^(?:id\s*[:#]?|#)\s*/, '')}”.${Object.keys(COMPS).length > 1 ? ` If it's ${Object.keys(COMPS).filter(k => k !== state.comp).map(k => `${/^[aeiou]/i.test(COMPS[k].name) ? 'an' : 'a'} ${COMPS[k].name}`).join(' or ')} question, switch at the top of the page.` : ''}`
       : 'No questions match. Try fewer words or clear a filter.')]));
@@ -913,8 +914,9 @@ function drawSaved() {
       el('p', { class: 'ans', html: q.choices && q.answerLetter ? `${q.answerLetter}) ${richText(q.answerText)}` : richText(q.answer) }),
       q.accept ? el('p', { html: `Also accepted: ${richText(q.accept)}` }) : null,
       packetAnswerLine(state.byId?.get(q.id) || q)) : null,
-    state.byId?.has(q.id) ? el('div', { class: 'actions' },
-      el('button', { class: 'btn small', type: 'button', onclick: () => playOne(state.byId.get(q.id)) }, 'Read this one')) : null))));
+    state.byId?.has(q.id) || q.question ? el('div', { class: 'actions' },
+      state.byId?.has(q.id) ? el('button', { class: 'btn small', type: 'button', onclick: () => playOne(state.byId.get(q.id)) }, 'Read this one') : null,
+      q.question ? googleButton(q) : null) : null))));
 }
 
 // The Saved tab shows how many there are ("Saved (3)"; a badge on the phone tab bar).

@@ -831,7 +831,7 @@ export class GameView {
       }
     });
     if (this.q) {
-      buttons.push(el('a', { class: 'btn small', href: googleUrl(this.q), target: '_blank', rel: 'noopener', title: 'Look this question up on Google (opens a new tab)' }, 'Search Google'));
+      buttons.push(googleButton(this.q));
     }
     if (this.q?.id) {
       const mine = this.myResult();
@@ -1014,4 +1014,8 @@ export function searchText(q) {
 }
 export function googleUrl(q) {
   return `https://www.google.com/search?q=${encodeURIComponent(searchText(q))}`;
+}
+// "Search Google": after the answer, and on the Questions and Saved pages. (The offline app hides it by its address.)
+export function googleButton(q) {
+  return el('a', { class: 'btn small google-search', href: googleUrl(q), target: '_blank', rel: 'noopener', title: 'Look this question up on Google (opens a new tab)' }, 'Search Google');
 }

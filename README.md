@@ -27,7 +27,7 @@ competition; each keeps its own settings, stats and scoring (OSB: 4 a toss-up, 6
   (both off by default).
 - Visual bonuses show their picture from the start (click to zoom).
 - After each question: the full text with your buzz point marked, the difficulty, the set and round,
-  I was right / I was wrong, Search Google, Save, Share (copies a link to the question), Report. Give up, Skip and Pause while it's read.
+  I was right / I was wrong, Search Google (also on the Questions and Saved pages), Save, Share (copies a link to the question), Report. Give up, Skip and Pause while it's read.
 
 **Answer checking.** Multiple choice is strict (letter, exact option text, or an equal number). Short
 answers are lenient: ACCEPT / DO NOT ACCEPT notes, optional words, typos and plurals, numbers and

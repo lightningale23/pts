@@ -62,7 +62,7 @@ entry and once as a reworded commit line):
 | `js/rounds.js` | Round stages (RR / early, mid, late DE) and the order of rounds (`compareRounds`, `comparePacketOrder`) |
 | `js/sets.js` | Shown set names (number, year held) and packet links (see Set names and packet links) |
 | `js/engine.js` | `GameEngine`: reading, buzzing, timers, scoring, negs, overrides |
-| `js/game-view.js` | Reading stage, buzzer lamp/timer ring, after-question view, Search Google button (`searchText`: the whole question and choices, brackets and guides kept, no length cap) |
+| `js/game-view.js` | Reading stage, buzzer lamp/timer ring, after-question view, Search Google button (`googleButton`, also on Questions and Saved cards; `searchText`: the whole question and choices, brackets and guides kept, no length cap) |
 | `js/checker.js`, `js/mathval.js` | Answer checking; math answers evaluated and compared by value |
 | `js/text.js` | Tokenizing questions for display and for speech (math, degrees, charges, READ guides); `plainText`/`plainMath` turn math into plain text without dropping anything (summaries, reports, Search Google) |
 | `js/speech.js` | Listen mode (Web Speech API), voice pace calibration, end of reading |
@@ -779,7 +779,7 @@ Owner asked (2026-11-22) for consistent locations on phones and a top bar that d
 - Questions page filters are a two-column grid. Changing tabs scrolls to the top (`route`).
 - Question cards (Questions and Saved pages; owner, 2026-11-23: "standardize"): the header is `.head` (subject,
   subcategory, `.kind`) and `.where` (ID, source), `display: contents` on big screens so desktop is unchanged. On phones
-  `.db-item` is a grid placed by `order`: subject … difficulty ★ / type / source · ID / question… / Read this one … Report.
+  `.db-item` is a grid placed by `order`: subject … difficulty ★ / type / source · ID / question… / Read this one | Search Google / … Share Report.
 - Panel instead of scrolling (owner, 2026-11-23: "don't let the question tab scroll to the settings"): on phones the
   page ends with the stage. Settings, This session (`.history`) and, in rooms, Players and Chat are `display: none` and
   open one at a time in a panel over the bottom of the screen from the top bar's menu button (`#menu-btn`, only on the
