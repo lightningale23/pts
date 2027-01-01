@@ -1,5 +1,5 @@
 import { el, store, grabSlider, NO_AUTOCORRECT } from './util.js';
-import { SUBJECT_SHORT, SUBCATEGORY_SHORT, subcatKey, packetMode, roundPickKey } from './questions.js';
+import { SUBJECT_SHORT, SUBCATEGORY_SHORT, subcatKey, currentSubcats, SUBCATS_V, packetMode, roundPickKey } from './questions.js';
 import { ttsSupported, englishVoices, speechRate } from './speech.js';
 import { CONFIG } from './config.js';
 import { difficultyBadge } from './difficulty.js';
@@ -15,7 +15,7 @@ export const DEFAULTS = {
   order: 'random',         // random | packet
   // Packets: setMode all | only (f.sets) | except (f.notSets); unset = 'only' when sets lists any (packetMode).
   // rounds: specific rounds, "Set|Round" keys (packetAllowed in questions.js).
-  filters: { subjects: [], subcats: [], formats: [], sets: [], notSets: [], rounds: [], stages: [], level: '', yearMin: '', yearMax: '', missedOnly: false, unseenOnly: false, savedOnly: false,
+  filters: { subjects: [], subcats: [], subcatsV: SUBCATS_V, formats: [], sets: [], notSets: [], rounds: [], stages: [], level: '', yearMin: '', yearMax: '', missedOnly: false, unseenOnly: false, savedOnly: false,
     visuals: true,           // visual bonuses: questions with a picture (data/visual-bonuses.csv)
     doe: false,              // Department of Energy rounds (data/doe-questions.csv): only on the Questions page unless on
     practice: false },       // the big practice question banks (CONFIG practiceFiles): only on the Questions page unless on
@@ -72,6 +72,8 @@ export function fill(saved, D) {
   if (s.typeMode === 'all') s.typeMode = 'mixed';
   // Saved before these had their own switch, with one of their packets picked by name: that was asking for them.
   const f = s.filters, was = saved.filters || {};
+  f.subcats = currentSubcats(f.subcats, was.subcatsV);
+  f.subcatsV = SUBCATS_V;
   for (const [key, start] of Object.entries(EXTRA_SETS)) {
     const theirs = x => String(x).startsWith(start);
     if (was[key] === undefined && ((packetMode(f) === 'only' && f.sets.some(theirs)) || f.rounds.some(theirs))) f[key] = true;

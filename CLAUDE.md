@@ -86,6 +86,7 @@ entry and once as a reworded commit line):
 | `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
 | `data/extra-words.txt`, `importer/extra_words.mjs` | Answer-checker words from the DOE and practice banks (see Speed and memory) |
+| `importer/subcategories/`, `importer/subcategory_rules.py` | Subcategories: what goes where, hand-checked questions, the whole-bank sorter, the Claude sorter (see Question banks) |
 | `data/pronunciations.csv` | Respellings for hard terms (unused while respellings are off) |
 | `data/changelog.json` | Changelog entries |
 | `importer/` | Packet readers and bank tools (see Importing); `visual_bonuses.py` finds visual bonus pictures; `sbreader.py` turns a sbreader.org set's JSON into bank rows, `isobowl.py` an isobowl.com tournament's |
@@ -132,14 +133,21 @@ in, and a note on the unused Google Sheet / AI importer parts. Keep it in step w
   only comes up when ticked), the Energy subject and the one-subject tournaments (NCB...).
 - Multiple choice: options in `w`..`z`, answer `W) TEXT`. `mcKey` (`js/questions.js`) splits it; a dash after the letter
   is a minus sign when the option starts with one ("Z) -2"; it used to be eaten as a separator, report #40, ~90 answers).
-- `subcategory` (Genetics & Molecular Biology, Optics, Calculus...): packets don't print it, so
-  `importer/tag_subcategories.py BANK [--all] --write` works it out (keyword seeds from
-  `importer/subcategory_rules.py`, then a TF-IDF + logistic regression model per subject trained
-  on the seeds; needs scikit-learn). Spot checks put it at roughly 85-95% right for SB, less for
-  OSB. By default it only fills empty rows, so hand fixes in the CSV stay; `merge_into_bank.py`
-  runs it on new rows. For a big import run one process per subject at once (whole-bank runs are slow). General Science, OSB Geography and Theme have none. The list and display
-  order live in `SUBCATEGORY_ORDER` (`js/questions.js`); keep it in step with the rules file
-  (a test checks every subcategory in the banks is listed).
+- `subcategory` (Genetics & Molecular Biology, Optics, Calculus...): packets don't print it. Sorted again on 2027-01-01 (owner:
+  "improve the subcategory categorization ... looking at what categories the questions actually use") with a new list, drawn from
+  reading ~2,800 questions; `importer/subcategories/README.md` says what goes where. On 781 random hand-checked questions: 88% right
+  before, 93% now (SB; OSB 90 → 95%), Computer Science and Chemistry the weakest (~90%).
+  - **New questions**: `importer/tag_subcategories.py BANK --write` (run by `merge_into_bank.py`, apply_edits, visual_bonuses; needs
+    scikit-learn) learns from the bank's stored subcategories and fills only empty rows, so hand fixes stay; ~94% right SB, ~86% OSB.
+  - **Then Claude**, like the difficulty ratings (owner, 2027-01-01): `node importer/subcategories/sort_cc.mjs --set "NAME"`, then
+    `tag_subcategories.py BANK --claude --write`. It needs a signed-in Claude Code (the owner's computer, not the cloud container).
+    Without `--set` it does `unsure.txt`, the ~9,600 questions the sorter was least sure of (tournament ones first); not run yet.
+    Try `--sample` first: it should beat 93%.
+  - **A wrong one** (report, screenshot): fix the cell in the bank and add the question to `importer/subcategories/checked.csv`.
+  - The names live in `SUBCATEGORY_ORDER` (`js/questions.js`) and `NAMES` (`importer/subcategory_rules.py`); tests keep them in step
+    with each other and the banks. Renaming or splitting one needs an entry in `RENAMED` / `SPLIT` and a higher `SUBCATS_V`, so
+    players' saved picks carry over (`currentSubcats`). `resort.py` sorts whole banks again, for when the list changes; rerun
+    `--claude --write` after it. General Science, OSB Geography and Theme have none.
 - Math in LaTeX inside `$...$` (`$x^{2}$`, `$\text{CH}_{4}$`, `$\sqrt[3]{2}$`). A literal dollar sign is
   `\$` ("costs \$5"); a bare `$` pair would turn the text between into math. Math written right
   against a word ("N$_{2}$", "[A]$^{2}$") is shown attached to it (the `glue` token flag in `js/text.js`).
@@ -327,7 +335,7 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   `v2/api-v5/cc-opus/player-reports-<date>.txt` (`id rating`), then `batch_api.mjs export`; it counts as an Opus rating
   (0.75 of the number), so later exports keep it. Close as not changed when the bank's similar questions agree with the
   number (2026-11-30: hysteresis toss-ups all rate ~1.2–1.6).
-- **New imports have no stored rating** and show NR. Rate them with `rate_cc.mjs --model haiku`, then `--model sonnet` (both on
+- **New imports have no stored rating** and show NR (have Claude sort their subcategories in the same go, see Question banks). Rate them with `rate_cc.mjs --model haiku`, then `--model sonnet` (both on
   the owner's subscription), then `batch_api.mjs export` (v4 above; the API route `batch_api.mjs rate --all` also works). Never with
   parallel Claude Code raters again (owner: that used up a week's usage for 16% of the bank).
 - Old fallback model (the site stopped using it 2026-12-23; importer tools and tests only): `js/difficulty.js` features (`FEATURES`, `featuresOf`): niche = words rare in everyday English
@@ -377,7 +385,8 @@ CPU and 20 Mbps: ready 7.1 → 3.8 s, page frozen 11.6 → 1.1 s in all (longest
 
 `filters.subcats` holds picked `"Subject|Subcategory"` keys (`subcatKey`). A subject with
 subcategories picked gives only those (ticked or not); other ticked subjects stay whole; nothing
-picked means everything (`subjectAllowed` in `js/questions.js`). Settings shows them in a
+picked means everything (`subjectAllowed` in `js/questions.js`). `filters.subcatsV` is the list version they were saved
+with (`SUBCATS_V`; `fill` in `js/settings.js` updates old picks). Settings shows them in a
 collapsible group under Subjects; rooms carry them in the host's settings; the Questions page
 has a Subcategory dropdown.
 
@@ -965,7 +974,7 @@ then Save. Also reachable from the Question tab's Edit button and the Review tab
   tools, or ask the owner to attach them. Zips usually hold an inner folder of the same name.
 - Tools: `packet_reader.py` (PDF/DOCX/TXT/IBP), `xlsx_reader.py`, `osb_reader.py`,
   `merge_into_bank.py` (dedupe, SA→MC, cleanup, LaTeX fixes, IDs, subcategories), `check_answers.mjs`, `ids.mjs`,
-  `tag_subcategories.py`, `fix_latex.py`.
+  `tag_subcategories.py`, `subcategories/sort_cc.mjs` (subcategories by Claude, run with the difficulty ratings), `fix_latex.py`.
   `pip install --break-system-packages pdfplumber python-docx wordfreq openpyxl scikit-learn`.
 - Owner decisions: **no OCR'd scans** read as they are (LOST2 was removed for that). LOST2 came back on 2026-12-04 at the
   owner's ask, OCR'd with `ocr_scan.py` and then every page proofread by hand against the scan (`importer/lost2/`: the

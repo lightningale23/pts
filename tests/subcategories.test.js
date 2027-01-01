@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { QuestionSource, normalizeRow, matchesFilters, facets, parseQuestions, SUBCATEGORY_ORDER, subcatKey } from '../js/questions.js';
+import { QuestionSource, normalizeRow, matchesFilters, facets, parseQuestions, SUBCATEGORY_ORDER, SUBCATEGORY_SHORT, SUBCATS_V, currentSubcats, subcatKey } from '../js/questions.js';
 
 const rows = [];
 const add = (subject, subcategory, n, type = 'TOSS-UP') => {
@@ -67,5 +67,35 @@ test('every subcategory in the banks is in SUBCATEGORY_ORDER', () => {
     for (const [subject, list] of facets(qs).subcats) {
       for (const [name] of list) assert.ok(SUBCATEGORY_ORDER[subject]?.includes(name), `${file}: ${subject} / ${name}`);
     }
+  }
+});
+
+test('picks saved before the 2027 list become what the old names covered', () => {
+  assert.deepEqual(currentSubcats(['Physics|Mechanics', 'Physics|Optics']),
+    ['Physics|Motion & Forces', 'Physics|Energy & Momentum', 'Physics|Rotation', 'Physics|Optics']);
+  assert.deepEqual(currentSubcats(['Mathematics|Algebra']), ['Mathematics|Algebra', 'Mathematics|Sequences & Series']);
+  // Picked from the new list: Algebra means just Algebra.
+  assert.deepEqual(currentSubcats(['Mathematics|Algebra'], SUBCATS_V), ['Mathematics|Algebra']);
+  assert.deepEqual(currentSubcats(undefined), []);
+});
+
+test('settings are moved to the new names once', async () => {
+  const { fill, DEFAULTS } = await import('../js/settings.js');
+  const first = fill({ filters: { subcats: ['Mathematics|Algebra', 'Earth and Space|Solar System'] } }, DEFAULTS);
+  assert.deepEqual(first.filters.subcats, ['Mathematics|Algebra', 'Mathematics|Sequences & Series', 'Earth and Space|Solar System & Planets']);
+  first.filters.subcats = ['Mathematics|Algebra'];
+  assert.deepEqual(fill(JSON.parse(JSON.stringify(first)), DEFAULTS).filters.subcats, ['Mathematics|Algebra']);
+});
+
+test('the names moved to, the short names and the importer\'s list are all on the site\'s list', () => {
+  const on = new Set(Object.values(SUBCATEGORY_ORDER).flat());
+  for (const name of Object.keys(SUBCATEGORY_SHORT)) assert.ok(on.has(name), name);
+  const src = readFileSync(new URL('../js/questions.js', import.meta.url), 'utf8');
+  for (const [, subject, list] of src.slice(src.indexOf('const RENAMED'), src.indexOf('export const SUBCATS_V')).matchAll(/'([^'|]+)\|[^']+': \[([^\]]+)\]/g)) {
+    for (const [, name] of list.matchAll(/'([^']+)'/g)) assert.ok(SUBCATEGORY_ORDER[subject].includes(name), `${subject} / ${name}`);
+  }
+  const py = readFileSync(new URL('../importer/subcategory_rules.py', import.meta.url), 'utf8');
+  for (const [, subject, list] of py.matchAll(/'([^']+)': \[([^\]]+)\]/g)) {
+    for (const [, name] of list.matchAll(/'([^']+)'/g)) assert.ok(SUBCATEGORY_ORDER[subject].includes(name), `${subject} / ${name}`);
   }
 });

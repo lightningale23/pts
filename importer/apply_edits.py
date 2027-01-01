@@ -133,7 +133,7 @@ def main(argv=None):
             import tag_subcategories as ts
             for comp, items in retag.items():
                 base = bank(MAIN[comp])[0]
-                labels, _ = ts.tag(base + items, ts.RULES[comp])
+                labels = ts.tag(base + items, comp)
                 for i, r in enumerate(items):
                     r['subcategory'] = labels.get(len(base) + i, '')
         except Exception as ex:   # noqa: BLE001

@@ -132,6 +132,8 @@ Columns: `id,set,year,level,round,num,type,subject,format,question,w,x,y,z,answe
 - **Reports:** the Report button opens a GitHub issue labeled `question-report` through the presence
   Worker; dev.html → Reports lists them.
 - **sbreader.org:** `importer/sbreader.py` turns a set from its JSON files into bank rows.
+- **Subcategories:** filled in on import from similar questions in the bank; `importer/subcategories/sort_cc.mjs`
+  has Claude sort them (`importer/subcategories/README.md` says what goes where).
 - **Difficulty:** new questions show NR until rated with `importer/difficulty/v2/rate_cc.mjs`
   (Claude Code) and `batch_api.mjs export`.
 

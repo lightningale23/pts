@@ -19,7 +19,7 @@ I added new Science Bowl packets to my packet folder. Import them into my practi
 - math in LaTeX between `$...$`; superscripts and subscripts as `$x^{2}$`, `$CH_{4}$`
 - `accept` / `reject`: alternates separated by `;`. A `|` also separates alternates, so never put absolute-value bars in those fields (write `ln sec x + C`).
 - `notes`: writer tags (`writer: AB`) and anything else that isn't the answer
-- `subcategory` (Genetics & Molecular Biology, Optics, Calculus...): filled in by `merge_into_bank.py` from the question text; leave it empty in reader output
+- `subcategory` (Genetics & Molecular Biology, Optics, Calculus...): filled in by `merge_into_bank.py` from the question text; leave it empty in reader output. What goes where: `importer/subcategories/README.md`
 - Never change existing rows or their `id`s: players' stats and saved questions point at them.
 
 **Set names.** Short, tournament plus year, like the existing ones: `MIT 2025`, `Texas 2026`, `LOST3 2026`, `CLASH MS 2026`. Round labels stay as printed (`RR1`, `DE4`, `Round 7`, `Finals 1`). A shared or mixed folder (a roundshare, a scrimmage of other schools' rounds) is one set with rounds named by source (`Amador Valley R1`, `NCSSM R8`). If you can't identify a tournament, pick a plain name, import it, and tell me so I can rename it. When I've named a set before (`Pokahu 2024`), keep that name.
@@ -51,7 +51,8 @@ I added new Science Bowl packets to my packet folder. Import them into my practi
 6. Write the real bank, run `npm test`, serve the site (`python3 -m http.server`), and look at the new sets in the Questions tab.
 7. Run `python importer/review_queue.py --sb ROOT --only "FOLDER"` (or `--osb`) for each new folder so the questions left out show up on dev.html's Review tab with screenshots. Then `python importer/visual_bonuses.py --sb ROOT --only "FOLDER"`: it adds the folder's visual bonuses to `data/visual-bonuses.csv` with their pictures (from the packet, or from a slide deck in the folder) and takes them out of the review queue. Open the `visual-report.html` it writes and check each picture belongs to its question.
 8. Add a line for each new set in `js/sets.js` (packet link, the tournament's number and the year it was held; see CLAUDE.md, Set names and packet links). Update `importer/IMPORTED.md` and `data/changelog.json`, commit (list the sets in the message, plus the `Changelog:` line), and push to `main`.
-9. Report:
+9. Where Claude Code is signed in: rate the new questions' difficulty (CLAUDE.md, Difficulty), and have Claude check their subcategories: `node importer/subcategories/sort_cc.mjs --set "NAME;NAME"`, then `python importer/tag_subcategories.py data/questions.csv --claude --write` (and `data/visual-bonuses.csv` if it got new ones). Commit and push.
+10. Report:
    - a table per set: questions added, rounds
    - packets or questions skipped or dropped, and why
    - set names you guessed

@@ -769,7 +769,7 @@ def main(argv=None):
         try:   # subcategories, learned from the whole bank (this file alone is too small to learn from)
             import tag_subcategories as ts
             bank_rows = read_csv(rq.BANKS[comp][0])
-            labels, _ = ts.tag(bank_rows + plain, ts.RULES[comp])
+            labels = ts.tag(bank_rows + plain, comp)
             for i, r in enumerate(plain):
                 r['subcategory'] = r['subcategory'] or labels.get(len(bank_rows) + i, '')
             write_csv(out, plain)

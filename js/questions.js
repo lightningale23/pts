@@ -40,26 +40,28 @@ export const SUBJECT_SHORT = {
   Geography: 'Geography', Theme: 'Theme',
 };
 
-// Subcategories (the bank's `subcategory` column, filled in by importer/tag_subcategories.py),
+// Subcategories (the bank's `subcategory` column; importer/subcategories/README.md says what goes where),
 // in the order the site lists them. Science Bowl and Ocean Science Bowl share subject names
 // (Biology, Chemistry) but not subcategories; each bank only has its own.
 export const SUBCATEGORY_ORDER = {
-  Biology: ['Cell Biology & Biochemistry', 'Genetics & Molecular Biology', 'Anatomy & Physiology', 'Botany', 'Zoology',
-    'Microbiology', 'Ecology', 'Evolution & Classification',
+  Biology: ['Cell Biology', 'Biochemistry', 'Genetics & Molecular Biology', 'Anatomy & Physiology', 'Nervous System & Senses',
+    'Immunology', 'Microbiology', 'Botany', 'Zoology', 'Ecology', 'Evolution & Classification',
     'Fish & Sharks', 'Mammals, Reptiles & Birds', 'Invertebrates', 'Plankton, Algae & Microbes', 'Ecology & Habitats'],
-  Chemistry: ['Atomic Structure & Periodicity', 'Bonding & Molecular Structure', 'Organic Chemistry', 'Thermochemistry',
-    'Kinetics & Equilibrium', 'Acids & Bases', 'Electrochemistry', 'Gases, Solutions & Phases', 'Stoichiometry & Reactions',
-    'Lab & Analytical Chemistry',
+  Chemistry: ['Atomic Structure & Periodicity', 'Nuclear Chemistry', 'Bonding & Molecular Structure', 'Elements & Inorganic Chemistry',
+    'Organic Chemistry', 'Stoichiometry & Reactions', 'Gases, Solutions & Phases', 'Thermochemistry', 'Kinetics & Equilibrium',
+    'Acids & Bases', 'Electrochemistry', 'Lab & Analytical Chemistry',
     'Seawater Composition', 'Gases, Carbon & Acidification', 'Nutrients & Cycles', 'Pollution & Contaminants'],
-  Physics: ['Mechanics', 'Fluids', 'Thermodynamics', 'Waves & Sound', 'Optics', 'Electricity & Magnetism', 'Modern Physics'],
-  Mathematics: ['Algebra', 'Geometry', 'Trigonometry', 'Calculus', 'Probability & Statistics', 'Number Theory',
-    'Linear Algebra & Vectors'],
-  'Earth and Space': ['Astronomy', 'Solar System', 'Rocks & Minerals', 'Plate Tectonics & Earth Interior',
-    'Earth History & Fossils', 'Weather & Climate', 'Oceans & Water'],
+  Physics: ['Motion & Forces', 'Energy & Momentum', 'Rotation', 'Fluids', 'Thermodynamics', 'Waves, Sound & Oscillations', 'Optics',
+    'Electricity & Magnetism', 'Circuits & Electronics', 'Quantum & Relativity', 'Nuclear & Particle Physics'],
+  Mathematics: ['Algebra', 'Sequences & Series', 'Geometry', 'Trigonometry', 'Calculus', 'Counting & Combinatorics',
+    'Probability & Statistics', 'Number Theory', 'Linear Algebra & Vectors', 'Logic & Higher Math'],
+  'Earth and Space': ['Stars & Nebulae', 'Galaxies & Cosmology', 'Solar System & Planets', 'Observing & Space Exploration',
+    'Rocks & Minerals', 'Landforms & Surface Processes', 'Tectonics, Volcanoes & Earthquakes', 'Earth History & Fossils',
+    'Weather & Climate', 'Oceans'],
   Energy: ['Energy Sources & Grid', 'Nuclear & Particle Physics', 'Materials & Batteries', 'Biology', 'Chemistry', 'Physics',
-    'Computing & AI', 'Earth & Environment'],
-  'Computer Science': ['Algorithms & Data Structures', 'AI & Machine Learning', 'Hardware & Systems',
-    'Programming, Theory & Security'],
+    'Computing & AI', 'Earth, Space & Environment', 'Mathematics'],
+  'Computer Science': ['Algorithms & Theory', 'AI & Machine Learning', 'Hardware & Systems', 'Programming & Software',
+    'Networks & Security'],
   Geology: ['Plate Tectonics & Seafloor', 'Marine Sediments', 'Coasts & Shorelines', 'Rocks, Minerals & Earth History'],
   'Physical Oceanography': ['Waves & Tides', 'Currents & Circulation', 'Atmosphere & Climate', 'Seawater Properties, Light & Ice'],
   Technology: ['Ships, Submersibles & Vehicles', 'Instruments & Sensors', 'Satellites & Remote Sensing', 'Energy & Engineering'],
@@ -68,14 +70,18 @@ export const SUBCATEGORY_ORDER = {
 
 // Shorter labels for the settings chips (the full name is the chip's tooltip).
 export const SUBCATEGORY_SHORT = {
-  'Cell Biology & Biochemistry': 'Cell & Biochem', 'Genetics & Molecular Biology': 'Genetics & Molecular',
+  'Genetics & Molecular Biology': 'Genetics & Molecular',
   'Anatomy & Physiology': 'Anatomy & Phys', 'Evolution & Classification': 'Evolution & Taxonomy',
   'Atomic Structure & Periodicity': 'Atomic & Periodic', 'Bonding & Molecular Structure': 'Bonding & Structure',
   'Organic Chemistry': 'Organic', 'Gases, Solutions & Phases': 'Gases & Solutions', 'Stoichiometry & Reactions': 'Stoichiometry',
   'Lab & Analytical Chemistry': 'Lab & Analytical', 'Electricity & Magnetism': 'E&M', 'Probability & Statistics': 'Prob & Stats',
-  'Linear Algebra & Vectors': 'Linear Algebra', 'Plate Tectonics & Earth Interior': 'Tectonics & Interior',
+  'Linear Algebra & Vectors': 'Linear Algebra', 'Counting & Combinatorics': 'Counting', 'Logic & Higher Math': 'Logic & Higher',
+  'Nervous System & Senses': 'Nerves & Senses', 'Elements & Inorganic Chemistry': 'Elements & Inorganic',
+  'Waves, Sound & Oscillations': 'Waves & Sound', 'Circuits & Electronics': 'Circuits', 'Solar System & Planets': 'Solar System',
+  'Observing & Space Exploration': 'Observing & Space', 'Landforms & Surface Processes': 'Landforms & Surface',
+  'Tectonics, Volcanoes & Earthquakes': 'Tectonics & Quakes', 'Earth, Space & Environment': 'Earth & Space',
   'Earth History & Fossils': 'Earth History', 'Nuclear & Particle Physics': 'Nuclear & Particle',
-  'Algorithms & Data Structures': 'Algorithms', 'Programming, Theory & Security': 'Programming & Theory',
+  'Algorithms & Theory': 'Algorithms', 'Programming & Software': 'Programming',
   'Mammals, Reptiles & Birds': 'Mammals, Reptiles, Birds', 'Plankton, Algae & Microbes': 'Plankton & Algae',
   'Gases, Carbon & Acidification': 'Gases & Carbon', 'Pollution & Contaminants': 'Pollution',
   'Plate Tectonics & Seafloor': 'Tectonics & Seafloor', 'Rocks, Minerals & Earth History': 'Rocks & History',
@@ -85,6 +91,42 @@ export const SUBCATEGORY_SHORT = {
 
 // A picked subcategory is stored in the filters as "Subject|Subcategory".
 export const subcatKey = (subject, subcat) => `${subject}|${subcat}`;
+
+// 2027-01-01: the Science Bowl list was redrawn. Picks saved with the old names become what those names covered.
+// RENAMED are names that are gone; SPLIT kept their name but gave some of their questions to a new subcategory.
+const RENAMED = {
+  'Biology|Cell Biology & Biochemistry': ['Cell Biology', 'Biochemistry'],
+  'Physics|Mechanics': ['Motion & Forces', 'Energy & Momentum', 'Rotation'],
+  'Physics|Waves & Sound': ['Waves, Sound & Oscillations'],
+  'Physics|Modern Physics': ['Quantum & Relativity', 'Nuclear & Particle Physics'],
+  'Earth and Space|Astronomy': ['Stars & Nebulae', 'Galaxies & Cosmology', 'Observing & Space Exploration'],
+  'Earth and Space|Solar System': ['Solar System & Planets'],
+  'Earth and Space|Plate Tectonics & Earth Interior': ['Tectonics, Volcanoes & Earthquakes'],
+  'Earth and Space|Oceans & Water': ['Oceans'],
+  'Energy|Earth & Environment': ['Earth, Space & Environment'],
+  'Computer Science|Algorithms & Data Structures': ['Algorithms & Theory'],
+  'Computer Science|Programming, Theory & Security': ['Programming & Software', 'Networks & Security'],
+};
+const SPLIT = {
+  'Biology|Anatomy & Physiology': ['Nervous System & Senses', 'Immunology'],
+  'Chemistry|Atomic Structure & Periodicity': ['Nuclear Chemistry'],
+  'Chemistry|Bonding & Molecular Structure': ['Elements & Inorganic Chemistry'],
+  'Physics|Electricity & Magnetism': ['Circuits & Electronics'],
+  'Mathematics|Algebra': ['Sequences & Series'],
+  'Mathematics|Probability & Statistics': ['Counting & Combinatorics'],
+  'Earth and Space|Rocks & Minerals': ['Landforms & Surface Processes'],
+};
+export const SUBCATS_V = 2;
+// `v`: the list version the picks were saved with (filters.subcatsV; missing = before the change).
+export function currentSubcats(keys, v) {
+  const out = new Set();
+  for (const k of keys || []) {
+    const subject = k.slice(0, k.indexOf('|'));
+    if (!RENAMED[k]) out.add(k);
+    for (const name of RENAMED[k] || (v >= SUBCATS_V ? [] : SPLIT[k]) || []) out.add(subcatKey(subject, name));
+  }
+  return [...out];
+}
 
 export function normalizeSubject(s) {
   const k = (s || '').trim().toLowerCase();
