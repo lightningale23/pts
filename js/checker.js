@@ -281,14 +281,37 @@ function numbersMatch(g, a) {
 // mitosis vs meiosis, ionic vs ionization): then it's a different answer.
 // setVocabulary takes the texts, or a function returning them; the word list is built the
 // first time it's needed (or ahead of time with buildVocabulary), so loading stays fast.
-let VOCAB = null, VOCAB_SRC = null;
-export function setVocabulary(texts) { VOCAB = null; VOCAB_SRC = texts; }
-export function buildVocabulary() {
-  if (VOCAB || !VOCAB_SRC) return VOCAB;
-  const texts = typeof VOCAB_SRC === 'function' ? VOCAB_SRC() : VOCAB_SRC;
-  VOCAB = new Set();
-  for (const t of texts) for (const w of normalize(t).split(' ')) if (w.length >= 5 && /^[a-z]+$/.test(w)) VOCAB.add(stemWord(w));
+// buildVocabulary(more) stops when more() says time is up and returns null; call it again to go on.
+let VOCAB = null, TEXTS = null, SEEN = null, ADDED = [];
+export function setVocabulary(texts) { VOCAB = null; TEXTS = texts; SEEN = null; ADDED = []; }
+export function buildVocabulary(more = null) {
+  if (!TEXTS) return VOCAB;
+  if (!VOCAB) {
+    VOCAB = new Set(ADDED);
+    SEEN = new Set();
+    TEXTS = (typeof TEXTS === 'function' ? TEXTS() : TEXTS)[Symbol.iterator]();
+  }
+  let n = 0;
+  for (let r = TEXTS.next(); !r.done; r = TEXTS.next()) {
+    addWords(r.value);
+    if (more && !(++n % 200) && !more()) return null;
+  }
+  TEXTS = SEEN = null;
   return VOCAB;
+}
+// Words already in the vocabulary's form (data/extra-words.txt).
+export function addVocabulary(words) {
+  if (VOCAB) for (const w of words) VOCAB.add(w); else ADDED.push(...words);
+}
+// Most texts are plain: normalize() would only lower-case them and turn their punctuation into spaces.
+const PLAIN = /^[A-Za-z0-9 \n.,;:()'"?!/%&[\]-]*$/;
+function addWords(t) {
+  if (!t) return;
+  for (const w of PLAIN.test(t) ? t.toLowerCase().split(/[^a-z0-9.\-/%]+/) : normalize(t).split(' ')) {
+    if (w.length < 5 || SEEN.has(w)) continue;
+    SEEN.add(w);
+    if (/^[a-z]+$/.test(w)) VOCAB.add(stemWord(w));
+  }
 }
 const digitsOf = t => (String(t).match(/\d+(?:\.\d+)?/g) || []).join(' ');
 // Minus signs (not hyphens inside words): "ln x" is not a typo of "-ln x".

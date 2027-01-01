@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { normalizeRow, matchesFilters, parseQuestions, QuestionSource, loadPractice, loadQuestions } from '../js/questions.js';
+import { normalizeRow, matchesFilters, parseQuestions, QuestionSource, loadExtras, loadQuestions } from '../js/questions.js';
 import { DEFAULTS, EXTRA_SETS, fill } from '../js/settings.js';
 import { CONFIG } from '../js/config.js';
 
@@ -73,9 +73,21 @@ test('the practice file holds every "Practice: " set and nothing else', async ()
   for (const q of [...bankFiles, ...practiceFiles, 'data/osb-questions.csv'].flatMap(read)) { assert.ok(!ids.has(q.id), `${q.id} twice`); ids.add(q.id); }
 });
 
-test('loadPractice marks its questions and skips ones the bank has', async t => {
+test('loadExtras marks its questions and skips ones the bank has', async t => {
   const csv = 'id,set,round,num,type,subject,question,answer\na1,Practice: Y,1,1,TOSS-UP,Physics,One?,X\nb2,Practice: Y,1,2,TOSS-UP,Physics,Two?,X\n';
   t.mock.method(globalThis, 'fetch', async () => new Response(csv));
-  const qs = await loadPractice({ practiceFiles: ['p.csv'] }, { known: new Set(['a1']) });
-  assert.deepEqual(qs.map(q => [q.id, q.practice]), [['b2', true]]);
+  const qs = await loadExtras({ practiceFiles: ['p.csv'] }, { known: new Set(['a1']) });
+  assert.deepEqual(qs.map(q => [q.id, q.practice, q.doe]), [['b2', true, undefined]]);
+  const doe = await loadExtras({ doeFiles: ['d.csv'], hiddenIds: ['a1'] });
+  assert.deepEqual(doe.map(q => [q.id, q.practice, q.doe]), [['b2', undefined, true]]);
+});
+
+// Those banks' words, for the answer checker while they aren't loaded. A few missing after an edit is fine.
+test('data/extra-words.txt has the words of the banks that load on demand', async () => {
+  const { extraWords } = await import('../importer/extra_words.mjs');
+  const { setVocabulary } = await import('../js/checker.js');
+  const have = new Set(readFileSync(new URL('../data/extra-words.txt', import.meta.url), 'utf8').split('\n'));
+  const want = extraWords(), missing = want.filter(w => !have.has(w));
+  setVocabulary([]);
+  assert.ok(missing.length < want.length / 100, `${missing.length} missing (run node importer/extra_words.mjs): ${missing.slice(0, 9)}`);
 });

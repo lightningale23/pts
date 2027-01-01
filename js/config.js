@@ -28,11 +28,13 @@ export const CONFIG = {
     // data/visual-bonuses.csv: questions with a picture (column `image`), from importer/visual_bonuses.py
     // secretFiles: joke and philosophy questions, fetched only after the Konami code on the Help page (js/app.js).
     // data/doe-questions.csv: the Department of Energy's own sample and regional rounds (no difficulty ratings yet);
-    // loaded with the bank, but left out of games unless Settings → Questions → "Department of Energy questions" is on.
-    // practiceFiles: big practice question banks. They load after the rest and show on the Questions page;
+    // left out of games unless Settings → Questions → "Department of Energy questions" is on.
+    // practiceFiles: big practice question banks. These and the DOE rounds are fetched only when needed (ensureExtras in
+    // js/app.js): when turned on, on the Questions page, and for saved or played questions from them;
     // solo practice and rooms leave them out unless Settings → Questions → "Practice question banks" is on.
     sb: { name: 'Science Bowl', short: 'SB', bankFiles: ['data/questions.csv', 'data/doe-questions.csv', 'data/visual-bonuses.csv'],
       practiceFiles: ['data/practice-questions.csv'],
+      extraWords: 'data/extra-words.txt',   // for the answer checker; importer/extra_words.mjs
       secretFiles: ['data/secret-questions.csv'], useSheet: true },
     osb: {
       name: 'Ocean Science Bowl', short: 'OSB', bankFiles: ['data/osb-questions.csv'], useSheet: false,

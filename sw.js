@@ -22,7 +22,7 @@ const SHELL = [
 // Big files: fetched at install only if not cached yet (online visits keep them fresh).
 const DATA = [
   'data/questions.csv', 'data/doe-questions.csv', 'data/practice-questions.csv', 'data/visual-bonuses.csv', 'data/osb-questions.csv',
-  'data/sample-questions.csv', 'data/pronunciations.csv', 'data/changelog.json', 'data/difficulty.csv',
+  'data/sample-questions.csv', 'data/pronunciations.csv', 'data/changelog.json', 'data/difficulty.csv', 'data/extra-words.txt',
 ];
 // Stylesheets from CDNs; the fonts they use are cached with them.
 const CDN_CSS = [
@@ -128,21 +128,32 @@ const timeout = (p, ms) => new Promise((resolve, reject) => {
   p.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
 });
 
+// The server's file if it's newer than the saved copy, else null: it's asked with the copy's ETag and answers
+// 304 with no body when nothing changed. (no-store: this cache is the saved copy; the browser's own doesn't need
+// the 19 MB bank too, and with cache: 'no-cache' it was downloaded again whenever the browser had dropped its copy.)
+async function ifNewer(url, cached) {
+  const tag = cached?.headers.get('etag');
+  if (!tag) return fetch(url, { cache: 'no-cache' });
+  const res = await fetch(url, { cache: 'no-store', headers: { 'If-None-Match': tag } });
+  return res.status === 304 || (res.ok && res.headers.get('etag') === tag) ? null : res;
+}
+
 async function networkFirst(event, key) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(key, { ignoreSearch: true });
   if (cached && self.navigator && self.navigator.onLine === false) return cached;
   try {
     // With a saved copy, don't wait long for a bad connection (headers only; the body streams).
-    // no-cache: ask the server every time (a cheap 304 when unchanged), so the browser's own cache
-    // can't hand out an old script next to a new page right after an update.
-    const req = event.request.mode === 'navigate' ? event.request : new Request(event.request, { cache: 'no-cache' });
-    const res = await timeout(fetch(req), cached ? 6000 : 120000);
-    if (res.ok && event.request.method === 'GET') {
-      const copy = res.clone();
+    // Every file is checked with the server each time (a cheap 304 when unchanged), so the browser's own
+    // cache can't hand out an old script next to a new page right after an update.
+    const res = await timeout(event.request.mode === 'navigate' ? fetch(event.request) : ifNewer(key, cached), cached ? 6000 : 120000);
+    if (!res) return cached;
+    const tag = res.headers.get('etag');
+    if (res.ok && !(tag && cached?.headers.get('etag') === tag)) {
+      const copy = res.clone();   // only when it's kept: a copy nobody reads holds the whole file in memory
       event.waitUntil((async () => {
-        await put(cache, key, copy.clone(), cached);
-        if (key.endsWith('data/visual-bonuses.csv')) await cacheVisuals(cache, await copy.text());
+        await put(cache, key, copy, cached);
+        if (key.endsWith('data/visual-bonuses.csv')) await cacheVisuals(cache, await (await cache.match(key)).text());
       })());
     }
     return res;

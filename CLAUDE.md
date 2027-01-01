@@ -85,6 +85,7 @@ entry and once as a reworded commit line):
 | `data/osb-questions.csv` | Ocean Science Bowl bank (~2.7k) |
 | `data/secret-questions.csv` | Joke and philosophy questions, loaded only after the Konami code on Help (see Importing packets) |
 | `data/visual-bonuses.csv`, `data/visuals/` | SB visual bonuses (bank columns + `image`) and their pictures (`<id>.webp`); see Visual bonuses |
+| `data/extra-words.txt`, `importer/extra_words.mjs` | Answer-checker words from the DOE and practice banks (see Speed and memory) |
 | `data/pronunciations.csv` | Respellings for hard terms (unused while respellings are off) |
 | `data/changelog.json` | Changelog entries |
 | `importer/` | Packet readers and bank tools (see Importing); `visual_bonuses.py` finds visual bonus pictures; `sbreader.py` turns a sbreader.org set's JSON into bank rows, `isobowl.py` an isobowl.com tournament's |
@@ -208,8 +209,7 @@ doe/practice bank questions just yet, and make unrated questions just show it wi
   Years are blank where the packets print none.
 - **Practice banks** (`data/practice-questions.csv`, the competition's `practiceFiles`): `Practice: Mira Loma`, `Practice:
   scibowl.com`, `Practice: Stuyvesant Bank`, `Practice: ScibowlDB`; round = subject group, `num` counts within it, and a
-  toss-up and bonus share a number only when the source pairs them. `addPractice` (`js/app.js`) fetches the file after
-  the main bank is up (`loadPractice`), marks each question `practice`, and appends them. `matchesFilters` drops them
+  toss-up and bonus share a number only when the source pairs them. Each question is marked `practice` (`loadExtras`; see Speed and memory for when they're fetched). `matchesFilters` drops them
   unless `filters.practice` (Settings → Questions → **Practice question banks**, default off, solo and room host) or
   "Only my saved questions" (`extrasAllowed` in `js/questions.js`, both switches). While a switch is off, Settings lists
   facets without those questions (`playFacets` in `js/app.js`). Old settings that had one of their packets ticked get the
@@ -340,7 +340,7 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   (gemma3:12b failed validation: Spearman 0.35, mostly picks the first question). Unused: MODEL gives `ai` no weight,
   `usesAi()` is false, the CSV stays header-only. Experimental; see RUBRIC.md → AI signals.
 - `rateBank` applies the stored ratings after load (`applyStored`; averages are measured against the main bank, so they
-  don't move when the practice banks arrive); `applyRatings` fills
+  don't move when the DOE rounds and practice banks arrive); `applyRatings` fills
   the Set/Round dropdowns ("MIT 2025 (950) · 4.81"), the Settings Packets list (`.diff-slot`), the Questions/Saved
   pages, the summary line ("MIT 2025 4.81 · Round 3 5.02") and the practice header. Practice shows it only after
   the reveal (`#q-diff`, `showDifficulty`), like the set/round/# line (owner: hidden while reading; `.qsource.later`,
@@ -353,6 +353,25 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   rated, top = the bank's highest rating rounded up (min 10) and the top thumb there means no upper limit; thumbs
   can meet but not cross; the lower thumb is raised above the upper past the middle so both can be pulled apart at
   either end.
+
+## Speed and memory
+
+Owner, 2027-01-01: "optimize the entire site if possible to use less resources and run better". Measured on a 4x slowed
+CPU and 20 Mbps: ready 7.1 → 3.8 s, page frozen 11.6 → 1.1 s in all (longest 3.7 → 0.36 s), memory 83 → 46 MB. Keep it so:
+- **On demand** (`ensureExtras` / `addExtras` in `js/app.js`): the DOE file and the practice banks (45% of the questions) are fetched
+  only when their switch is on, the Questions page opens, or Saved / Stats / "Only my saved" has a question the bank lacks.
+  `res.extras` = `{doe, practice}`: null (not loaded), 'loading', or the count. `facets.offers` says which switches to show.
+  Anything new that looks up any question by ID must cope with them missing or add its case to `ensureExtras`.
+- **Bank reading** (`readRows` in `js/csv.js`): parsed in 10 ms slices while it downloads (`breathe` in `js/util.js`, not a timer: those
+  crawl in hidden tabs); rows with non-ASCII text are decoded on their own, else the whole bank is kept at 2 bytes a letter.
+  `shared` keeps one copy of each set / round / number.
+- **Checker vocabulary**: built in idle time (`whenIdle`, `buildVocabulary(more)`), with a fast path for plain text (it was half of all
+  startup work). `data/extra-words.txt` holds the words only the on-demand banks have, so rulings don't depend on what's
+  loaded; rerun `node importer/extra_words.mjs` after changing those banks (a test allows 1% missing).
+- **index.html** preloads the bank and lists every module as `modulepreload` (`tests/sw.test.js` checks the list against the imports);
+  font and KaTeX stylesheets are `media="print"` until loaded, so a slow CDN doesn't blank the page.
+- **Stats**: the parsed list is kept with its text, and a new result is appended to the text (`Stats.add`), not re-serialized.
+- No per-frame layout: animate `transform`, not `height`.
 
 ## Subcategory filters
 
@@ -592,7 +611,7 @@ on reload and in reports.
 Clicking a card's "Set, Round, #num" on the Questions page (`sourceLink`/`showInRound` in `js/app.js`) clears the
 filters, picks that set and round, and opens the page holding that question (outlined, `.focused`). **Sort by** (`#db-sort`,
 `sortQuestions` in `js/app.js`: packet order, easiest/hardest, newest/oldest set, set A–Z, subject; ties keep packet order).
-Packet order (`packetRank`, worked out once per bank) = sets as the bank lists them, each by `comparePacketOrder`
+Packet order (`packetOrder`, the bank sorted once; searches filter that list, so results need no sorting) = sets as the bank lists them, each by `comparePacketOrder`
 (`js/rounds.js`): rounds by `compareRounds` (stage, then RR / numbered / elimination with wildcards first / quarterfinals,
 semifinals, finals, championship, tiebreakers / other, then the label's numbers; a seeding round after the RR rounds),
 then number, toss-up before bonus, so visual bonuses sit in their place. The Round dropdown (`setRounds`) and practice's
@@ -1011,9 +1030,9 @@ site work with no internet after one online visit; that's how the iPhone/iPad ho
 offline (Help → Without internet). Install caches `SHELL` (page, css, every js module, icons), `DATA`
 (the banks, ~36 MB raw, ~11 MB over the wire, only if not cached yet), KaTeX and Google Fonts CSS with their woff2 files, and
 every picture named in `data/visual-bonuses.csv` (~12 MB). Own files are network first (6 s timeout
-when a copy exists; non-navigation requests use `cache: 'no-cache'` so the browser's HTTP cache, 10 min on GitHub Pages,
-can't mix an old script with a new page), so online visits get the latest site and questions and refresh the cache (an
-unchanged ETag skips the rewrite); CDN files are cache first; rooms, presence, reports and GitHub
+when a copy exists): `ifNewer` asks with the saved copy's ETag (`If-None-Match`, `cache: 'no-store'`) and a 304 means use the
+copy, so an unchanged 19 MB bank is never downloaded again and an old script can't mix with a new page; only a file that
+changed is cloned and saved. The worker is registered once the questions are in, so a first visit isn't slowed by it; CDN files are cache first; rooms, presence, reports and GitHub
 aren't touched. **A new module in `js/` must be added to `SHELL`** (`tests/sw.test.js` checks the
 import graph, the bank files and index.html's CDN URLs). `CACHE` (`pts-offline-v1`) changes only if
 the cache layout does. Home-screen apps on iOS keep their own storage, separate from Safari's.

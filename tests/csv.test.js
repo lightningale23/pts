@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCSV, csvToObjects } from '../js/csv.js';
+import { parseCSV, csvToObjects, readRows } from '../js/csv.js';
 import { parseQuestions } from '../js/questions.js';
 
 test('quoted fields, escaped quotes, commas and newlines inside quotes', () => {
@@ -33,4 +33,16 @@ test('different questions whose derived IDs collide are both kept', () => {
   const qs = parseQuestions(csv);
   assert.equal(qs.length, 2, 'exact duplicate dropped, different question kept');
   assert.notEqual(qs[0].id, qs[1].id);
+});
+
+test('a bank read piece by piece as it downloads gives the same rows, cut only between rows', async () => {
+  const csv = '\ufeffid,question\r\n1,"Two\nlines, a ""quote"" and θ"\r\n2,plain\n3,−5 °C\n4,"last, no newline é"';
+  const bytes = new TextEncoder().encode(csv);
+  for (const size of [1, 2, 3, 7, 1000]) {
+    const pieces = [];
+    const body = new ReadableStream({ start(c) { for (let i = 0; i < bytes.length; i += size) c.enqueue(bytes.slice(i, i + size)); c.close(); } });
+    await readRows(new Response(body), t => pieces.push(t));
+    assert.equal(pieces.join(''), csv);
+    assert.deepEqual(pieces.flatMap(parseCSV), parseCSV(csv), `in pieces of ${size}`);
+  }
 });

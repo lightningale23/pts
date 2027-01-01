@@ -1,4 +1,4 @@
-import { csvToObjects } from './csv.js';
+import { scanCSV, readRows } from './csv.js';
 import { hash, shuffle, store } from './util.js';
 import { yearHeld, compareSets } from './sets.js';
 import { assignStages, STAGES, compareRounds, comparePacketOrder } from './rounds.js';
@@ -93,6 +93,10 @@ export function normalizeSubject(s) {
   return k.replace(/\b\w/g, c => c.toUpperCase());
 }
 
+// One copy of each packet name, round, number..., however many questions have it.
+const names = new Map();
+const shared = s => { const x = names.get(s); if (x !== undefined) return x; names.set(s, s); return s; };
+
 const pick = (o, ...keys) => { for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; return ''; };
 
 // Turn a raw sheet row into a normalized question object (or null if unusable).
@@ -122,14 +126,14 @@ export function normalizeRow(r) {
   const isMC = fmtRaw ? /mult|mc|choice/.test(fmtRaw) : choices.some(Boolean);
 
   const q = {
-    set: pick(r, 'set', 'source', 'packet', 'tournament'),
-    year: pick(r, 'year'),
+    set: shared(pick(r, 'set', 'source', 'packet', 'tournament')),
+    year: shared(pick(r, 'year')),
     level: (pick(r, 'level', 'division') || '').toUpperCase().startsWith('M') ? 'MS' : (pick(r, 'level', 'division') ? 'HS' : ''),
-    round: pick(r, 'round'),
-    num: pick(r, 'num', 'number', 'question number', '#'),
+    round: shared(pick(r, 'round')),
+    num: shared(pick(r, 'num', 'number', 'question number', '#')),
     type,
     subject: normalizeSubject(pick(r, 'subject', 'category')),
-    subcat: pick(r, 'subcategory', 'subcat', 'topic'),
+    subcat: shared(pick(r, 'subcategory', 'subcat', 'topic')),
     format: isMC ? 'mc' : 'sa',
     question,
     choices: isMC ? choices : null,
@@ -159,24 +163,33 @@ export function normalizeRow(r) {
   return q;
 }
 
-export function parseQuestions(csvText) {
-  const seen = new Map();
-  const out = [];
-  for (const r of csvToObjects(csvText)) {
-    const q = normalizeRow(r);
-    if (!q) continue;
+// A bank's questions from its CSV, given as text in one piece or several (whole rows each).
+class Bank {
+  constructor() { this.seen = new Map(); this.questions = []; this.headers = null; this.row = {}; }
+  add(csvText) { scanCSV(csvText, fields => this.addRow(fields)); }
+  addRow(fields) {
+    const { headers, row, seen } = this;
+    if (!headers) { this.headers = fields.map(h => h.trim().toLowerCase()); return; }
+    for (let k = 0; k < headers.length; k++) if (headers[k]) { const v = fields[k]; row[headers[k]] = v ? v.trim() : ''; }
+    const q = normalizeRow(row);
+    if (!q) return;
     const prev = seen.get(q.id);
     if (prev) {
-      if (prev.question === q.question && prev.answer === q.answer) continue; // the same question twice
+      if (prev.question === q.question && prev.answer === q.answer) return; // the same question twice
       // Two different questions whose derived IDs collide (likely somewhere in a bank of
       // tens of thousands): keep both, giving the second a longer ID.
       q.id = `${q.id}-${hash([q.question, q.answer, q.round, q.num].join('|'))}`;
-      if (seen.has(q.id)) continue;
+      if (seen.has(q.id)) return;
     }
     seen.set(q.id, q);
-    out.push(q);
+    this.questions.push(q);
   }
-  return out;
+}
+
+export function parseQuestions(csvText) {
+  const bank = new Bank();
+  bank.add(csvText);
+  return bank.questions;
 }
 
 // ── Loading ─────────────────────────────────────────────────────────────
@@ -190,24 +203,34 @@ export function sheetUrl(cfg) {
   return '';
 }
 
-function fetchText(file, force) {
-  const text = fetch(file, { cache: force ? 'reload' : 'default' }).then(res => {
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.text();
+function fetchBank(file, force) {
+  const res = fetch(file, { cache: force ? 'reload' : 'default' }).then(r => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r;
   });
-  text.catch(() => {}); // reported by whoever awaits it
-  return text;
+  res.catch(() => {}); // reported by whoever awaits it
+  return res;
+}
+async function readBank(response) {
+  const bank = new Bank();
+  await readRows(await response, text => bank.add(text));
+  return bank.questions;
 }
 
-// The practice question banks (cfg.practiceFiles): loaded after the main bank, each question marked
-// `practice` so solo practice and rooms can leave it out (matchesFilters, filters.practice).
-export async function loadPractice(cfg, { force = false, known = new Map() } = {}) {
-  const hidden = new Set(cfg.excludeSubjects || []);
+// The Department of Energy rounds' files: their questions are marked `doe`.
+export const isDoeFile = file => /\bdoe-/.test(file);
+
+// The questions that are left out of games unless turned on, when they're needed (js/app.js, ensureExtras):
+// the practice question banks (cfg.practiceFiles, each question marked `practice`) and the Department of
+// Energy rounds (cfg.doeFiles, marked `doe`); see extrasAllowed. known: what the bank already has, by ID.
+export async function loadExtras(cfg, { force = false, known = new Map() } = {}) {
+  const hidden = new Set(cfg.excludeSubjects || []), hiddenIds = new Set(cfg.hiddenIds || []);
   const out = [];
-  for (const text of (cfg.practiceFiles || []).map(file => fetchText(file, force))) {
-    for (const q of parseQuestions(await text)) {
-      if (known.has(q.id) || hidden.has(q.subject)) continue;
-      q.practice = true;
+  const files = [...(cfg.doeFiles || []).map(f => ['doe', f]), ...(cfg.practiceFiles || []).map(f => ['practice', f])];
+  for (const [mark, res] of files.map(([m, file]) => [m, fetchBank(file, force)])) {
+    for (const q of await readBank(res)) {
+      if (known.has(q.id) || hidden.has(q.subject) || hiddenIds.has(q.id)) continue;
+      q[mark] = true;
       out.push(q);
     }
   }
@@ -222,11 +245,11 @@ export async function loadQuestions(cfg, { force = false } = {}) {
   const sources = [];
   const warnings = [];
 
-  const files = (cfg.bankFiles || []).map(file => [file, fetchText(file, force)]); // all at once, read in order
-  for (const [file, text] of files) {
+  const files = (cfg.bankFiles || []).map(file => [file, fetchBank(file, force)]); // all at once, read in order
+  for (const [file, res] of files) {
     try {
-      const qs = parseQuestions(await text);
-      const doe = /\bdoe-/.test(file);
+      const qs = await readBank(res);
+      const doe = isDoeFile(file);
       if (doe) for (const q of qs) q.doe = true; // left out of games unless filters.doe is on
       lists.push(qs);
       const visual = qs.length && qs.every(q => q.image);

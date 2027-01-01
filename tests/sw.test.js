@@ -29,6 +29,11 @@ test('every module app.js loads is cached', () => {
   assert.deepEqual(missing, []);
 });
 
+test('index.html starts loading every module app.js needs', () => {
+  const listed = [...read('index.html').matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(m => m[1]).sort();
+  assert.deepEqual(listed, moduleGraph('js/app.js').filter(f => f !== 'js/app.js').sort());
+});
+
 test('every cached file exists', () => {
   for (const f of [...lists.SHELL, ...lists.DATA]) {
     if (f === './') continue;
@@ -47,5 +52,38 @@ test('every CDN file index.html uses is cached', () => {
 
 test('the bank files in config.js are cached', async () => {
   const { CONFIG } = await import('../js/config.js');
-  for (const c of Object.values(CONFIG.competitions)) for (const f of [...c.bankFiles, ...(c.practiceFiles || [])]) assert.ok(lists.DATA.includes(f), f);
+  for (const c of Object.values(CONFIG.competitions)) for (const f of [...c.bankFiles, ...(c.practiceFiles || []), ...(c.extraWords ? [c.extraWords] : [])]) assert.ok(lists.DATA.includes(f), f);
+});
+
+// The worker's fetch handler, run here against a made-up server and cache.
+function worker(server) {
+  const handlers = {}, saved = new Map(), asked = [];
+  const cache = { match: async k => saved.get(k)?.clone(), put: async (k, r) => { saved.set(k, new Response(await r.arrayBuffer(), { headers: r.headers })); } };
+  const self = { addEventListener: (type, fn) => { handlers[type] = fn; }, registration: { scope: 'https://x.test/pts/' }, location: { origin: 'https://x.test' } };
+  const fetch = async (url, init = {}) => { asked.push([url, init.headers?.['If-None-Match']]); return server(url, init.headers?.['If-None-Match']); };
+  new Function('self', 'caches', 'fetch', read('sw.js'))(self, { open: async () => cache }, fetch);
+  const get = async path => {
+    let answer;
+    const waits = [];
+    handlers.fetch({ request: { method: 'GET', url: `https://x.test/pts/${path}`, mode: 'cors' }, respondWith: p => { answer = p; }, waitUntil: p => waits.push(p) });
+    const text = await (await answer).text();
+    await Promise.all(waits);
+    return text;
+  };
+  return { get, asked };
+}
+
+test('the worker asks for a file only if it changed, and keeps the new one when it did', async () => {
+  let text = 'one', tag = 'W/"1"', up = true;
+  const { get, asked } = worker((url, known) => {
+    if (!up) throw new TypeError('offline');
+    return known === tag ? new Response(null, { status: 304 }) : new Response(text, { headers: { etag: tag } });
+  });
+  assert.equal(await get('data/questions.csv'), 'one');
+  assert.equal(await get('data/questions.csv'), 'one');
+  assert.deepEqual(asked.map(a => a[1]), [undefined, 'W/"1"']);
+  [text, tag] = ['two', 'W/"2"'];
+  assert.equal(await get('data/questions.csv'), 'two');
+  up = false;
+  assert.equal(await get('data/questions.csv'), 'two');   // no internet: the newest saved copy
 });

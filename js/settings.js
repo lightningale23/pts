@@ -347,9 +347,9 @@ export class SettingsPanel {
       group(null,
         facets.visuals ? check(`Visual bonuses (${facets.visuals.toLocaleString()}, with a picture)`, () => f.visuals !== false, v => { f.visuals = v; }, 'filters',
           'Bonuses that come with a picture (a diagram, graph, photo...), shown while the question is read, like the handout in a real round.') : null,
-        facets.doe ? check(`Department of Energy questions (${facets.doe.toLocaleString()})`, () => f.doe === true, v => setExtra('doe', v), 'filters',
+        facets.offers?.doe ? check(`Department of Energy questions${facets.doe ? ` (${facets.doe.toLocaleString()})` : ''}`, () => f.doe === true, v => setExtra('doe', v), 'filters',
           'Official sample sets and old regional rounds. Off: they are only on the Questions page.') : null,
-        facets.practice ? check(`Practice question banks (${facets.practice.toLocaleString()})`, () => f.practice === true, v => setExtra('practice', v), 'filters',
+        facets.offers?.practice ? check(`Practice question banks${facets.practice ? ` (${facets.practice.toLocaleString()})` : ''}`, () => f.practice === true, v => setExtra('practice', v), 'filters',
           'Big collections of practice questions, not from tournaments. Off: they are only on the Questions page.') : null,
         this.roomMode ? null : check('Only questions I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
         this.roomMode ? null : check("Skip questions I've already heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
@@ -535,8 +535,8 @@ export class SettingsPanel {
       if (f.formats.length === 1) out.push(['questions', f.formats[0] === 'mc' ? 'Multiple choice' : 'Short answer', () => { f.formats = []; }]);
       if (f.level && facets.levels.length > 1) out.push(['questions', f.level === 'MS' ? 'Middle school' : 'High school', () => { f.level = ''; }]);
       if (facets.visuals && f.visuals === false && s.typeMode !== 'visual') out.push(['questions', 'No visual bonuses', () => { f.visuals = true; }]);
-      if (facets.doe && f.doe) out.push(['questions', 'DOE on', () => { setExtra('doe', false); }]);
-      if (facets.practice && f.practice) out.push(['questions', 'Practice banks on', () => { setExtra('practice', false); }]);
+      if (facets.offers?.doe && f.doe) out.push(['questions', 'DOE on', () => { setExtra('doe', false); }]);
+      if (facets.offers?.practice && f.practice) out.push(['questions', 'Practice banks on', () => { setExtra('practice', false); }]);
       if (!this.roomMode) {
         if (f.missedOnly) out.push(['questions', 'Missed', () => { f.missedOnly = false; }]);
         if (f.unseenOnly) out.push(['questions', 'Not heard yet', () => { f.unseenOnly = false; }]);

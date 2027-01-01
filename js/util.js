@@ -66,10 +66,12 @@ export const store = {
     try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); }
     catch { return fallback; }
   },
-  set(key, value) {
+  text(key) { if (!hasLS) return null; try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { return this.setText(key, JSON.stringify(value)); },
+  setText(key, text) {
     if (!hasLS) return false;
     try {
-      const text = JSON.stringify(value), was = localStorage.getItem(key);
+      const was = localStorage.getItem(key);
       localStorage.setItem(key, text);
       if (was !== text) changes.emit('key', key);
       return true;
@@ -77,6 +79,31 @@ export const store = {
   },
   remove(key) { if (hasLS) try { localStorage.removeItem(key); } catch { /* ignore */ } },
 };
+
+// Lets the browser do what's waiting (taps, drawing) in the middle of long work. Not a timer: those run once a
+// second in a hidden tab.
+const waiting = [];
+let channel = null;
+export function breathe() {
+  if (typeof setImmediate === 'function') return new Promise(r => setImmediate(r));   // Node (tests, tools)
+  return new Promise(r => {
+    if (!channel) { channel = new MessageChannel(); channel.port1.onmessage = () => waiting.shift()?.(); }
+    waiting.push(r);
+    channel.port2.postMessage(0);
+  });
+}
+
+// When the browser has nothing better to do: fn(more), where more() says whether there's still time. fn returns
+// true to be called again.
+export function whenIdle(fn) {
+  const idle = typeof requestIdleCallback === 'function';
+  const run = deadline => {
+    const t = performance.now();
+    const more = () => (deadline?.timeRemaining ? deadline.timeRemaining() > 1 : performance.now() - t < 8);
+    if (fn(more)) (idle ? requestIdleCallback : f => setTimeout(f, 30))(run);
+  };
+  (idle ? requestIdleCallback : f => setTimeout(f, 1000))(run);
+}
 
 export function pct(n, d) { return d ? Math.round((100 * n) / d) : 0; }
 

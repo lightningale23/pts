@@ -474,3 +474,20 @@ test('charges and hybridizations typed without a caret, times typed as *', () =>
   ok(q, 'K+'); no(q, 'K-');
   ok({ ...q, answer: 'Y) $3.7 \\times 10^{4}$', answerLetter: 'Y', answerText: '$3.7 \\times 10^{4}$' }, '3.7*10^4');
 });
+
+test('the vocabulary can be built a bit at a time, and words added to it', async () => {
+  const { setVocabulary, buildVocabulary, addVocabulary } = await import('../js/checker.js');
+  const texts = [];
+  for (let i = 0; i < 900; i++) texts.push(`W) ${'abcdefghij'[i % 10].repeat(5)}${'klmnopqrst'[(i / 10 | 0) % 10]}s, the ${'uvwxyz'[i % 6]}enon-$\\alpha$ rays`);
+  try {
+    setVocabulary(texts);
+    const all = [...buildVocabulary()];
+    setVocabulary(() => texts);
+    addVocabulary(['zirconium']);
+    let calls = 0, got = null;
+    while (!got) { got = buildVocabulary(() => false); calls++; }
+    assert.ok(calls > 2);
+    assert.deepEqual([...got].sort(), [...all, 'zirconium'].sort());
+    assert.equal(buildVocabulary(), got);
+  } finally { setVocabulary([]); }
+});

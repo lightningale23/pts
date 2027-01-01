@@ -169,9 +169,12 @@ export const usesAi = (model = MODEL) => Boolean(model.weights.ai || model.weigh
 // A CSV of id,number (data/difficulty.csv, data/ai-difficulty.csv) → Map(id → number).
 export function parseIdNumbers(text) {
   const m = new Map();
-  for (const line of String(text || '').split(/\r?\n/).slice(1)) {
-    const [id, v] = line.split(',');
-    if (id && v !== undefined && v !== '' && Number.isFinite(+v)) m.set(id.trim(), +v);
+  const s = String(text || '');
+  for (let at = s.indexOf('\n') + 1, end; at > 0 && at < s.length; at = end + 1) {   // after the header line
+    end = s.indexOf('\n', at);
+    if (end < 0) end = s.length;
+    const [id, v] = s.slice(at, end).split(',');
+    if (id && v !== undefined && v.trim() !== '' && Number.isFinite(+v)) m.set(id.trim(), +v);
   }
   return m;
 }

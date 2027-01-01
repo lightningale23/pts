@@ -9,10 +9,50 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="pts">
   <link rel="manifest" href="manifest.webmanifest">
+  <!-- Everything the page needs starts loading right away, not one after another as each is discovered: the questions
+       (low priority: the page itself comes first) and every script (tests/sw.test.js checks the list). The script
+       stays above the stylesheets: below them it would wait for them. -->
+  <!-- online --><script>
+    (() => {
+      let comp = new URLSearchParams(location.search).get('comp');
+      try { comp ||= JSON.parse(localStorage.getItem('pts.comp')); } catch { /* ignore */ }
+      const bank = document.createElement('link');
+      Object.assign(bank, { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'low', href: comp === 'osb' ? 'data/osb-questions.csv' : 'data/questions.csv' });
+      document.head.append(bank);
+    })();
+  </script>
+  <link rel="modulepreload" href="js/account.js">
+  <link rel="modulepreload" href="js/bookmarks.js">
+  <link rel="modulepreload" href="js/changelog.js">
+  <link rel="modulepreload" href="js/checker.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/csv.js">
+  <link rel="modulepreload" href="js/difficulty.js">
+  <link rel="modulepreload" href="js/engine.js">
+  <link rel="modulepreload" href="js/export.js">
+  <link rel="modulepreload" href="js/game-view.js">
+  <link rel="modulepreload" href="js/gestures.js">
+  <link rel="modulepreload" href="js/gif.js">
+  <link rel="modulepreload" href="js/mathval.js">
+  <link rel="modulepreload" href="js/net.js">
+  <link rel="modulepreload" href="js/picture.js">
+  <link rel="modulepreload" href="js/presence.js">
+  <link rel="modulepreload" href="js/questions.js">
+  <link rel="modulepreload" href="js/report.js">
+  <link rel="modulepreload" href="js/rounds.js">
+  <link rel="modulepreload" href="js/sets.js">
+  <link rel="modulepreload" href="js/settings.js">
+  <link rel="modulepreload" href="js/sound.js">
+  <link rel="modulepreload" href="js/speech.js">
+  <link rel="modulepreload" href="js/stats.js">
+  <link rel="modulepreload" href="js/sync.js">
+  <link rel="modulepreload" href="js/text.js">
+  <link rel="modulepreload" href="js/util.js"><!-- /online -->
+  <!-- Fonts and math styles from other sites don't hold up the page: media="print" until they're in. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -381,7 +421,7 @@
           </ul>
 
           <h2 id="help-practice-banks">DOE rounds and practice question banks</h2>
-          <p>Solo practice and rooms leave these out unless you turn them on. They're always on the <b>Questions</b> page.</p>
+          <p>Solo practice and rooms leave these out unless you turn them on. They're always on the <b>Questions</b> page, and load when you open it or turn them on.</p>
           <ul>
             <li><b>Department of Energy questions</b>: the official sample sets and old regional rounds, high school and middle school (sets starting with <b>DOE</b>).</li>
             <li><b>Practice question banks</b>: four big collections that weren't written for a tournament: Mira Loma, scibowl.com, Stuyvesant and ScibowlDB (sets starting with <b>Practice:</b>).</li>

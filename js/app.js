@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
-import { $, $$, el, escapeHtml, store, randomCode, grabSlider } from './util.js';
-import { loadQuestions, loadPractice, extrasAllowed, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
+import { $, $$, el, escapeHtml, store, randomCode, grabSlider, whenIdle, breathe } from './util.js';
+import { loadQuestions, loadExtras, isDoeFile, extrasAllowed, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
 import { GameEngine } from './engine.js';
 import { GameView, starButton, visualFigure, reportButton, shareButton, packetAnswerLine } from './game-view.js';
 import { Bookmarks } from './bookmarks.js';
@@ -9,7 +9,7 @@ import { SettingsPanel, loadSettings, saveSettings, loadRoomSettings, saveRoomSe
 import { Stats, renderStats } from './stats.js';
 import { RoomHost, RoomClient } from './net.js';
 import { describeVoice, speechRate } from './speech.js';
-import { setVocabulary, buildVocabulary } from './checker.js';
+import { setVocabulary, addVocabulary, buildVocabulary } from './checker.js';
 import { richText, plainText, setPronunciations, useRespellings } from './text.js';
 import { setupChangelog } from './changelog.js';
 import { startPresence } from './presence.js';
@@ -18,7 +18,7 @@ import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
 import { initAccount, drawAccount, accountsOn, sync, roomKey } from './account.js';
 import { avatar, openPicture } from './picture.js';
-import { setName, setNodes, sourceNodes, packetsLink, compareSets } from './sets.js';
+import { setName, setNodes, sourceNodes, packetsLink } from './sets.js';
 
 // Science Bowl or Ocean Science Bowl: picked with the SB / OSB switch, remembered per browser.
 const COMPS = CONFIG.competitions || { sb: { name: 'Science Bowl', short: 'SB', bankFiles: CONFIG.bankFiles, useSheet: true } };
@@ -140,11 +140,11 @@ function onSettingsChange(s, what) {
   if (what === 'speech' && !s.readAloud) view.stopListening();
   if (state.mode === 'solo') {
     saveSettings(s);
-    if (what === 'filters') { if (settingsFacets(s) !== shownFacets) renderPanel(s); reconfigureSource(); }
+    if (what === 'filters') { if (settingsFacets(s) !== shownFacets) renderPanel(s); ensureExtras(); reconfigureSource(); }
   } else if (state.role === 'host') {
     saveSettings({ ...state.settings, sound: s.sound, voiceURI: s.voiceURI, voiceRate: s.voiceRate });
     saveRoomSettings(s);
-    if (what === 'filters' && settingsFacets(s) !== shownFacets) renderPanel(s);
+    if (what === 'filters') { if (settingsFacets(s) !== shownFacets) renderPanel(s); ensureExtras(); }
     if (what === 'filters' || what === 'teams') reconfigureSource();
     if (what === 'rules' || what === 'teams') { state.engine.emitScores(); renderRoomBar(); }
     if (what === 'teams') { renderPanel(s); updatePoolCount(); }
@@ -166,7 +166,9 @@ function updatePoolCount() {
   if (!s) return;
   const mode = (state.mode === 'solo' ? state.settings : state.roomSettings).typeMode;
   const noun = mode === 'bonus' ? 'bonuses' : mode === 'visual' ? 'visual bonuses' : mode === 'mixed' ? 'questions' : 'toss-ups';
-  panel.setPoolCount(s.size ? `${s.size.toLocaleString()} ${noun} match these settings.` : `No ${noun} match these settings.`);
+  const f = s.settings.filters, loading = f.savedOnly ? extrasLoading() : extrasLoading().filter(k => f[k]);
+  const more = loading.length ? ` Loading ${extrasName(loading)}…` : '';
+  panel.setPoolCount((s.size ? `${s.size.toLocaleString()} ${noun} match these settings.` : more ? '' : `No ${noun} match these settings.`) + more);
 }
 
 // ── Solo ────────────────────────────────────────────────────────────────
@@ -209,8 +211,8 @@ function summaryLines(s) {
     f.stages?.length ? `Rounds: ${f.stages.map(k => STAGE_LABEL[k]).join(', ')}` : (f.rounds?.length ? '' : 'All rounds'),
     f.rounds?.length ? `Specific rounds: ${f.rounds.map(k => { const i = k.indexOf('|'), r = k.slice(i + 1); return `${setName(k.slice(0, i))} ${/^\d+$/.test(r) ? `Round ${r}` : r}`; }).join(', ')}` : '',
     state.facets.visuals && s.typeMode !== 'visual' ? (f.visuals === false ? 'No visual bonuses' : 'Visual bonuses on (with their pictures)') : '',
-    f.doe && state.facets.doe ? 'Department of Energy questions included' : '',
-    f.practice && state.facets.practice ? 'Practice question banks included' : '',
+    f.doe && state.facets.offers?.doe ? 'Department of Energy questions included' : '',
+    f.practice && state.facets.offers?.practice ? 'Practice question banks included' : '',
     s.typeMode === 'mixed'
       ? `Scoring: +${s.tossupPts} per question, −${s.interruptPenalty} per neg`
       : `Scoring: +${s.tossupPts} toss-up, +${s.bonusPts} bonus, −${s.interruptPenalty} per neg`,
@@ -287,6 +289,7 @@ async function createRoom(name) {
   renderPanel(rs);
   updatePoolCount();
   host.setSummary(summaryLines(rs));
+  ensureExtras();
   view.addChat('', `Room ${host.code} is open. Share the code or the invite link.`, true);
   enterRoomUI();
 }
@@ -512,7 +515,7 @@ const db = { page: 0, per: PER_PAGE.includes(+store.get('pts.dbPerPage', 20)) ? 
 
 function initDb() { $('#db-subject').value = ''; fillDb(); }
 
-// The filters' lists; what's picked is kept (the practice banks arrive a moment after the rest).
+// The filters' lists; what's picked is kept (the DOE rounds and practice banks arrive after the rest).
 function fillDb() {
   const subj = $('#db-subject'), prev = subj.value;
   subj.replaceChildren(el('option', { value: '' }, 'All'), ...state.facets.subjects.map(([s, n]) => el('option', { value: s }, `${s} (${n})`)));
@@ -520,7 +523,11 @@ function fillDb() {
   fillDbSubcats();
   fillDbSets();
   fillDbRounds();
-  $('#db-count').textContent = `${state.questions.length.toLocaleString()} ${Object.keys(COMPS).length > 1 ? COMPS[state.comp].name + ' ' : ''}questions in the bank.`;
+  drawDbCount();
+}
+function drawDbCount() {
+  const loading = extrasLoading();
+  $('#db-count').textContent = `${state.questions.length.toLocaleString()} ${Object.keys(COMPS).length > 1 ? COMPS[state.comp].name + ' ' : ''}questions in the bank.${loading.length ? ` Loading ${extrasName(loading)}…` : ''}`;
 }
 
 // Set filter: every set with its size and, once rated, its difficulty. The choice is kept.
@@ -593,7 +600,7 @@ function renderDb() {
   const roundSel = $('#db-stage').value;
   const stage = roundSel.startsWith('s:') ? roundSel.slice(2) : '';
   const round = roundSel.startsWith('r:') ? roundSel.slice(2) : '';
-  const matching = byId ? [byId] : state.questions.filter(q => {
+  const matching = byId ? [byId] : packetOrder().filter(q => {
     if (stage && q.stage !== stage) return false;
     if (round && q.round !== round) return false;
     if (subject && q.subject !== subject) return false;
@@ -613,7 +620,7 @@ function renderDb() {
   if (!byId) sortQuestions(hits, sort);
   // Opened from a question's set/round: go to the page that holds that question.
   const focus = db.focus;
-  db.focus = null;
+  if (!extrasLoading().length || hits.some(q => q.id === focus)) db.focus = null;   // (it may be in a bank still on its way)
   const focusAt = focus ? hits.findIndex(q => q.id === focus) : -1;
   if (focusAt >= 0) db.page = Math.floor(focusAt / db.per);
   const pages = Math.max(1, Math.ceil(hits.length / db.per));
@@ -651,7 +658,7 @@ function renderDb() {
     el('div', { class: 'actions' },
       el('button', { class: 'btn small', type: 'button', onclick: () => playOne(q) }, 'Read this one')))) :
     [el('li', { class: 'stats-empty' }, looksLikeId(term)
-      ? state.banks[state.comp]?.practice === 'loading' ? 'Still loading the practice question banks…' : `No ${COMPS[state.comp].name} question has the ID “${term.replace(/^(?:id\s*[:#]?|#)\s*/, '')}”.${Object.keys(COMPS).length > 1 ? ` If it's ${Object.keys(COMPS).filter(k => k !== state.comp).map(k => `${/^[aeiou]/i.test(COMPS[k].name) ? 'an' : 'a'} ${COMPS[k].name}`).join(' or ')} question, switch at the top of the page.` : ''}`
+      ? extrasLoading().length ? `Still loading ${extrasName(extrasLoading())}…` : `No ${COMPS[state.comp].name} question has the ID “${term.replace(/^(?:id\s*[:#]?|#)\s*/, '')}”.${Object.keys(COMPS).length > 1 ? ` If it's ${Object.keys(COMPS).filter(k => k !== state.comp).map(k => `${/^[aeiou]/i.test(COMPS[k].name) ? 'an' : 'a'} ${COMPS[k].name}`).join(' or ')} question, switch at the top of the page.` : ''}`
       : 'No questions match. Try fewer words or clear a filter.')]));
   db.pages = pages;
   const first = hits.length ? db.page * db.per + 1 : 0;
@@ -672,30 +679,31 @@ function renderDb() {
 }
 
 // Packet order of the whole bank: sets as the bank lists them, each in its own order (comparePacketOrder).
-// Worked out once per bank, then sorting is a lookup.
-let packetRanks = { of: null, rank: null };
-function packetRank() {
-  if (packetRanks.of !== state.questions) {
-    const setAt = new Map();
-    for (const q of state.questions) if (!setAt.has(q.set)) setAt.set(q.set, setAt.size);
-    const order = state.questions.slice().sort((a, b) => setAt.get(a.set) - setAt.get(b.set) || comparePacketOrder(a, b));
-    packetRanks = { of: state.questions, rank: new Map(order.map((q, i) => [q, i])) };
+// Worked out once per bank; a search goes through the questions in this order, so what it finds is in it already.
+let packetOrdered = { of: null, list: null };
+function packetOrder() {
+  if (packetOrdered.of !== state.questions) {
+    const bySet = new Map();
+    for (const q of state.questions) { const s = bySet.get(q.set); if (s) s.push(q); else bySet.set(q.set, [q]); }
+    packetOrdered = { of: state.questions, list: [...bySet.values()].flatMap(qs => qs.sort(comparePacketOrder)) };
   }
-  return packetRanks.rank;
+  return packetOrdered.list;
 }
 
-// Sort by (the Sort dropdown, or ⇅ to step through it; '' is packet order). Ties keep packet order.
+// Sort by (the Sort dropdown, or ⇅ to step through it; '' is packet order). Ties keep packet order, which
+// they're in already (packetOrder).
 function sortQuestions(qs, sort) {
-  const rank = packetRank();
-  qs.sort((a, b) => rank.get(a) - rank.get(b));
+  if (!sort) return;
   const year = q => +q.year || 0;
   const subj = new Map(state.facets.subjects.map(([s], i) => [s, i]));
+  const setAt = new Map(state.facets.sets.map(([s], i) => [s, i]));   // in compareSets order
+  const bySet = (a, b) => (setAt.get(a.set) ?? -1) - (setAt.get(b.set) ?? -1);
   const by = {
     easy: (a, b) => (a.difficulty ?? 99) - (b.difficulty ?? 99),
     hard: (a, b) => (b.difficulty ?? -1) - (a.difficulty ?? -1),
-    new: (a, b) => year(b) - year(a) || compareSets(a.set, b.set),
-    old: (a, b) => (year(a) || 9999) - (year(b) || 9999) || compareSets(a.set, b.set),
-    set: (a, b) => compareSets(a.set, b.set),
+    new: (a, b) => year(b) - year(a) || bySet(a, b),
+    old: (a, b) => (year(a) || 9999) - (year(b) || 9999) || bySet(a, b),
+    set: bySet,
     subject: (a, b) => (subj.get(a.subject) ?? 99) - (subj.get(b.subject) ?? 99),
   }[sort];
   if (by) qs.sort(by);   // stable: ties stay in packet order
@@ -922,6 +930,7 @@ function route() {
   // A new tab starts at its top (on phones the tabs are at the bottom, where the page was scrolled to).
   if (lastRoute !== null && r !== lastRoute) { window.scrollTo(0, 0); if (document.body.dataset.sheet) setSheet(null); }
   lastRoute = r;
+  ensureExtras();   // before the page is drawn, so it can say what's still loading
   // Leaving solo practice mid-question pauses the reading.
   if (r !== 'practice' && state.mode === 'solo' && state.engine?.phase === 'reading') state.engine.pause();
   for (const a of $$('.tabs a')) if (a.dataset.route === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -1330,13 +1339,26 @@ async function load(force = false) {
   const comp = state.comp, c = COMPS[comp];
   if (!state.loaded) $('#q-text').innerHTML = '<p class="empty-state">Loading questions…</p>';
   try {
-    const res = (!force && state.banks[comp]) || await loadQuestions({
-      ...CONFIG, bankFiles: [...(c.bankFiles || CONFIG.bankFiles), ...(secretOn() ? c.secretFiles || [] : [])], secretFiles: c.secretFiles,
-      sheetCsvUrl: c.useSheet ? CONFIG.sheetCsvUrl : '', sheetId: c.useSheet ? CONFIG.sheetId : '',
-    }, { force });
+    let res = !force && state.banks[comp];
+    if (!res) {
+      // The Department of Energy rounds come along only if this player has them on; otherwise when needed (ensureExtras).
+      const files = c.bankFiles || CONFIG.bankFiles, doeFiles = files.filter(isDoeFile), doe = state.settings.filters.doe === true;
+      res = await loadQuestions({
+        ...CONFIG, bankFiles: [...files.filter(f => doe || !isDoeFile(f)), ...(secretOn() ? c.secretFiles || [] : [])], secretFiles: c.secretFiles,
+        sheetCsvUrl: c.useSheet ? CONFIG.sheetCsvUrl : '', sheetId: c.useSheet ? CONFIG.sheetId : '',
+      }, { force });
+      res.byId = new Map(res.questions.map(q => [q.id, q]));
+      // the banks left out of games unless turned on: null = not loaded, 'loading', or how many questions it has
+      res.extras = {};
+      if (doeFiles.length) res.extras.doe = doe ? res.questions.reduce((n, q) => n + (q.doe ? 1 : 0), 0) : null;
+      if (c.practiceFiles?.length) res.extras.practice = null;
+      facetsOf(res);
+      await breathe();
+    }
     state.banks[comp] = res;
     if (comp !== state.comp) return; // switched again while this was loading
     useBank(res, comp);
+    useVocabulary(res, c);
     // difficulty slider: this bank's scale, or off (Any) until it has been rated
     if (state.ratings) setDiffScale(res.questions.reduce((m, q) => Math.max(m, q.difficulty || 0), 0));
     else {
@@ -1350,33 +1372,61 @@ async function load(force = false) {
     route();
     if (state.mode === 'room' && state.role === 'host') { state.source.setBank(state.questions); reconfigureSource(); }
     if (!res.ratings) rateBank(res, comp);
-    addPractice(res, comp);
+    ensureExtras();
   } catch (err) {
     console.error(err);
     $('#q-text').innerHTML = `<p class="empty-state">Couldn't load questions: ${escapeHtml(err.message)}. Reload the page to try again.</p>`;
   }
 }
 
-// The practice question banks (CONFIG practiceFiles), fetched once the main bank is up: about a quarter of
-// the questions, needed on the Questions and Saved pages but in a game only when they're turned on.
-async function addPractice(res, comp) {
-  const c = COMPS[comp];
-  if (!c.practiceFiles?.length || res.practice) return;
-  res.practice = 'loading';
+// The Department of Energy rounds and the practice question banks: 45% of the questions, and most players have
+// them turned off. They're fetched once something needs them: their switch is on (here or in the room you host),
+// the Questions page is open, or the Saved or Stats page (or "Only my saved questions") has a question that isn't
+// in the rest of the bank.
+const EXTRA_NAMES = { doe: 'the Department of Energy rounds', practice: 'the practice question banks' };
+const extrasName = keys => keys.map(k => EXTRA_NAMES[k]).join(' and ');
+const extrasLoading = () => Object.entries(state.banks[state.comp]?.extras || {}).filter(([, n]) => n === 'loading').map(([k]) => k);
+
+function ensureExtras() {
+  const res = state.banks[state.comp];
+  if (!state.loaded || !res?.extras) return;
+  const missing = Object.keys(res.extras).filter(k => res.extras[k] === null);
+  if (!missing.length) return;
+  const f = (state.role === 'host' ? state.roomSettings : state.role === 'player' ? null : state.settings)?.filters || {};
+  const unknown = ids => { for (const id of ids) if (id && !res.byId.has(id)) return true; return false; };
+  const all = lastRoute === 'questions'
+    || ((lastRoute === 'saved' || f.savedOnly) && unknown(Bookmarks.ids()))
+    || (lastRoute === 'stats' && unknown(Stats.all().filter(r => (r.comp || 'sb') === state.comp).map(r => r.qid)));
+  const keys = missing.filter(k => all || f[k] === true);
+  if (keys.length) addExtras(res, state.comp, keys);
+}
+
+async function addExtras(res, comp, keys) {
+  const c = COMPS[comp], mark = v => { for (const k of keys) res.extras[k] = v; };
+  mark('loading');
+  drawDbCount();
   let extra;
   try {
-    extra = await loadPractice({ ...CONFIG, practiceFiles: c.practiceFiles }, { known: new Set(res.questions.map(q => q.id)) });
+    extra = await loadExtras({ ...CONFIG, doeFiles: keys.includes('doe') ? (c.bankFiles || CONFIG.bankFiles).filter(isDoeFile) : [],
+      practiceFiles: keys.includes('practice') ? c.practiceFiles : [] }, { known: res.byId });
   } catch (err) {
-    res.practice = null;   // tried again the next time this bank is opened
-    if (state.comp === comp) showBanner(`Couldn't load the practice question banks (${err.message || err}). The rest of the questions are fine.`);
+    mark(null);   // tried again the next time they're needed
+    if (state.comp === comp) { drawDbCount(); updatePoolCount(); showBanner(`Couldn't load ${extrasName(keys)} (${err.message || err}). The rest of the questions are fine.`); }
     return;
   }
   if (state.banks[comp] !== res) return;   // reloaded meanwhile
-  res.practice = extra.length;
-  res.questions = [...res.questions, ...extra];
+  for (const k of keys) {
+    res.extras[k] = extra.reduce((n, q) => n + (q[k] ? 1 : 0), 0);
+    res.source += `, ${res.extras[k].toLocaleString()} from ${k === 'doe' ? 'official Department of Energy rounds' : 'practice question banks'}`;
+  }
+  const isNew = extra.filter(q => !res.byId.has(q.id));   // (the other one may have arrived meanwhile)
+  for (const q of isNew) res.byId.set(q.id, q);
+  res.questions = [...res.questions, ...isNew];
   res.facets = res.playFacets = null;
-  res.source += `, ${extra.length.toLocaleString()} from practice question banks`;
   if (res.ratings) res.ratings = applyStored(res.questions, await loadStored()) || res.ratings;
+  await breathe();
+  facetsOf(res);
+  await breathe();
   if (state.comp !== comp || state.banks[comp] !== res) return;
   useBank(res, comp);
   fillDb();
@@ -1387,13 +1437,14 @@ async function addPractice(res, comp) {
   // A game under way keeps its place unless its settings can draw on the new questions.
   state.source.setBank(state.questions);
   const s = state.mode === 'solo' ? state.settings : state.roomSettings;
-  if (s.filters.practice || s.filters.savedOnly) reconfigureSource();
+  if (keys.some(k => s.filters[k]) || s.filters.savedOnly) reconfigureSource();
   renderPanel(s);
   updatePoolCount();
 }
 
 const facetsOf = res => (res.facets ||= Object.assign(computeFacets(res.questions), extraCounts(res)));
-const extraCounts = res => ({ practice: typeof res.practice === 'number' ? res.practice : 0, doe: res.questions.reduce((n, q) => n + (q.doe ? 1 : 0), 0) });
+// offers: the switches Settings shows. doe, practice: how many questions they have, 0 until they're loaded.
+const extraCounts = ({ extras }) => ({ offers: { doe: 'doe' in extras, practice: 'practice' in extras }, doe: +extras.doe || 0, practice: +extras.practice || 0 });
 
 // What Settings lists: everything but the DOE rounds and practice banks that are off. Worked out once per
 // bank and choice, so the same choice gives the same object (onSettingsChange compares them).
@@ -1402,7 +1453,7 @@ function playFacets(f) {
   const pick = { doe: f.doe === true || !all?.doe, practice: f.practice === true || !all?.practice };
   if (!res || (pick.doe && pick.practice)) return all;
   const key = `${pick.doe}|${pick.practice}`, made = (res.playFacets ||= new Map());
-  if (!made.has(key)) made.set(key, Object.assign(computeFacets(res.questions.filter(q => extrasAllowed(q, pick))), { doe: all.doe, practice: all.practice }));
+  if (!made.has(key)) made.set(key, Object.assign(computeFacets(res.questions.filter(q => extrasAllowed(q, pick))), { offers: all.offers, doe: all.doe, practice: all.practice }));
   const out = made.get(key);
   if (state.ratings) out.difficulty = state.ratings;
   return out;
@@ -1411,14 +1462,26 @@ function playFacets(f) {
 // Points the page at a loaded bank: the questions, the lookup, the answer checker's words, the lists.
 function useBank(res, comp) {
   state.questions = res.questions;
-  state.byId = new Map(res.questions.map(q => [q.id, q]));
-  const qsForVocab = res.questions;
-  setVocabulary(() => qsForVocab.flatMap(q => [q.answer, q.accept, ...(q.choices || [])]));
-  (window.requestIdleCallback || (fn => setTimeout(fn, 1500)))(() => buildVocabulary());
+  state.byId = res.byId;
   state.facets = facetsOf(res);
   state.ratings = res.ratings || null;
   if (state.ratings) state.facets.difficulty = state.ratings;
-  $('#help-source').textContent = `${res.questions.length.toLocaleString()} ${COMPS[comp].name} questions loaded: ${res.source}. Each question shows its packet and round.`;
+  const missing = Object.keys(res.extras).filter(k => typeof res.extras[k] !== 'number');
+  $('#help-source').textContent = `${res.questions.length.toLocaleString()} ${COMPS[comp].name} questions loaded: ${res.source}. Each question shows its packet and round.${
+    missing.length ? ` ${extrasName(missing).replace(/^./, c => c.toUpperCase())} load when you open the Questions page or turn them on.` : ''}`;
+}
+
+// The answer checker's words: a typo that spells another term isn't forgiven. Built while the browser is idle, or
+// when an answer needs it. CONFIG extraWords: words that are only in the banks that load on demand, so a ruling
+// doesn't depend on whether they've been loaded.
+const extraWords = {};
+function useVocabulary(res, c) {
+  const qs = res.questions;
+  setVocabulary(function* texts() { for (const q of qs) { yield q.answer; if (q.accept) yield q.accept; if (q.choices) yield* q.choices; } });
+  whenIdle(more => state.banks[state.comp] === res && !buildVocabulary(more));
+  if (!c.extraWords) return;
+  extraWords[c.extraWords] ||= fetch(c.extraWords).then(r => (r.ok ? r.text() : '')).then(t => t.split(/\s+/).filter(Boolean)).catch(() => []);
+  extraWords[c.extraWords].then(words => { if (state.banks[state.comp] === res) addVocabulary(words); });
 }
 
 // Difficulty ratings (js/difficulty.js): stored for each rated question in data/difficulty.csv. Questions
@@ -1430,6 +1493,7 @@ async function rateBank(res, comp) {
   if (res.rating) return;
   res.rating = true;
   const stored = await loadStored();
+  await breathe();
   if (state.banks[comp] !== res) return;   // reloaded meanwhile
   const done = applyStored(res.questions, stored);
   if (!done) return;
@@ -1501,6 +1565,7 @@ function onSynced({ keys, stats }) {
     Object.assign(s, next);
     if (!all && state.mode === 'solo' && state.engine) {
       renderPanel(s);
+      ensureExtras();
       if (same) updatePoolCount(); else reconfigureSource();
     }
   }
@@ -1525,10 +1590,11 @@ function boot() {
   });
   initAccount({ onApplied: onSynced, onChange: onAccountChange });
   route();
-  load().then(() => Bookmarks.emit('change', Bookmarks.size));
-  // Works offline after one visit (sw.js), e.g. as an iPhone home-screen app.
+  const loaded = load().then(() => Bookmarks.emit('change', Bookmarks.size));
+  // Works offline after one visit (sw.js), e.g. as an iPhone home-screen app. Once the questions are in: on a
+  // first visit it saves the whole site, which would compete with them for the connection.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !new URLSearchParams(location.search).has('nosw')) {
-    navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline support unavailable:', err));
+    loaded.finally(() => navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline support unavailable:', err)));
   }
 }
 

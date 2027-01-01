@@ -799,9 +799,11 @@ export class GameView {
     r.style.transition = 'none';
     r.style.stroke = kind === 'answer' ? 'var(--bad)' : 'var(--ink)';
     const end = performance.now() + ms;
+    let drawn = -1;
     const step = () => {
       const left = Math.max(0, end - performance.now());
-      r.style.strokeDashoffset = String(RING * (1 - left / ms));
+      const at = RING * (1 - left / ms);
+      if (!left || Math.abs(at - drawn) > 0.3) r.style.strokeDashoffset = String(drawn = at);   // less than that can't be seen: skip the redraw
       if (left > 0) this.ringFrame = requestAnimationFrame(step);
     };
     step();

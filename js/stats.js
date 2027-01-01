@@ -4,21 +4,38 @@ import { SUBJECT_ORDER } from './questions.js';
 
 const KEY = 'lockout.stats.v1';
 const MAX = 8000;
+let kept = { text: null, list: null };
 
 // Results are stored in this browser (localStorage) and, when signed in, in the account too (js/sync.js).
 // result: correct | incorrect | neg (wrong answer after buzzing early) | dead (nobody buzzed) | skipped | none (room: someone else answered)
 export const Stats = {
-  all() { return store.get(KEY, []); },
+  // The list as last read or saved is kept with its text, so it's only read again when the text has changed
+  // (another tab): a full list is ~4 MB and is asked for several times a question.
+  all() {
+    const text = store.text(KEY);
+    if (text === null) return [];
+    if (text !== kept.text) kept = { text, list: store.get(KEY, []) };
+    return kept.list;
+  },
   save(list) {
     if (list.length > MAX) list = list.slice(-MAX);
-    store.set(KEY, list);
+    this.put(JSON.stringify(list), list);
   },
+  put(text, list) { kept = store.setText(KEY, text) ? { text, list } : { text: null, list: null }; },
   add(rec) {
     const list = this.all();
     rec.rid = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     rec.ts = Date.now();
-    list.push(rec);
-    this.save(list);
+    // Added to the end of the saved text (a full list drops its first result), not by writing the list out again.
+    let text = list.length ? kept.text : '[]';
+    const first = list.length >= MAX ? JSON.stringify(list[0]) : '';
+    if (list.length > MAX || !text.endsWith(']') || !text.startsWith(`[${first}`)) { list.push(rec); this.save(list); }
+    else {
+      text = `[${text.slice(1 + first.length + (first && list.length > 1 ? 1 : 0), -1)}`;
+      if (first) list.shift();
+      list.push(rec);
+      this.put(`${text}${list.length > 1 ? ',' : ''}${JSON.stringify(rec)}]`, list);
+    }
     changes.emit('stat', rec.rid);
     return rec.rid;
   },
