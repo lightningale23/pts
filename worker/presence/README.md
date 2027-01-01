@@ -2,8 +2,9 @@
 
 Counts how many people have the site open right now, for the "online" badge in the top bar
 (tabs from the same IP address count once),
+runs the site's accounts (signing in and syncing between devices),
 and turns question reports from the site's **Report** button into GitHub issues.
-It runs on Cloudflare Workers' free plan (a Worker plus one Durable Object).
+It runs on Cloudflare Workers' free plan (a Worker plus Durable Objects).
 
 ## Deploy (once, about 10 minutes)
 
@@ -69,6 +70,25 @@ changed on the page. After 10 wrong passwords in 15 minutes, logins pause until 
 try is 15 minutes old (counted site-wide; nothing about who tried is kept). Sessions last 12 hours,
 or 30 days with "Keep me signed in". For local testing, put `DEV_PASSWORD=...` in `.dev.vars`
 (gitignored) and run `npx wrangler dev`.
+
+## Accounts
+
+Nothing to set up for usernames and passwords: deploying creates the storage (`src/accounts.js`; Durable Objects
+`AccountDirectory` and `AccountData`). Someone who loses both their password and recovery code can't be let back in.
+
+### Sign in with Google (once, about 5 minutes, free)
+
+1. Open https://console.cloud.google.com/auth/clients and make a project if it asks (any name, like `pts`).
+2. If it says the Google Auth Platform isn't configured, press **Get started**: app name `pts`, your email as the support
+   email, audience **External**, your email as the contact, then **Create**.
+3. **Clients → Create client**: type **Web application**, name `pts`. Under **Authorized JavaScript origins** add
+   `https://lightningale23.github.io`. Under **Authorized redirect URIs** add `https://lightningale23.github.io/pts/`
+   exactly, with the slash at the end. (To test locally, also add `http://localhost:8000/`.) Press **Create**.
+4. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) into `GOOGLE_CLIENT_ID` in `wrangler.toml` and push. The
+   client *secret* isn't used; don't put it anywhere.
+5. **Audience → Publish app**, so anyone can sign in, not only test users. It asks for no special permissions, so there's
+   no Google review. If **Branding** wants links: home page `https://lightningale23.github.io/pts/`, privacy policy
+   `https://lightningale23.github.io/pts/privacy.html`.
 
 ## Who's online (dev page)
 

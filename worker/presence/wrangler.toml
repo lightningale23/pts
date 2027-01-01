@@ -6,6 +6,9 @@ main = "src/index.js"
 compatibility_date = "2025-04-01"
 
 [vars]
+# "Sign in with Google": the OAuth client ID of a Google Cloud project (not a secret; README.md says how to
+# make one). Blank leaves the button off; usernames and passwords work either way.
+GOOGLE_CLIENT_ID = ""
 # Sites allowed to connect, comma separated (blank allows any).
 ALLOWED_ORIGINS = "https://lightningale23.github.io"
 
@@ -17,3 +20,16 @@ class_name = "Presence"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Presence"]
+
+# Accounts (src/accounts.js): one directory of names, and one object per account with its synced data.
+[[durable_objects.bindings]]
+name = "DIRECTORY"
+class_name = "AccountDirectory"
+
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "AccountData"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["AccountDirectory", "AccountData"]
