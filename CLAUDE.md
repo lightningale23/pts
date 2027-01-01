@@ -687,7 +687,7 @@ When the owner says "check the reports" / "fix the issues":
   at the end of answers, `\d{4}-\d\d-\d\d 00:00:00` in xlsx-read sets, `*` at the end of choices. 2026-12-27 (report #74): lost square roots (`2 119` = 2√119: an answer or choice that is just two numbers with a space, not a list) and choices
   still in a short answer's last four lines under wrong letters (`W) X) X) Z)`), ~40 rows. BASIS Peoria DE9 `xyvvgb` has no right choice as printed (key x^3).
   2027-01-01 (reports #75-#84): powers flattened into the number (`32022` = 3^{2022}; compare with the read guide), `❑` or "If," where an
-  equation was, answers that are only "−". `138qct5` (LACES) lost its equation and is in `CONFIG.hiddenIds` (see Known issues). NWI 2024's PDFs print some equations as pictures, which the reader drops (`14obnvv`, restored): look at the page.
+  equation was, answers that are only "−". NWI 2024's PDFs print some equations as pictures, which the reader drops (`14obnvv`, restored): look at the page.
   95 math questions without calculus (binomial coefficients, asymptotes, tangent of 60°, conics) left the Calculus subcategory. Also raw `\ce{`, `\readas{`, `\pron{` (2026-11-30: 23 NSBA4 / Packets 2026 rows; formulas →
   `$\text{...}$`, guides → `[READ: ...]`).
 
@@ -1082,9 +1082,8 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
 ## Known issues and ideas
 
 - 14 bank bonuses point at a picture that isn't in the released packets (checked 2026-11-16, most again in the public Drive folders 2026-12-25; sbreader.org has none of them either; everything searched again 2027-01-01 with the
-  organizers' sites, oly.mehvix.com and the web: nothing. Berkeley's Round 12 and 13 decks don't have `1adep69` either).
-  `138qct5`'s packet (LACES Venice Scrimmage R1) is only on scibowl.live (`Random Stuff`, PDFs on lebot.djiang.xyz), which the cloud
-  container can't reach; the lost part is the numerator over x^2+1.
+  organizers' sites, oly.mehvix.com and the web: nothing; scibowl.live's copies of SBST Spring, SBSTWO, ESBOT, ICSBT1 have no picture either. Berkeley's Round 12 and 13 decks don't have `1adep69` either). scibowl.live's PDFs are at
+  `lebot.djiang.xyz/packets/<folder>/<file>.pdf` (WebFetch reads their text when the container can't reach the host).
   Owner, 2026-12-25: the 9 that need it are hidden (`CONFIG.hiddenIds` in `js/config.js`, left out by `loadQuestions`; the
   rows stay in the bank and dev.html still loads them): SBST Spring `1bm7hh3`, SBSTWO R14 `1r61b55` `1mls1xa`, Texas 2026 `zmccyh`
   `1qontkp`, ICSBT1 DE7 `11bbyhr`, NCB DE6 `wgpbvt`, ESBOT DE13 `1moj3wd`, Berkeley Fall 2023 `1adep69` (no slide in the
