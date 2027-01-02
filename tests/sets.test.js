@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { csvToObjects } from '../js/csv.js';
 import { normalizeRow, facets } from '../js/questions.js';
-import { knownSets, setName, packetsUrl, yearHeld, setMatches, sourceText, compareSets } from '../js/sets.js';
+import { knownSets, setName, packetsUrl, yearHeld, setMatches, sourceText, compareSets, orderPackets } from '../js/sets.js';
 
 const read = f => csvToObjects(fs.readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
 const inBanks = new Set(['questions.csv', 'doe-questions.csv', 'practice-questions.csv', 'osb-questions.csv', 'visual-bonuses.csv', 'secret-questions.csv']
@@ -55,4 +55,12 @@ test('questions sort by the year held; lists follow the shown names', () => {
   const list = facets([q('Packets 2026'), q('MIT 2023'), q('BASH')]).sets.map(([s]) => s);
   assert.deepEqual(list, ['BASH', 'MIT 2023', 'Packets 2026']);
   assert.ok(compareSets('DOE Set 2', 'DOE Set 10') < 0);
+});
+
+test('packets come newest first, oldest first or A–Z; no year after the rest, DOE and practice banks last', () => {
+  const years = new Map([['Practice: ScibowlDB', 2015], ['DOE Set 2', 2012], ['DOE Set 10', 2016], ['GWHS', 0], ['MIT 2024', 2024], ['BASIS Peoria', 0],
+    ['Texas 2026', 2026], ['AVES 2026', 2026], ['DOE CSUN Regionals', 0]]);
+  assert.deepEqual(orderPackets(years), ['AVES 2026', 'Texas 2026', 'MIT 2024', 'BASIS Peoria', 'GWHS', 'DOE Set 10', 'DOE Set 2', 'DOE CSUN Regionals', 'Practice: ScibowlDB']);
+  assert.deepEqual(orderPackets(years, 'old').slice(0, 7), ['MIT 2024', 'AVES 2026', 'Texas 2026', 'BASIS Peoria', 'GWHS', 'DOE Set 2', 'DOE Set 10']);
+  assert.deepEqual(orderPackets(years, 'set').slice(0, 6), ['AVES 2026', 'BASIS Peoria', 'GWHS', 'MIT 2024', 'Texas 2026', 'DOE CSUN Regionals']);
 });

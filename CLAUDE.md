@@ -687,10 +687,10 @@ link (`questionLink` in `js/report.js`, always with `?comp=sb|osb`); clipboard A
 on reload and in reports.
 Clicking a card's "Set, Round, #num" on the Questions page (`sourceLink`/`showInRound` in `js/app.js`) clears the
 filters, picks that set and round, and opens the page holding that question (outlined, `.focused`). **Sort by** (`#db-sort`,
-`sortQuestions` in `js/app.js`: packet order, easiest/hardest, newest/oldest set, set A–Z, subject; ties keep packet order).
-Packet order (`packetOrder`, the bank sorted once; searches filter that list, so results need no sorting) = sets as the bank lists them, each by `comparePacketOrder`
+`sortQuestions` in `js/app.js`: packet order newest first / oldest first / A–Z, or mixed: easiest, hardest, subject; ties keep packet order).
+Packet order (`packetOrder`, the bank sorted once; searches filter that list, so results need no sorting) = `orderPackets` (`js/sets.js`; owner, 2027-01-02, it used to be import order, which looked random: tournaments newest first, undated ones after them, then DOE, then practice banks), each set by `comparePacketOrder`
 (`js/rounds.js`): rounds by `compareRounds` (stage, then RR / numbered / elimination with wildcards first / quarterfinals,
-semifinals, finals, championship, tiebreakers / other, then the label's numbers; a seeding round after the RR rounds),
+semifinals, finals, championship, tiebreakers / other, then the label's numbers or date ("Aug 11 · Blair"); Swiss after RR; a seeding round after the RR rounds),
 then number, toss-up before bonus, so visual bonuses sit in their place. The Round dropdown (`setRounds`) and practice's
 packet order use the same comparator (owner, 2026-11-30: "Finals" sorted as text came before "Semifinals") with a ⇅ button
 (`#db-sort-next`) that steps to the next option (Shift: previous). Owner removed the Questions page's "Saved only" box

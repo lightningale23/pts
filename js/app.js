@@ -23,7 +23,7 @@ import { LiveRoom } from './live-game.js';
 import { LiveHost, LivePlayer } from './live.js';
 import { initAccount, drawAccount, accountsOn, sync, roomKey } from './account.js';
 import { avatar, openPicture } from './picture.js';
-import { setName, setNodes, sourceNodes, packetsLink } from './sets.js';
+import { setName, setNodes, sourceNodes, packetsLink, orderPackets } from './sets.js';
 
 // Science Bowl or Ocean Science Bowl: picked with the SB / OSB switch, remembered per browser.
 const COMPS = CONFIG.competitions || { sb: { name: 'Science Bowl', short: 'SB', bankFiles: CONFIG.bankFiles, useSheet: true } };
@@ -833,31 +833,34 @@ function renderDb() {
   if (focusAt >= 0) $(`#db-results [data-qid="${CSS.escape(focus)}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
 }
 
-// Packet order of the whole bank: sets as the bank lists them, each in its own order (comparePacketOrder).
-// Worked out once per bank; a search goes through the questions in this order, so what it finds is in it already.
-let packetOrdered = { of: null, list: null };
+// Packet order of the whole bank: packets newest first (orderPackets), each from its first question to its last
+// (comparePacketOrder). Worked out once per bank; a search goes through the questions in this order, so what it finds
+// is in it already.
+let packetOrdered = { of: null, list: null, years: null };
 function packetOrder() {
   if (packetOrdered.of !== state.questions) {
-    const bySet = new Map();
-    for (const q of state.questions) { const s = bySet.get(q.set); if (s) s.push(q); else bySet.set(q.set, [q]); }
-    packetOrdered = { of: state.questions, list: [...bySet.values()].flatMap(qs => qs.sort(comparePacketOrder)) };
+    const bySet = new Map(), years = new Map();
+    for (const q of state.questions) {
+      const s = bySet.get(q.set);
+      if (s) s.push(q); else bySet.set(q.set, [q]);
+      years.set(q.set, Math.max(years.get(q.set) || 0, +q.year || 0));
+    }
+    packetOrdered = { of: state.questions, years, list: orderPackets(years).flatMap(s => bySet.get(s).sort(comparePacketOrder)) };
   }
   return packetOrdered.list;
 }
 
-// Sort by (the Sort dropdown, or ⇅ to step through it; '' is packet order). Ties keep packet order, which
-// they're in already (packetOrder).
+// Sort by (the Sort dropdown, or ⇅ to step through it; '' is packet order, newest packets first). Ties keep packet
+// order, which they're in already (packetOrder).
 function sortQuestions(qs, sort) {
   if (!sort) return;
-  const year = q => +q.year || 0;
   const subj = new Map(state.facets.subjects.map(([s], i) => [s, i]));
-  const setAt = new Map(state.facets.sets.map(([s], i) => [s, i]));   // in compareSets order
-  const bySet = (a, b) => (setAt.get(a.set) ?? -1) - (setAt.get(b.set) ?? -1);
+  const setAt = sort === 'old' || sort === 'set' ? new Map(orderPackets(packetOrdered.years, sort).map((s, i) => [s, i])) : null;
+  const bySet = (a, b) => setAt.get(a.set) - setAt.get(b.set);
   const by = {
     easy: (a, b) => (a.difficulty ?? 99) - (b.difficulty ?? 99),
     hard: (a, b) => (b.difficulty ?? -1) - (a.difficulty ?? -1),
-    new: (a, b) => year(b) - year(a) || bySet(a, b),
-    old: (a, b) => (year(a) || 9999) - (year(b) || 9999) || bySet(a, b),
+    old: bySet,
     set: bySet,
     subject: (a, b) => (subj.get(a.subject) ?? 99) - (subj.get(b.subject) ?? 99),
   }[sort];

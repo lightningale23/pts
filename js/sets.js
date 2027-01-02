@@ -184,6 +184,16 @@ export const setMatches = (name, needle) => {
 };
 export const compareSets = (a, b) => setName(a).localeCompare(setName(b), undefined, { numeric: true, sensitivity: 'base' });
 
+// The order packets come in on the Questions page: newest tournament first ('new'), oldest first ('old') or A–Z ('set').
+// Ones with no known year come after the others; the DOE rounds follow all the tournaments, the practice banks come last.
+// years: Map of set name → year.
+export function orderPackets(years, how = 'new') {
+  const group = s => (s.startsWith('Practice: ') ? 2 : s.startsWith('DOE ') ? 1 : 0);
+  const year = s => +years.get(s) || 0;
+  const byYear = (a, b) => (!year(a) || !year(b) ? !year(a) - !year(b) : how === 'old' ? year(a) - year(b) : year(b) - year(a));
+  return [...years.keys()].sort((a, b) => group(a) - group(b) || (how === 'set' ? 0 : byYear(a, b)) || compareSets(a, b));
+}
+
 const roundText = r => (/^\d+$/.test(String(r)) ? `Round ${r}` : r);
 // "BASH 2025, Round 3, #14" (more: extra pieces for the end)
 const restOf = (q, more) => [q.round ? roundText(q.round) : '', q.num ? `#${q.num}` : '', ...more].filter(Boolean);

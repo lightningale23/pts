@@ -341,13 +341,16 @@
             <label for="db-sort">Sort by</label>
             <span class="sort-row">
               <select id="db-sort">
-                <option value="">Packet order</option>
-                <option value="easy">Easiest first</option>
-                <option value="hard">Hardest first</option>
-                <option value="new">Newest first</option>
-                <option value="old">Oldest first</option>
-                <option value="set">Set (A–Z)</option>
-                <option value="subject">Subject</option>
+                <optgroup label="Packet order">
+                  <option value="">Newest first</option>
+                  <option value="old">Oldest first</option>
+                  <option value="set">A–Z</option>
+                </optgroup>
+                <optgroup label="Mixed">
+                  <option value="easy">Easiest first</option>
+                  <option value="hard">Hardest first</option>
+                  <option value="subject">By subject</option>
+                </optgroup>
               </select>
               <button class="btn small sort-next" type="button" id="db-sort-next" title="Next sort order (Shift-click: previous)" aria-label="Next sort order">⇅</button>
             </span>
@@ -564,7 +567,7 @@
           <h2 id="help-browsing">Browsing the question bank</h2>
           <p>The <b>Questions</b> page lists every question. Filter by subject, subcategory, type (including visual bonuses), set, round or difficulty, or search for words in a question or answer.</p>
           <ul>
-            <li><b>Sort by</b> orders the results: packet order, easiest or hardest, newest or oldest set, set name, subject. The <b>⇅</b> button steps to the next order (Shift-click for the one before).</li>
+            <li><b>Sort by</b> orders the results. In packet order each packet runs from its first question to its last, with the newest packets first (or oldest first, or A–Z); or mix packets by difficulty or subject. The <b>⇅</b> button steps to the next order (Shift-click for the one before).</li>
             <li>Pick a set and the <b>Round</b> filter lists its rounds (RR1, DE4, Finals 1…). Click a question's set and round ("MIT 2025, Round 3, #12") to see that whole round in order.</li>
             <li>Every question has an ID, like <code>1qy21vz</code>. Type one in the search box to find that question, for example to send it to a friend.</li>
             <li>Page with the numbered buttons, <b>Go to page</b> or <kbd>←</kbd> <kbd>→</kbd>; <b>Per page</b> sets how many show at once.</li>

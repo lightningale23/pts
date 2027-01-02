@@ -80,3 +80,18 @@ test('rounds in the tournament\'s order: semifinals before finals, wildcards bef
   assert.deepEqual(qs.sort(comparePacketOrder).slice(0, 4).map(q => `${q.round} ${q.num} ${q.type}`),
     ['RR1 2 tossup', 'RR1 2 bonus', 'RR1 10 tossup', 'Semifinals 2 tossup']);
 });
+
+test('odd round names still come in the order they were played', async () => {
+  const { compareRounds } = await import('../js/rounds.js');
+  const inOrder = labels => {
+    const st = stagesFor('X', labels);
+    return labels.slice().sort((a, b) => compareRounds(a, b, st[a], st[b]));
+  };
+  const check = list => assert.deepEqual(inOrder(list.slice().sort()), list);
+  check(['RR1', 'RR3', 'SE1', 'Quarters', 'Semis', 'Finals']);                                // NSI2 2024
+  check(['RR1', 'RR3', 'SW1', 'SW5', 'Finals', 'Replacements']);                              // CLASH MS 2026
+  check(['Round 1', 'Round 5', 'Round 6', 'Round 7', 'Playoff 1', 'Playoff 2', 'Playoff 3']); // CSBL
+  check(['Jun 16 · Blair', 'Jun 30 · Blair', 'Jul 14 · Blair', 'Aug 11 · Albany', 'Sep 8 · RM', 'Sep 15 · Blair', 'Stuy Biology']); // Question Exchange
+  assert.equal(classifyRound('80 Question Energy Packet').kind, 'other');
+  assert.equal(stagesFor('X', ['Round 1', 'Round 6', 'Playoff 1'])['Round 6'], 'rr');
+});
