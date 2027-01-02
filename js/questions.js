@@ -535,10 +535,10 @@ export function packetAnswer(q) {
 export function pictureNotice(q) {
   const notes = q?.image ? String(q.notes || '') : '';
   const src = notes.match(/(?:^|;\s*)((photo|image): .*?https?:\/\/\S+)/);
-  if (src) return { short: `Real ${src[2]}, picked and ${/\blabeled\b/.test(src[1]) ? 'labeled' : 'cropped'} with AI`, credit: src[1][0].toUpperCase() + src[1].slice(1) };
+  if (src) return { short: `Real ${src[2]}, ${/\blabeled\b/.test(src[1]) ? 'labeled' : 'chosen'} by Claude`, credit: src[1][0].toUpperCase() + src[1].slice(1) };
   const drawn = notes.match(/(?:^|;\s*)picture (?:re)?drawn for the site(?: after (.*?\(doi [^)]+\)))?/);
   if (!drawn) return null;
-  return { short: 'Drawn with AI, not the packet’s own picture', credit: drawn[1] ? `Picture drawn after ${drawn[1]}` : '' };
+  return { short: 'Image reconstructed by Claude', credit: drawn[1] ? `Picture drawn after ${drawn[1]}` : '' };
 }
 
 export function looksLikeId(term) {

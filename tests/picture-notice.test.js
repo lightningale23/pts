@@ -16,10 +16,10 @@ test('every drawn picture and added photo has the notice, the packets’ own pic
 });
 
 test('photos are not called AI-made, and their credit stays out of what is sent before the answer', () => {
-  assert.equal(metaOf(byId.get('16tya1n')).picNote, 'Real photo, picked and labeled with AI');
-  assert.equal(metaOf(byId.get('13z4fjc')).picNote, 'Real photo, picked and cropped with AI');
-  assert.equal(metaOf(byId.get('dla9wa')).picNote, 'Real image, picked and labeled with AI');
-  assert.match(metaOf(byId.get('13sgfq0')).picNote, /^Drawn with AI/);
+  assert.equal(metaOf(byId.get('16tya1n')).picNote, 'Real photo, labeled by Claude');
+  assert.equal(metaOf(byId.get('13z4fjc')).picNote, 'Real photo, chosen by Claude');
+  assert.equal(metaOf(byId.get('dla9wa')).picNote, 'Real image, labeled by Claude');
+  assert.match(metaOf(byId.get('13sgfq0')).picNote, /^Image reconstructed by Claude$/);
   assert.match(pictureNotice(byId.get('16tya1n')).credit, /Carlin J\. Green, USGS \(public domain\).*azurite-and-malachite$/);
   assert.match(pictureNotice(byId.get('13sgfq0')).credit, /Argonne/);
 });

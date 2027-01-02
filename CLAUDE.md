@@ -1098,10 +1098,12 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
   images that you are decently confident the question is referring to, you can also label and add those"): 38 pictures (7 hidden, 31 from the
   review queue) come from `importer/drawn_visuals/` (`plots.py`, `schematics.py`, `scenes.py`; `OUT=DIR/ python3 scenes.py`; needs matplotlib,
   rdkit, radioactivedecay, periodictable). Notes say `picture drawn for the site ...`, and when values were made up to fit the key
-  (testcross counts, sandstone block, weighted graph, pipe) they say so. Four are photos labeled by `photos.py`
+  (testcross counts, sandstone block, weighted graph, pipe) they say so. Five are photos labeled by `photos.py`
   (sources and licenses in its `CREDITS` and in each row's notes; free licenses only). Owner, 2027-01-02: each
-  shows an AI notice under it (`pictureNotice` in `js/questions.js`, read from the notes' exact words `picture drawn for the site` /
-  `photo: ... URL`; also in downloads); a photo's credit shows only with the answer, since it can name it. Don't draw when the key depends on something the question doesn't give.
+  shows a notice under it, "Image reconstructed by Claude" or "Real photo, labeled by Claude" (`pictureNotice` in `js/questions.js`, read from the notes' exact words `picture drawn for the site` /
+  `photo: ... URL`; also in downloads); a photo's credit shows only with the answer, since it can name it. A friend's feedback (2027-01-02):
+  Inter font, big text, equal sides marked, everything in the picture named, no gradients, a real photo where a free one shows every labeled thing
+  (none does for the moon one, `dk4wca`: Posidonius has no hill to the right). Don't draw when the key depends on something the question doesn't give.
 - Missing question numbers (sweeps of 2026-11-21 and 2026-12-04, every set re-read against the packets): what's left
   is explained, not lost; the 12-04 sweep found nothing new to add. (Theme-slot questions printed as General Science
   used to be hidden and looked missing, e.g. Prometheus 2022 RR1 #1; they now have real subjects, see Question banks.)

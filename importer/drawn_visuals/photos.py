@@ -9,9 +9,9 @@ CREDITS = {
     'r12-16': 'image: Kim et al. 2020, EHT Collaboration, A&A 640, A69 (CC BY 4.0), cropped and labeled, https://doi.org/10.1051/0004-6361/202037493',
     'r14-2': 'photo: James St. John (CC BY 2.0), cropped, https://www.flickr.com/photos/jsjgeology/32899321587/',
     'r14-14': 'photo: Carlin J. Green, USGS (public domain), labeled, https://www.usgs.gov/media/images/azurite-and-malachite',
+    'sb12-16': 'photo: National Park Service, Great Sand Dunes (public domain), cropped and labeled, https://www.nps.gov/grsa/learn/nature/dune-types.htm',
 }
-import matplotlib
-FONT = str(Path(matplotlib.get_data_path()) / 'fonts/ttf/DejaVuSans-Bold.ttf')
+FONT = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
 
 def label(im, letter, at, tip, size=70, color='#ffffff'):
     d = ImageDraw.Draw(im); a, t = np.array(at, float), np.array(tip, float); u = (t - a) / np.hypot(*(t - a)); n = np.array([-u[1], u[0]])
@@ -21,7 +21,7 @@ def label(im, letter, at, tip, size=70, color='#ffffff'):
     d.text(tuple(a), letter, font=ImageFont.truetype(FONT, size), fill=color, anchor='mm', stroke_width=3, stroke_fill='black')
 
 def credit(im, t):
-    d = ImageDraw.Draw(im); d.text((im.width - 12, im.height - 10), t, font=ImageFont.truetype(FONT.replace('-Bold', ''), max(18, im.width // 50)), fill='white', anchor='rs', stroke_width=3, stroke_fill='black')
+    d = ImageDraw.Draw(im); d.text((im.width - 12, im.height - 10), t, font=ImageFont.truetype(FONT.replace('-Bold', '-Regular'), max(18, im.width // 50)), fill='white', anchor='rs', stroke_width=3, stroke_fill='black')
 
 def save(im, n): im.save(OUT / f'{n}.png')
 
@@ -40,3 +40,9 @@ im = im.crop(tuple(int(v*s) for v in (60, 235, 790, 620))); credit(im, 'James St
 
 im = Image.open(SRC / 'azurite-malachite.jpg').convert('RGB'); im = ImageEnhance.Brightness(im).enhance(1.35); im.thumbnail((1400, 1400)); s = im.width / 853
 label(im, 'A', (190*s, 200*s), (368*s, 215*s), 84); label(im, 'B', (725*s, 300*s), (590*s, 440*s), 84); save(im, 'r14-14')
+
+im = Image.open(SRC / 'parabolic-dunes.jpg').convert('RGB'); im = im.crop((380, 190, 2000, 1230)); im.thumbnail((1400, 1400))
+im = ImageEnhance.Brightness(im).enhance(1.15); d = ImageDraw.Draw(im); x, y0, y1 = 110, 840, 560
+for w, c, g in ((26, 'black', 5), (16, 'white', 0)):
+    d.line([(x, y0 + g), (x, y1)], fill=c, width=w); d.polygon([(x, y1 - 62 - g * 2), (x - 36 - g * 1.6, y1 + g), (x + 36 + g * 1.6, y1 + g)], fill=c)
+d.text((x + 55, 715), 'wind', font=ImageFont.truetype(FONT, 62), fill='white', anchor='lm', stroke_width=5, stroke_fill='black'); save(im, 'sb12-16')
