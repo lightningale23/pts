@@ -2,7 +2,7 @@
   {
     "date": "2027-01-02",
     "items": [
-      "Questions and Saved pages on phones: smaller cards, so more fit on the screen. Read this one, Search Google, Share, Report, the packets link and the question's ID are now in the ⋯ menu next to Show answer, and the filters open from a Filters button next to the search box.",
+      "Smaller question cards on the Questions and Saved pages, so more fit on the screen. On computers, Read this one and Search Google are on the same line as Show answer. On phones, they're in a ⋯ menu there with Share, Report, the packets link and the question's ID, and the filters open from a Filters button next to the search box.",
       "Shorter wording across the site: Qs for questions, MC and SA for multiple choice and short answer, HS and MS for high and middle school, TU for toss-up on the Stats page. Hover over one for the full word, or see the list on the Help page.",
       "Fixed: the Stats page showed a stray \"null\" above some headings before you had buzzed on anything.",
       "Packet order on the Questions page now starts with the newest tournaments and goes back in time, instead of the order packets were added to the site. Sort by can also go oldest first or A–Z. Rounds that were out of place are fixed too, such as NSI2's quarterfinals and semifinals coming after the finals.",

@@ -849,7 +849,8 @@ Owner asked (2026-11-22) for consistent locations on phones and a top bar that d
   button (`#db-more`, with how many are on) show; it opens the filters, a two-column grid, and Per page (`#db-filters.open`). No page
   buttons above the results, only below. Changing tabs scrolls to the top (`route`).
 - Question cards (Questions and Saved pages; owner, 2026-11-23: "standardize"): the header is `.head` (subject,
-  subcategory) and `.where` (type, ID, source), `display: contents` on big screens so desktop is unchanged. On phones
+  subcategory) and `.where` (type, ID, source), `display: contents` on big screens, where Read this one and Search Google
+  are small buttons at the right end of the Show answer line (owner, 2027-01-02: less height on desktop too). On phones
   `.db-item` is a grid placed by `order`: subject, subcategory … difficulty ★ / type, source / question… / Show answer … ⋯. Everything else (Read this one,
   Search Google, Share, Report, Packets, the ID) is in the ⋯ menu (`cardFoot` / `toggleCardMenu` in `js/app.js`; owner, 2027-01-02: the buttons made it
   clunky, don't put them back on the card). A new button for cards goes in both places.

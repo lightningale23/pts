@@ -807,10 +807,7 @@ function renderDb() {
     cardFoot(q, 'questions', el('details', {}, el('summary', {}, 'Show answer'),
       el('p', { class: 'ans', html: hl(q.choices && q.answerLetter ? `${q.answerLetter}) ${richText(q.answerText)}` : richText(q.answer)) }),
       q.accept ? el('p', { html: `Also accepted: ${hl(richText(q.accept))}` }) : null,
-      packetAnswerLine(q), pictureCreditLine(q))),
-    el('div', { class: 'actions' },
-      el('button', { class: 'btn small', type: 'button', onclick: () => playOne(q) }, 'Read this one'),
-      googleButton(q)))) :
+      packetAnswerLine(q), pictureCreditLine(q))))) :
     [el('li', { class: 'stats-empty' }, looksLikeId(term)
       ? extrasLoading().length ? `Still loading ${extrasName(extrasLoading())}…` : `No ${COMPS[state.comp].name} question has the ID “${term.replace(/^(?:id\s*[:#]?|#)\s*/, '')}”.${Object.keys(COMPS).length > 1 ? ` If it's ${Object.keys(COMPS).filter(k => k !== state.comp).map(k => `${/^[aeiou]/i.test(COMPS[k].name) ? 'an' : 'a'} ${COMPS[k].name}`).join(' or ')} question, switch at the top of the page.` : ''}`
       : 'No questions match. Try fewer words or clear a filter.')]));
@@ -933,10 +930,18 @@ function kindLabel(q) {
   return el('span', { class: 'kind', title: `${kindName(q)}, ${mc ? 'multiple choice' : 'short answer'}` }, `${kindName(q)}, ${mc ? 'MC' : 'SA'}`);
 }
 
-// The bottom of a card: the answer, and on phones a ⋯ button whose menu holds what big screens show as buttons.
+// Read this one and Search Google, for a card's bottom line or its menu.
+function cardActions(q, size) {
+  const own = state.byId?.get(q.id);
+  return [
+    own ? el('button', { class: `btn ${size}`, type: 'button', onclick: () => playOne(own) }, 'Read this one') : null,
+    q.question ? googleButton(q, size) : null];
+}
+
+// The bottom of a card: the answer with the buttons on the same line; on phones a ⋯ button, whose menu holds all of a card's buttons.
 function cardFoot(q, where, answer) {
   const more = el('button', { class: 'more-btn', type: 'button', title: 'More', 'aria-label': 'More', 'aria-expanded': 'false', onclick: () => toggleCardMenu(more, q, where) }, '⋯');
-  return el('div', { class: 'card-foot' }, answer, more);
+  return el('div', { class: 'card-foot' }, answer, el('div', { class: 'actions' }, cardActions(q, 'tiny')), more);
 }
 
 let cardMenu = null;   // the open one: { menu, btn }
@@ -950,10 +955,8 @@ function toggleCardMenu(btn, q, where) {
   const wasOpen = cardMenu?.btn === btn;
   closeCardMenu();
   if (wasOpen) return;
-  const own = state.byId?.get(q.id);
   const menu = el('div', { class: 'card-menu', role: 'group', 'aria-label': 'More' },
-    own ? el('button', { class: 'btn', type: 'button', onclick: () => playOne(own) }, 'Read this one') : null,
-    q.question ? googleButton(q) : null,
+    cardActions(q, 'small'),
     shareButton(q), reportButton(q, { where }), packetsLink(q.set), idLabel(q));
   // Anything but Share (it says "Link copied") closes it. Capture: these buttons stop their clicks from going further.
   menu.addEventListener('click', e => { if (e.target.closest('a, button:not(.share-btn)')) setTimeout(closeCardMenu); }, true);
@@ -1091,10 +1094,7 @@ function drawSaved() {
     cardFoot(q, 'saved', q.answer ? el('details', {}, el('summary', {}, 'Show answer'),
       el('p', { class: 'ans', html: q.choices && q.answerLetter ? `${q.answerLetter}) ${richText(q.answerText)}` : richText(q.answer) }),
       q.accept ? el('p', { html: `Also accepted: ${richText(q.accept)}` }) : null,
-      packetAnswerLine(state.byId?.get(q.id) || q), pictureCreditLine(state.byId?.get(q.id) || q)) : null),
-    state.byId?.has(q.id) || q.question ? el('div', { class: 'actions' },
-      state.byId?.has(q.id) ? el('button', { class: 'btn small', type: 'button', onclick: () => playOne(state.byId.get(q.id)) }, 'Read this one') : null,
-      q.question ? googleButton(q) : null) : null))));
+      packetAnswerLine(state.byId?.get(q.id) || q), pictureCreditLine(state.byId?.get(q.id) || q)) : null)))));
 }
 
 // The Saved tab shows how many there are ("Saved (3)"; a badge on the phone tab bar).

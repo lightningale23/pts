@@ -1032,6 +1032,6 @@ export function googleUrl(q) {
   return `https://www.google.com/search?q=${encodeURIComponent(searchText(q))}`;
 }
 // "Search Google": after the answer, and on the Questions and Saved pages. (The offline app hides it by its address.)
-export function googleButton(q) {
-  return el('a', { class: 'btn small google-search', href: googleUrl(q), target: '_blank', rel: 'noopener', title: 'Look this question up on Google (opens a new tab)' }, 'Search Google');
+export function googleButton(q, small = 'small') {
+  return el('a', { class: `btn ${small} google-search`, href: googleUrl(q), target: '_blank', rel: 'noopener', title: 'Look this question up on Google (opens a new tab)' }, 'Search Google');
 }
