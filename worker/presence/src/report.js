@@ -40,6 +40,7 @@ export function cleanReport(p) {
   const id = str(p.id, 20);
   if (!/^[a-z0-9]{3,16}$/i.test(id) || !REASONS[p.reason]) return null;
   const q = p.q && typeof p.q === 'object' ? p.q : {};
+  const want = p.reason === 'category' && p.want && typeof p.want === 'object' ? { subject: safe(p.want.subject, 40), subcategory: safe(p.want.subcategory, 60) } : null;
   return {
     v: 1, id, reason: p.reason,
     comp: /^[a-z]{2,4}$/.test(p.comp) ? p.comp : 'sb',
@@ -47,6 +48,7 @@ export function cleanReport(p) {
     given: safe(p.given, 200),
     ruled: ['right', 'wrong'].includes(p.ruled) ? p.ruled : '',
     where: ['practice', 'questions', 'saved'].includes(p.where) ? p.where : 'practice',
+    ...(want?.subject ? { want } : {}),   // the subject and subcategory the player says it belongs in
     q: {
       set: safe(q.set, 80), round: safe(q.round, 20), num: safe(q.num, 10), type: safe(q.type, 10), format: safe(q.format, 10),
       subject: safe(q.subject, 40), subcategory: safe(q.subcategory, 60),
@@ -69,6 +71,7 @@ export function reportBody(r) {
   return [
     `**Problem:** ${REASONS[r.reason]}`,
     r.from ? `**From:** ${r.from}` : null,
+    r.want ? `**Should be:** ${[r.want.subject, r.want.subcategory].filter(Boolean).join(', ')}` : null,
     r.comment ? `**Details:**\n${quote(r.comment)}` : null,
     r.given ? `**Their answer:** ${r.given}${r.ruled ? ` (ruled ${r.ruled})` : ''}` : null,
     '',

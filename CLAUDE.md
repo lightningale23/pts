@@ -700,7 +700,8 @@ When the owner says "check the reports" / "fix the issues":
   (REST only; GraphQL is blocked here). Each issue body and comment ends in a ```json block:
   `id`, `comp` (sb/osb → `data/questions.csv` / `data/osb-questions.csv`, or `data/visual-bonuses.csv`
   when `q.image` is set), `reason` (answer, ruling, text, math, choices, picture, category, other),
-  `comment`, `given` (the player's answer) and `ruled`, plus the question as the player saw it.
+  `comment`, `given` (the player's answer), `ruled` and, for category, `want` {subject, subcategory} (where the player says it
+  belongs, if they picked; "Use it" on the Edit tab fills it in), plus the question as the player saw it.
   Read the comments too: `gh api repos/lightningale23/pts/issues/N/comments`.
 - Find the row by `id`, fix it in place with the csv module (never change the id). `ruling`
   reports are usually an `accept` alternate or a checker fix (add a test, see Answer checker

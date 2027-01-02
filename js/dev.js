@@ -19,7 +19,7 @@ import {
 import { choiceStarts } from './engine.js';
 import { Stats } from './stats.js';
 import { googleUrl } from './game-view.js';
-import { REASONS } from './report.js';
+import { REASONS, wantText } from './report.js';
 import { presenceIds } from './presence.js';
 import { iceServers, getPeerClass, DEFAULT_ICE } from './net.js';
 
@@ -1375,6 +1375,8 @@ tab('edit', 'Edit', pane => {
     const drawReports = () => repBox.replaceChildren(...(!rep ? [] : [el('div', { class: 'rv-sim' },
       el('h3', {}, 'Report ', el('a', { href: rep.url, target: '_blank', rel: 'noopener' }, `#${rep.number}`), `: ${rep.problem}`),
       rep.reports.map(x => el('div', { class: 'rv-simrow' },
+        x.want ? el('div', {}, 'Should be ', el('b', {}, wantText(x.want)), ' ',
+          btn('Use it', () => setForm({ ...current(), subject: x.want.subject, subcategory: x.want.subcategory }), { title: 'Puts it in the form' })) : null,
         x.comment ? el('div', {}, `“${x.comment}”`) : el('div', { class: 'muted' }, '(no details)'),
         x.from ? el('div', { class: 'muted' }, `From ${x.from}`) : null,
         x.given ? el('div', { class: 'muted' }, `Player answered “${x.given}”${x.ruled ? `, ruled ${x.ruled}` : ''}.`) : null)),
@@ -1524,7 +1526,7 @@ tab('reports', 'Reports', pane => {
   const hay = iss => {
     const q = S.byId.get(iss.id), p = iss.reps[0]?.q || {};
     return `${iss.id} #${iss.number} ${iss.title} ${p.set} ${p.round} ${p.subject} ${q?.set || ''} ${q?.question || p.question || ''} ${q?.answer || p.answer || ''} `
-      + iss.reps.map(x => `${x.comment} ${x.given}`).join(' ') + iss.notes.map(n => n.body).join(' ');
+      + iss.reps.map(x => `${x.comment} ${x.given} ${wantText(x.want)}`).join(' ') + iss.notes.map(n => n.body).join(' ');
   };
   const filtered = () => {
     const f = R.f, words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -1600,13 +1602,14 @@ tab('reports', 'Reports', pane => {
     if (q && p.answer && norm(p.answer) !== norm(curAnswer)) changed.push('answer');
     const stateLine = iss.state === 'open' ? el('span', { class: 'bad' }, 'Open')
       : el('span', { class: 'ok' }, `Closed${iss.stateReason === 'not_planned' ? ' (not changed)' : ''}`);
-    const where = [COMPS[iss.comp]?.short || iss.comp.toUpperCase(), q?.set ?? p.set, q?.round ?? p.round, (q?.num ?? p.num) ? `#${q?.num ?? p.num}` : '', q?.type ?? p.type, q?.subject ?? p.subject].filter(Boolean).join(' · ');
+    const where = [COMPS[iss.comp]?.short || iss.comp.toUpperCase(), q?.set ?? p.set, q?.round ?? p.round, (q?.num ?? p.num) ? `#${q?.num ?? p.num}` : '', q?.type ?? p.type, q?.subject ?? p.subject, q ? q.subcat : p.subcategory].filter(Boolean).join(' · ');
 
     const repRow = x => {
       const verdict = q && x.given ? checkAnswer(q, x.given) : null;
       return el('div', { class: 'rv-simrow' },
         el('div', {}, el('b', {}, REASON_SHORT[x.reason] || x.reason || 'Report'), ': ',
-          x.comment ? `“${x.comment}”` : el('span', { class: 'muted' }, '(no details)')),
+          x.want ? ['should be ', el('b', {}, wantText(x.want)), x.comment ? '. ' : ''] : null,
+          x.comment ? `“${x.comment}”` : x.want ? null : el('span', { class: 'muted' }, '(no details)')),
         x.from ? el('div', { class: 'muted' }, `From ${x.from}`) : null,
         x.given ? el('div', {}, `Answered “${x.given}”${x.ruled ? `, ruled ${x.ruled}` : ''}. `,
           verdict ? el('span', { class: verdict.correct ? 'ok' : 'bad' }, `Checker now: ${verdict.correct ? 'accepted' : 'rejected'}`) : null) : null,
