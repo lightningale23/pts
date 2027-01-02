@@ -68,6 +68,17 @@ export const SUBCATEGORY_ORDER = {
   'Social Sciences': ['History & Exploration', 'Law & Policy', 'Fisheries & Economics', 'Environment & Society'],
 };
 
+// The subjects and subcategories a question can be filed under: [[subject, [subcategory...]]...]. (SUBCATEGORY_ORDER
+// lists both competitions' together, so Ocean Science Bowl's own Biology and Chemistry ones are named here.)
+const OSB_SHARED = {
+  Biology: ['Fish & Sharks', 'Mammals, Reptiles & Birds', 'Invertebrates', 'Plankton, Algae & Microbes', 'Ecology & Habitats'],
+  Chemistry: ['Seawater Composition', 'Gases, Carbon & Acidification', 'Nutrients & Cycles', 'Pollution & Contaminants'],
+};
+export function categoriesOf(comp) {
+  if (comp === 'osb') return OSB_SUBJECTS.map(s => [s, OSB_SHARED[s] || SUBCATEGORY_ORDER[s] || []]);
+  return [...SB_SUBJECTS, 'Computer Science'].map(s => [s, SUBCATEGORY_ORDER[s].filter(x => !OSB_SHARED[s]?.includes(x))]);
+}
+
 // Shorter labels for the settings chips (the full name is the chip's tooltip).
 export const SUBCATEGORY_SHORT = {
   'Genetics & Molecular Biology': 'Genetics & Molecular',

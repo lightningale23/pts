@@ -6,6 +6,7 @@ import { $, el, store, NO_AUTOCORRECT } from './util.js';
 import { CONFIG } from './config.js';
 import { plainText } from './text.js';
 import { sourceText } from './sets.js';
+import { categoriesOf } from './questions.js';
 import { ACCOUNT_KEY } from './sync.js';
 
 const KEY = 'pts.reported.v1';   // { [questionId]: time reported }, so the button can say "Reported"
@@ -87,7 +88,7 @@ export function questionLink(q, comp = currentComp()) {
 }
 
 // What gets sent: enough to find the question (its ID) and to read the problem without the site.
-export function reportPayload(q, { reason, comment = '', given = '', ruled = '', where = 'practice', comp } = {}) {
+export function reportPayload(q, { reason, comment = '', given = '', ruled = '', where = 'practice', comp, want } = {}) {
   return {
     v: 1,
     id: q.id,
@@ -97,6 +98,7 @@ export function reportPayload(q, { reason, comment = '', given = '', ruled = '',
     given: given ? cut(given, 200) : '',
     ruled: ruled || '',
     where,
+    ...(reason === 'category' && want?.subject ? { want: { subject: want.subject, subcategory: want.subcategory || '' } } : {}),
     q: {
       set: q.set || '', round: q.round || '', num: q.num || '', type: q.type || '', format: q.format || '',
       subject: q.subject || '', subcategory: q.subcat || q.subcategory || '',
@@ -113,10 +115,14 @@ export function issueTitle(p) {
   return cut(`Question ${p.id}: ${REASON_LABEL[p.reason] || p.reason}${src ? ` (${src})` : ''}`, 200);
 }
 
+// Where the player says the question belongs: "Chemistry, Organic Chemistry"
+export const wantText = w => [w?.subject, w?.subcategory].filter(Boolean).join(', ');
+
 // The same issue, opened by the player on GitHub (needs a GitHub account).
 export function githubIssueUrl(p) {
   const body = [
     `**Problem:** ${REASON_LABEL[p.reason] || p.reason}`,
+    p.want ? `**Should be:** ${wantText(p.want)}` : '',
     p.comment ? `**Details:** ${p.comment}` : '',
     p.given ? `**Their answer:** "${p.given}"${p.ruled ? ` (ruled ${p.ruled})` : ''}` : '',
     '',
@@ -146,6 +152,22 @@ export async function sendReport(p) {
   } finally { clearTimeout(timer); }
 }
 
+// "Wrong subject or subcategory": one dropdown of everywhere the question could go, its own subject first.
+// Values are "Subject|Subcategory" ("Subject|" = that subject, subcategory not known).
+function categoryPick(q) {
+  const cats = categoriesOf(currentComp()).sort((a, b) => (b[0] === q.subject) - (a[0] === q.subject));
+  const names = cats.flatMap(([s, subs]) => [s, ...subs]);
+  const plain = n => names.indexOf(n) === names.lastIndexOf(n);   // "Physics" is also one of Energy's
+  return el('select', { id: 'report-want', 'aria-label': 'Where it should be' },
+    el('option', { value: '' }, 'Should be…'),
+    cats.map(([s, subs]) => el('optgroup', { label: s },
+      subs.map(n => {
+        const now = s === q.subject && n === (q.subcat || q.subcategory);
+        return el('option', { value: `${s}|${n}`, disabled: now }, `${plain(n) ? n : `${s}: ${n}`}${now ? ' (now)' : ''}`);
+      }),
+      s === q.subject ? null : el('option', { value: `${s}|` }, subs.length ? `${s}: not sure which` : s))));
+}
+
 // The report form, in the site's dialog. onDone() runs after a report is sent.
 export function openReport(q, { given = '', ruled = '', where = 'practice', onDone } = {}) {
   if (!q?.id) return;
@@ -162,13 +184,15 @@ export function openReport(q, { given = '', ruled = '', where = 'practice', onDo
     el('input', { type: 'checkbox', checked: !!store.get(NAMED, false) }), ` Put my username (${me.me.username}) on it. Reports are public on GitHub.`) : null;
   const send = el('button', { class: 'btn primary', type: 'submit' }, 'Send report');
   const src = sourceText(q);
+  const want = categoryPick(q);
+  want.hidden = true;
   form.append(...[
     el('h2', {}, 'Report a problem'),
     el('p', { class: 'meta' }, `${q.subject || ''} ${q.type === 'bonus' ? 'bonus' : 'toss-up'}${src ? `, ${src}` : ''} (ID ${q.id})`),
     el('fieldset', { class: 'report-reasons' }, el('legend', { class: 'sr-only' }, 'What’s wrong?'),
-      reasons.map(([k, label]) => el('label', {},
+      reasons.flatMap(([k, label]) => [el('label', {},
         el('input', { type: 'radio', name: 'reason', value: k, required: true, checked: k === 'ruling' && ruled === 'wrong' }),
-        ' ', label))),
+        ' ', label), k === 'category' ? want : null])),
     el('label', { class: 'report-comment-label', for: 'report-comment' }, 'Details (optional)'),
     comment,
     given ? el('p', { class: 'meta' }, `Your answer “${given}” is sent with the report.`) : null,
@@ -177,12 +201,14 @@ export function openReport(q, { given = '', ruled = '', where = 'practice', onDo
     el('div', { class: 'actions' },
       el('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Cancel'),
       send)].filter(Boolean));
+  form.addEventListener('change', () => { want.hidden = form.querySelector('input[name=reason]:checked')?.value !== 'category'; });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const reason = form.querySelector('input[name=reason]:checked')?.value;
     if (!reason) { status.textContent = 'Pick what’s wrong first.'; return; }
     if (reason === 'other' && !comment.value.trim()) { status.textContent = 'Say what’s wrong in the details box.'; comment.focus(); return; }
-    const p = reportPayload(q, { reason, comment: comment.value, given, ruled, where });
+    const [subject, subcategory] = want.value.split('|');
+    const p = reportPayload(q, { reason, comment: comment.value, given, ruled, where, want: { subject, subcategory } });
     const withName = !!named?.querySelector('input').checked;
     if (named) store.set(NAMED, withName);
     send.disabled = true;

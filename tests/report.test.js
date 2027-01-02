@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { categoriesOf } from '../js/questions.js';
 import { reportPayload, githubIssueUrl, stateOf } from '../js/report.js';
 import { cleanReport, reportBody, issueTitle, handleReport } from '../worker/presence/src/report.js';
 
@@ -77,4 +79,27 @@ test('what became of a report: by its issue number, or for older ones by the que
   assert.deepEqual(stateOf({ id: 'abc', at: 300 }, list), { number: 20, state: 'fixed' });
   assert.deepEqual(stateOf({ id: 'abc', at: 900 }, list), { number: 30, state: 'open' });
   assert.equal(stateOf({ id: 'zzz', at: 1 }, list), null);
+});
+
+test('a wrong-category report carries where the question should be', () => {
+  const p = reportPayload(q, { reason: 'category', want: { subject: 'Physics', subcategory: 'Optics' }, comp: 'sb' });
+  const r = cleanReport(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(r.want, { subject: 'Physics', subcategory: 'Optics' });
+  assert.match(reportBody(r), /\*\*Should be:\*\* Physics, Optics\n/);
+  assert.match(decodeURIComponent(githubIssueUrl(p)), /\*\*Should be:\*\* Physics, Optics/);
+  // nothing picked, or another problem picked after it
+  assert.ok(!('want' in cleanReport(reportPayload(q, { reason: 'category', want: { subject: '' } }))));
+  assert.ok(!('want' in cleanReport({ ...p, reason: 'text' })));
+  assert.ok(!('want' in reportPayload(q, { reason: 'text', want: { subject: 'Physics' } })));
+});
+
+test('the categories to pick from are the importer\'s, for each competition', () => {
+  const py = readFileSync(new URL('../importer/subcategory_rules.py', import.meta.url), 'utf8');
+  const [sb, osb] = py.slice(py.indexOf("'sb': {")).split("'osb': {");
+  for (const [comp, src] of [['sb', sb], ['osb', osb]]) {
+    const names = Object.fromEntries([...src.matchAll(/'([^']+)': \[([^\]]+)\]/g)].map(([, s, l]) => [s, [...l.matchAll(/'([^']+)'/g)].map(m => m[1])]));
+    const got = categoriesOf(comp).filter(([, l]) => l.length);
+    assert.equal(got.length, Object.keys(names).length);
+    for (const [s, l] of got) assert.deepEqual([...l].sort(), names[s].sort(), `${comp} ${s}`);
+  }
 });

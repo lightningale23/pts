@@ -1004,6 +1004,8 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 .report-form .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
 .report-reasons { border: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
 .report-reasons label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+.report-reasons select { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--paper); }
+.report-reasons select[hidden] { display: none; }
 .report-comment-label { display: block; font-weight: 600; margin-bottom: 4px; }
 .report-form textarea {
   width: 100%; font: inherit; padding: 8px 10px; resize: vertical;
