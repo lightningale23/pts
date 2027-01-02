@@ -48,7 +48,7 @@ that isn't rated yet (a new import) shows NR (not rated).
 - **Saved:** starred questions (B while practicing), to review or practice.
 - **Download:** saved questions, this session's or the ones you've played (Stats) as a PDF (print),
   Word file, text, spreadsheet or flashcards, with answers inline, as a key at the end, or left out.
-- **Stats:** accuracy, negs and buzz point by subject, recent questions, practice missed questions,
+- **Stats** (the person button, with or without an account): accuracy, negs and buzz point by subject, recent questions, practice missed questions,
   CSV export. Kept in the browser, and in your account if you sign in.
 - **Read:** for someone reading the questions out loud to people in the same room: one packet or round in order,
   or random, with the whole question and answer shown, buttons for who got it, scores for any number of teams, and clocks.

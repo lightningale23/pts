@@ -70,8 +70,6 @@
       <a href="#rooms" data-route="rooms"><svg class="tab-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6.1M17.5 14.4c1.8.7 3 2.6 3 5.1"/></svg><span class="tab-label">Rooms</span></a>
       <a href="#questions" data-route="questions"><svg class="tab-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg><span class="tab-label">Questions</span></a>
       <a href="#saved" data-route="saved"><svg class="tab-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="tab-label">Saved</span><span class="tab-count" hidden></span></a>
-      <a href="#stats" data-route="stats"><svg class="tab-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20.5h16M7 17v-5M12 17V7M17 17v-8"/></svg><span class="tab-label">Stats</span></a>
-      <a href="#help" data-route="help"><svg class="tab-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg><span class="tab-label">Help</span></a>
     </nav>
     <span class="online" id="online" hidden role="status"><span class="online-dot" aria-hidden="true"></span><span class="online-n"></span><span class="online-label"> online</span></span>
     <span class="ping" id="ping" hidden role="status" title="Connection to the room"><span class="ping-dot"></span><span class="ping-ms"></span></span>
@@ -80,10 +78,14 @@
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
       <span class="menu-badge" hidden></span>
     </button>
-    <!-- online --><a class="icon-btn account-btn" id="account-btn" href="#account" title="Sign in to sync your devices" aria-label="Sign in to sync your devices" hidden>
+    <!-- Stats and the account (and, on phones, Help): #me-tabs switches between them -->
+    <a class="icon-btn account-btn" id="account-btn" href="#stats" title="Your stats" aria-label="Your stats">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.5-3.9 3.5-6 7.2-6s6.7 2.1 7.2 6"/></svg>
       <span class="account-letter" aria-hidden="true"></span>
-    </a><!-- /online -->
+    </a>
+    <a class="icon-btn help-btn" id="help-btn" href="#help" title="Help" aria-label="Help">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 9a3.5 3.5 0 1 1 4.9 3.2c-.9.5-1.5 1.1-1.5 2.1v.5"/><circle cx="12" cy="18.6" r=".7" fill="currentColor"/></svg>
+    </a>
     <button class="icon-btn" id="theme-toggle" type="button" title="Switch light/dark theme" aria-label="Switch light/dark theme">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
     </button>
@@ -92,6 +94,13 @@
   <div id="banner" class="banner" hidden></div>
 
   <main id="main">
+    <!-- Above Stats and the account page, both behind the top bar's person button (Help is here only on phones) -->
+    <nav class="me-tabs" id="me-tabs" aria-label="Your pages" hidden>
+      <a href="#stats" data-route="stats">Stats</a>
+      <a href="#account" data-route="account" id="me-account">Account</a>
+      <a href="#help" data-route="help">Help</a>
+    </nav>
+
     <!-- ───────── Play (used by Practice and by Rooms once joined) ───────── -->
     <section id="view-play" class="view" hidden>
       <div class="play-grid">
@@ -543,7 +552,7 @@
           <h2 id="help-download">Downloading questions</h2>
           <p>Take questions with you: a printout, a Word file to study from, or flashcards.</p>
           <ul>
-            <li><b>Download</b> is on the <b>Saved</b> page, next to <b>This session</b>'s Clear, and on the <b>Stats</b> page (<b>Download questions</b>: the ones you've played, today, this week, the last 100 or all of them, optionally just the ones you missed).</li>
+            <li><b>Download</b> is on the <b>Saved</b> page, next to <b>This session</b>'s Clear, and on your <b>Stats</b> page, behind the person button at the top (<b>Download questions</b>: the ones you've played, today, this week, the last 100 or all of them, optionally just the ones you missed).</li>
             <li>File types: <b>PDF</b> (opens the print dialog; pick <i>Save as PDF</i>), <b>Word</b> (.docx, pictures included), <b>Text</b>, <b>Spreadsheet</b> (.csv) and <b>Flashcards</b> (a question, a tab, the answer: import it into Quizlet or Anki).</li>
             <li>Answers go under each question, in an answer key at the end (good for quizzing yourself), or nowhere. From This session and Stats you can include what you answered.</li>
           </ul>
@@ -588,7 +597,7 @@
           <p class="help-part-label" aria-hidden="true">About</p>
 
           <!-- online --><h2 id="help-account">Accounts and syncing</h2>
-          <p>Press the person button at the top to sign in. Sign in to the same <a href="#account">account</a> on your phone, laptop or any other device and they all have the same stats, saved questions, settings, room name, picture and theme. An account is optional; everything works without one.</p>
+          <p>Press the person button at the top for your stats, then <b>Sign in</b>. Sign in to the same <a href="#account">account</a> on your phone, laptop or any other device and they all have the same stats, saved questions, settings, room name, picture and theme. An account is optional; everything works without one.</p>
           <ul>
             <li>Make one with a username and password (no email needed)<span data-google hidden>, or with your Google account: you still pick a username, and your picture starts as your Google one</span>. With a password, write down the <b>recovery code</b> you get: it's the way back in if you forget your password.</li>
             <li>Your account page lists the questions you've reported and whether they've been fixed.</li>

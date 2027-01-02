@@ -1101,7 +1101,7 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 .settings .set-tabs:not(:has(> :nth-child(4))) { grid-template-columns: repeat(3, 1fr); }
 
 /* ── Small screens ───────────────────────────────────────
-   Tablets: a tighter top bar so all seven tabs fit on one line.
+   Tablets: a tighter top bar so the tabs and buttons fit on one line.
    Phones and small tablets (≤ 820px): the tabs move to a bar at the bottom of the screen, so the
    top bar is one short row; on Practice the buzzer and Next / Skip / Pause (#dock) always sit at the
    bottom of the screen, right above the tab bar, whatever the question's length. */
@@ -1370,8 +1370,25 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 
 /* ── Accounts (js/account.js) ────────────────────────────── */
 .account-btn { position: relative; text-decoration: none; color: inherit; }
-.account-btn[hidden] { display: none; }
-.account-btn[aria-current="page"] { background: var(--surface-2); }
+.help-btn { color: inherit; }
+body:is([data-route="stats"], [data-route="account"]) .account-btn,
+body[data-route="help"] .help-btn { background: var(--surface-2); border-color: var(--muted); }
+/* Stats | Account above those pages. Help joins them on phones, where the top bar has no room for its button. */
+.me-tabs { display: flex; width: fit-content; max-width: 100%; margin: 0 auto 24px; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: 999px; }
+.me-tabs[hidden] { display: none; }
+.me-tabs a { min-width: 104px; padding: 8px 18px; border-radius: 999px; color: var(--muted); text-align: center; text-decoration: none; font-weight: 700; white-space: nowrap; }
+.me-tabs a:hover { color: var(--ink); }
+.me-tabs a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+@media (min-width: 561px) {
+  .me-tabs [data-route="help"], body[data-route="help"] .me-tabs,
+  .me-tabs:not(:has([data-route="account"])) { display: none; }   /* no accounts (offline copy): only Stats is left */
+}
+@media (max-width: 560px) {
+  .help-btn { display: none; }
+  .me-tabs { width: auto; margin-bottom: 20px; }
+  .me-tabs a { flex: 1; min-width: 0; padding: 9px 8px; }
+  body[data-route="help"] .account-btn { background: var(--surface-2); border-color: var(--muted); }
+}
 .account-btn.in svg { display: none; }
 .account-letter { font: 800 1.02rem/1 var(--font-display); }
 .account-letter:empty { display: none; }
@@ -1465,6 +1482,6 @@ button.avatar { cursor: pointer; }
 @media (max-width: 400px) {
   .topbar { gap: 6px; }
   .topbar .icon-btn { width: 36px; height: 36px; }
-  .topbar:has(#ping:not([hidden])) .account-btn { display: none; }   /* in a room */
+  .topbar:has(#ping:not([hidden])) #theme-toggle { display: none; }   /* in a room */
 }
 @media (max-width: 340px) { .topbar { gap: 3px; padding-left: 12px; padding-right: 12px; } }

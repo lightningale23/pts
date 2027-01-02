@@ -388,12 +388,14 @@ function drawKeeping() {
   if (at >= 0) inputs()[at]?.focus({ preventScroll: true });
 }
 
-// The top bar's button: a person, or the account's first letter with a dot for how syncing is going.
+// The top bar's button (Stats and the account): a person, or the account's first letter with a dot for how syncing is going.
 function drawButton() {
   const b = $('#account-btn');
   if (!b) return;
   const st = sync.state, name = st?.token ? st.me.username || st.me.google || '' : '';
-  b.hidden = false;
+  // It opens Stats, with the account a tab away; a device that was signed out needs the sign-in page.
+  b.href = st && !st.token ? '#account' : '#stats';
+  $('#me-account').textContent = st?.token ? 'Account' : 'Sign in';
   b.classList.toggle('in', !!st?.token);
   b.dataset.sync = !st ? '' : !st.token ? 'out' : sync.status === 'offline' ? 'offline' : 'ok';
   const pic = st?.token ? st.me.pic || '' : '', letter = b.querySelector('.account-letter');
@@ -401,9 +403,8 @@ function drawButton() {
     letter.dataset.is = `${name}|${pic}`;
     letter.replaceChildren(...(pic ? [avatar({ name, pic }, { even: true })] : [name ? name[0].toUpperCase() : '']));
   }
-  b.title = name ? `Account: ${name}` : st ? 'Signed out: sign in again' : 'Sign in to sync your devices';
+  b.title = name ? `Your stats and account: ${name}` : st ? 'Signed out: sign in again' : 'Your stats, or sign in';
   b.setAttribute('aria-label', b.title);
-  if (location.hash === '#account') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
 }
 
 export function drawAccount() {
@@ -433,7 +434,7 @@ async function finishGoogle() {
 
 // Call before the first route(). onApplied({keys, stats}) runs when other devices' changes came in.
 export function initAccount({ onApplied, onChange }) {
-  if (!API) return;
+  if (!API) { $('#me-account').remove(); return; }
   root = $('#account-root');
   takeGoogleReturn();
   sync.on('applied', onApplied);
@@ -446,6 +447,6 @@ export function initAccount({ onApplied, onChange }) {
   sync.install();
   drawButton();
   $('[data-google]')?.toggleAttribute('hidden', !googleId);
-  addEventListener('hashchange', () => { if (location.hash !== '#account') Object.assign(ui, { error: '', note: '', confirm: '' }); drawButton(); });
+  addEventListener('hashchange', () => { if (location.hash !== '#account') Object.assign(ui, { error: '', note: '', confirm: '' }); });
   if (pendingGoogle) setTimeout(finishGoogle);
 }

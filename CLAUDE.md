@@ -787,7 +787,7 @@ keyboard opens on the same tap for short answers.
 
 Owner asked (2026-11-22) for consistent locations on phones and a top bar that doesn't wrap. CSS at the end of
 `css/style.css` ("Small screens"):
-- ≤ 1000px: tighter top bar (tab padding, no "online" word) so all seven tabs fit on one line.
+- ≤ 1000px: tighter top bar (tab padding, no "online" word) so everything fits on one line.
 - ≤ 820px (phones, iPad portrait): `.tabs` becomes a fixed bottom tab bar (icons `.tab-icon` in each tab in
   `index.html`, labels `.tab-label`; the Saved count is `.tab-count`, "(3)" on desktop, a badge on phones, set by
   `drawSavedCount` in `js/app.js`); the top bar is one row (wordmark, badges, SB/OSB, theme). Hidden while a text box
@@ -824,6 +824,15 @@ Owner asked (2026-11-22) for consistent locations on phones and a top bar that d
   and the rest shows at `readEnd`. Solo and the host still get the whole question at once.
 - Rooms can be tried here with `?net=local` (two pages of one Playwright context); real rooms need PeerJS's CDN, which the
   cloud container blocks.
+
+## Top bar
+
+Owner, 2027-01-02: "move the help and stats page somewhere else (stats can be shown while viewing account) so the bar isn't cluttered".
+Five tabs: Practice, Read, Rooms, Questions, Saved; don't add Stats or Help back. The person button (`#account-btn`) opens `#stats`,
+signed in or not (`#account` when the server signed the device out); `#me-tabs` (Stats | Account, "Sign in" when signed out) sits above
+both pages, which keep their own routes. Help is the ? button (`#help-btn`); at ≤ 560px there's no room for it, so Help is a third tab in
+`#me-tabs`. In a room at ≤ 400px the theme button is what's hidden. Without accounts (offline copy) `initAccount` removes the Account tab.
+`body[data-route]` is the open page.
 
 ## Desktop layout
 

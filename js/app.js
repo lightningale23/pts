@@ -971,7 +971,9 @@ function route() {
   showRoomTabs(state.mode === 'room' && r !== 'read');   // the menu's Players and Chat are the room's
   // Leaving solo practice mid-question pauses the reading.
   if (r !== 'practice' && state.mode === 'solo' && state.engine?.phase === 'reading') state.engine.pause();
-  for (const a of $$('.tabs a')) if (a.dataset.route === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  $('#me-tabs').hidden = !['stats', 'account', 'help'].includes(r);
+  document.body.dataset.route = r;
+  for (const a of $$('.tabs a, .me-tabs a')) if (a.dataset.route === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   if (r === 'practice') {
     show('view-play');
     if (state.loaded && state.mode === 'solo') ensureSolo();
