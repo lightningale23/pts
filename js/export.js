@@ -1,4 +1,4 @@
-import { $, el, escapeHtml, store } from './util.js';
+import { $, el, escapeHtml, qs, store } from './util.js';
 import { richText, plainText } from './text.js';
 import { packetAnswer, pictureNotice } from './questions.js';
 import { setName, sourceText } from './sets.js';
@@ -366,7 +366,7 @@ export function openExport({ title, sets, file, mine = false }) {
   const mineBox = mine ? el('input', { type: 'checkbox', checked: last.mine !== false }) : null;
   const ans0 = ['inline', 'key', 'none'].includes(last.answers) ? last.answers : 'inline';
   const answers = el('div', { class: 'chips', role: 'radiogroup', 'aria-label': 'Answers' },
-    chip('exp-ans', 'inline', 'Under each question', ans0 === 'inline'),
+    chip('exp-ans', 'inline', 'Under each Q', ans0 === 'inline'),
     chip('exp-ans', 'key', 'Answer key at the end', ans0 === 'key'),
     chip('exp-ans', 'none', 'Leave out', ans0 === 'none'));
   const answersField = el('div', { class: 'export-field' }, el('span', { class: 'export-label' }, 'Answers'), answers);
@@ -385,7 +385,7 @@ export function openExport({ title, sets, file, mine = false }) {
     hint.textContent = FORMATS.find(f => f.id === fmt).hint;
     answersField.hidden = fmt === 'tsv';
     const n = chosen().length;
-    count.textContent = `${n} question${n === 1 ? '' : 's'}`;
+    count.textContent = qs(n);
     go.disabled = !n;
     go.textContent = fmt === 'pdf' ? 'Print / Save as PDF' : 'Download';
   }

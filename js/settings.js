@@ -334,7 +334,7 @@ export class SettingsPanel {
     const typeLocked = this.roomMode && s.teams;
     // chips of which one is on (radio inputs, so arrow keys move between them)
     const radioChips = (label, name, options, current, onPick, disabled) => el('div', { class: 'chips', role: 'radiogroup', 'aria-label': label },
-      options.map(([v, text]) => el('label', { class: 'chip plain' },
+      options.map(([v, text, title]) => el('label', { class: 'chip plain', title },
         el('input', { type: 'radio', name, value: v, checked: current === v, disabled, onchange: () => onPick(v) }),
         text)));
     const typeChips = radioChips('Question types', `${P}-type`,
@@ -392,20 +392,20 @@ export class SettingsPanel {
       group('Type', typeChips, typeHint,
         typeLocked ? hint('Team games always use mixed mode.') : null),
       group('Format',
-        pickChips({ label: 'Format', items: [{ key: 'sa', text: 'Short answer' }, { key: 'mc', text: 'Multiple choice' }],
+        pickChips({ label: 'Format', items: [{ key: 'sa', text: 'SA', title: 'Short answer' }, { key: 'mc', text: 'MC', title: 'Multiple choice' }],
           get: () => f.formats, set: v => { f.formats = v; } })),
       facets.levels.length > 1 ? group('Level',
-        radioChips('Level', `${P}-level`, [['', 'All'], ['HS', 'High school'], ['MS', 'Middle school']], f.level || '', v => { f.level = v; change(); })) : null,
+        radioChips('Level', `${P}-level`, [['', 'All'], ['HS', 'HS', 'High school'], ['MS', 'MS', 'Middle school']], f.level || '', v => { f.level = v; change(); })) : null,
       group(null,
         facets.visuals ? check(`Visual bonuses (${facets.visuals.toLocaleString()}, with a picture)`, () => f.visuals !== false, v => { f.visuals = v; }, 'filters',
           'Bonuses that come with a picture (a diagram, graph, photo...), shown while the question is read, like the handout in a real round.') : null,
-        facets.offers?.doe ? check(`Department of Energy questions${facets.doe ? ` (${facets.doe.toLocaleString()})` : ''}`, () => f.doe === true, v => setExtra('doe', v), 'filters',
-          'Official sample sets and old regional rounds. Off: they are only on the Questions page.') : null,
-        facets.offers?.practice ? check(`Practice question banks${facets.practice ? ` (${facets.practice.toLocaleString()})` : ''}`, () => f.practice === true, v => setExtra('practice', v), 'filters',
+        facets.offers?.doe ? check(`DOE Qs${facets.doe ? ` (${facets.doe.toLocaleString()})` : ''}`, () => f.doe === true, v => setExtra('doe', v), 'filters',
+          'Department of Energy questions: official sample sets and old regional rounds. Off: they are only on the Questions page.') : null,
+        facets.offers?.practice ? check(`Practice banks${facets.practice ? ` (${facets.practice.toLocaleString()})` : ''}`, () => f.practice === true, v => setExtra('practice', v), 'filters',
           'Big collections of practice questions, not from tournaments. Off: they are only on the Questions page.') : null,
-        this.roomMode || this.reader ? null : check('Only questions I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
-        this.roomMode ? null : check(this.reader ? "Skip questions I've already read or heard" : "Skip questions I've already heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
-        this.roomMode ? null : check('Only my saved questions', () => f.savedOnly, v => { f.savedOnly = v; if (v) f.missedOnly = false; })));
+        this.roomMode || this.reader ? null : check('Only Qs I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
+        this.roomMode ? null : check(this.reader ? "Skip Qs I've already read or heard" : "Skip Qs I've already heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
+        this.roomMode ? null : check('Only my saved Qs', () => f.savedOnly, v => { f.savedOnly = v; if (v) f.missedOnly = false; })));
 
     // ── Packets: which sets and rounds, and in what order ────────────────
     const stageLabel = new Map((facets.stages || []).map(([key, label]) => [key, label]));
@@ -545,10 +545,10 @@ export class SettingsPanel {
         num('bonusTime', 'For a bonus', 3, 120, 's', 'In mixed mode, how long players have to buzz after a bonus is read. In other modes, how long the bonus winner has to answer.'),
         facets.visuals ? num('visualTime', 'For a visual bonus', 3, 120, 's', 'The same, for a bonus that comes with a picture.') : null,
         facets.visuals && !this.reader ? num('visualAnswerTime', 'To answer after buzzing on a visual bonus', 2, 120, 's', 'In mixed mode, how long you have to answer once you buzz on a bonus that comes with a picture.') : null,
-        this.reader ? null : num('autoNext', 'Next question after', 0, 30, 's', 'Goes on to the next question by itself this many seconds after the answer. 0 = wait for Next.'),
+        this.reader ? null : num('autoNext', 'Next Q after', 0, 30, 's', 'Goes on to the next question by itself this many seconds after the answer. 0 = wait for Next.'),
         this.liveRoom ? check('Start the time to answer when someone buzzes', () => s.autoClock === true, v => { s.autoClock = v; drawRulesNote(); }, 'rules',
           'Off: you start it yourself, for example after saying who buzzed.') : null,
-        this.reader ? null : hint('0 for “Next question after” waits for you to press Next.')),
+        this.reader ? null : hint('0 for “Next Q after” waits for you to press Next.')),
       group('Points',
         num('tossupPts', 'Toss-up', 0, 50, 'pts'),
         num('bonusPts', 'Bonus', 0, 50, 'pts'),
@@ -590,9 +590,9 @@ export class SettingsPanel {
     const active = () => {
       const out = [];
       if (f.subjects.length) out.push(['questions', f.subjects.map(x => SUBJECT_SHORT[x] || x).join(', '), () => { f.subjects = []; }]);
-      if (f.subcats.length) out.push(['questions', plural(f.subcats.length, 'subcategory', 'subcategories'), () => { f.subcats = []; }]);
-      if (f.formats.length === 1) out.push(['questions', f.formats[0] === 'mc' ? 'Multiple choice' : 'Short answer', () => { f.formats = []; }]);
-      if (f.level && facets.levels.length > 1) out.push(['questions', f.level === 'MS' ? 'Middle school' : 'High school', () => { f.level = ''; }]);
+      if (f.subcats.length) out.push(['questions', plural(f.subcats.length, 'subcat'), () => { f.subcats = []; }]);
+      if (f.formats.length === 1) out.push(['questions', f.formats[0] === 'mc' ? 'MC only' : 'SA only', () => { f.formats = []; }]);
+      if (f.level && facets.levels.length > 1) out.push(['questions', f.level === 'MS' ? 'MS only' : 'HS only', () => { f.level = ''; }]);
       if (facets.visuals && f.visuals === false && s.typeMode !== 'visual') out.push(['questions', 'No visual bonuses', () => { f.visuals = true; }]);
       if (facets.offers?.doe && f.doe) out.push(['questions', 'DOE on', () => { setExtra('doe', false); }]);
       if (facets.offers?.practice && f.practice) out.push(['questions', 'Practice banks on', () => { setExtra('practice', false); }]);

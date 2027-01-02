@@ -2,6 +2,8 @@
   {
     "date": "2027-01-02",
     "items": [
+      "Shorter wording across the site: Qs for questions, MC and SA for multiple choice and short answer, HS and MS for high and middle school, TU for toss-up on the Stats page. Hover over one for the full word, or see the list on the Help page.",
+      "Fixed: the Stats page showed a stray \"null\" above some headings before you had buzzed on anything.",
       "Packet order on the Questions page now starts with the newest tournaments and goes back in time, instead of the order packets were added to the site. Sort by can also go oldest first or A–Z. Rounds that were out of place are fixed too, such as NSI2's quarterfinals and semifinals coming after the finals.",
       "New Read page, for reading questions out loud to people in person: pick a packet (or one round of it) or random questions, see each whole question with its answer, press which team got it, and the page keeps the score, a clock for buzzing and bonuses, and your place. Press a score to correct it. Boss-up reads a bonus to everyone for a toss-up's points, in live rooms too. The list under the question shows who got what, like A −4 → B 0, Share list copies a link to the packet as a plain list, and the eye button hides the menu and settings. The Subjects button next to the packet reads only the subjects and subcategories you pick. It has the same filters as practice, plus bigger text and a way to hide the answer.",
       "Reporting a question as the wrong subject or subcategory? You can now pick the right one from a dropdown.",

@@ -1,6 +1,6 @@
 import { sourceText, sourceNodes, packetsLink } from './sets.js';
-import { el, store, pct, timeAgo, changes } from './util.js';
-import { SUBJECT_ORDER } from './questions.js';
+import { el, qs, store, pct, timeAgo, changes } from './util.js';
+import { SUBJECT_ORDER, SUBJECT_SHORT } from './questions.js';
 
 const KEY = 'lockout.stats.v1';
 const MAX = 8000;
@@ -70,6 +70,8 @@ const subjVar = s => ({
   'Social Sciences': 'var(--energy)', Geography: 'var(--geo)',
 }[s] || 'var(--other)');
 
+const short = subject => SUBJECT_SHORT[subject] || subject;
+
 function summarize(recs) {
   const tu = recs.filter(r => r.type === 'tossup' && r.result !== 'skipped' && r.result !== 'none');
   const tuCorrect = tu.filter(r => r.result === 'correct');
@@ -101,8 +103,8 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
   const recs = Stats.all().filter(r => (r.comp || 'sb') === comp);
   const actions = el('div', { class: 'actions' },
     el('button', { class: 'btn primary', type: 'button', disabled: !missedCount, onclick: onPracticeMissed },
-      `Practice missed questions (${missedCount})`),
-    onDownload ? el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: onDownload, title: 'The questions you played, as a PDF, Word, text or spreadsheet file' }, 'Download questions') : null,
+      `Practice missed Qs (${missedCount})`),
+    onDownload ? el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: onDownload, title: 'The questions you played, as a PDF, Word, text or spreadsheet file' }, 'Download Qs') : null,
     el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: () => exportCsv(recs) }, 'Export CSV'),
     el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: onReset }, 'Reset stats'));
 
@@ -120,17 +122,17 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
     sub ? el('small', {}, sub) : null);
   const per = (n, d) => (d ? (n / d).toFixed(1) : '—');
   const figures = el('div', { class: 'figures' },
-    figure(all.points, 'points', `${per(all.tuPoints, all.heard)} per toss-up heard`),
-    figure(`${pct(all.tuCorrect, all.heard)}%`, 'toss-up conversion', `${all.tuCorrect} of ${all.heard} heard`),
-    figure(`${pct(all.tuCorrect, all.tuAttempted)}%`, 'accuracy when you buzz', `${all.tuCorrect} of ${all.tuAttempted} buzzes`),
-    figure(all.avgBuzz == null ? '—' : `${Math.round(all.avgBuzz * 100)}%`, 'average buzz point', 'of the question read, on correct buzzes'),
+    figure(all.points, 'points', `${per(all.tuPoints, all.heard)} per TU heard`),
+    figure(`${pct(all.tuCorrect, all.heard)}%`, 'TU conversion', `${all.tuCorrect} of ${all.heard} heard`),
+    figure(`${pct(all.tuCorrect, all.tuAttempted)}%`, 'buzz accuracy', `${all.tuCorrect} of ${all.tuAttempted} buzzes`),
+    figure(all.avgBuzz == null ? '—' : `${Math.round(all.avgBuzz * 100)}%`, 'avg buzz point', 'of the Q read, when right'),
     figure(all.negs, 'negs', all.tuAttempted ? `${pct(all.negs, all.tuAttempted)}% of buzzes` : ''),
     figure(all.bonus ? `${pct(all.bonusCorrect, all.bonus)}%` : '—', 'bonus conversion', `${all.bonusCorrect} of ${all.bonus}`));
 
   // Toss-up attempts: correct, wrong after the question was read, and negs.
   const parts = [['correct', 'Correct', all.tuCorrect], ['incorrect', 'Wrong', all.tuWrong], ['neg', 'Negs', all.negs]];
   const attempts = all.tuAttempted ? el('section', { class: 'stat-card' },
-    el('div', { class: 'stat-card-head' }, el('h2', {}, 'Toss-up attempts'), el('span', {}, `${all.tuAttempted} buzzes`)),
+    el('div', { class: 'stat-card-head' }, el('h2', {}, 'TU attempts'), el('span', {}, `${all.tuAttempted} buzzes`)),
     el('div', { class: 'stack-bar', role: 'img', 'aria-label': parts.map(([, l, n]) => `${l} ${n}`).join(', ') },
       parts.filter(([, , n]) => n).map(([k, l, n]) => el('i', { class: k, style: `flex:${n}`, title: `${l}: ${n} (${pct(n, all.tuAttempted)}%)` }))),
     el('div', { class: 'stack-legend' }, parts.map(([k, l, n]) => el('span', {}, el('i', { class: k }), `${l} `, el('b', {}, n),
@@ -146,13 +148,13 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
   const table = el('div', { class: 'table-scroll' }, el('table', { class: 'subject-table' },
     el('thead', {}, el('tr', {},
       el('th', {}, 'Subject'), el('th', { class: 'num' }, 'Heard'), el('th', { class: 'num' }, 'Correct'),
-      el('th', { class: 'num' }, 'Negs'), el('th', {}, 'Accuracy when buzzing'), el('th', { class: 'num', title: 'Toss-up points per toss-up heard' }, 'Pts/TU'),
+      el('th', { class: 'num' }, 'Negs'), el('th', {}, 'Buzz accuracy'), el('th', { class: 'num', title: 'Toss-up points per toss-up heard' }, 'Pts/TU'),
       el('th', { class: 'num' }, 'Avg buzz'), el('th', { class: 'num' }, 'Bonus'))),
     el('tbody', {}, subjects.map(name => {
       const s = summarize(bySubject.get(name));
       const acc = pct(s.tuCorrect, s.tuAttempted);
       return el('tr', { style: `--c:${subjVar(name)}` },
-        el('td', {}, el('span', { class: 'subject-dot' }), name),
+        el('td', { title: name }, el('span', { class: 'subject-dot' }), short(name)),
         el('td', { class: 'num' }, s.heard),
         el('td', { class: 'num' }, s.tuCorrect),
         el('td', { class: 'num' }, s.negs),
@@ -170,7 +172,7 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
     el('div', { class: 'buzz-rows' }, buzzRows.map(({ name, s }) => {
       const v = Math.round(s.avgBuzz * 100);
       return el('div', { class: 'buzz-row', style: `--c:${subjVar(name)}` },
-        el('span', { class: 'buzz-name' }, el('span', { class: 'subject-dot' }), name),
+        el('span', { class: 'buzz-name', title: name }, el('span', { class: 'subject-dot' }), short(name)),
         el('div', { class: 'bar buzz-bar' }, el('i', { style: `width:${v}%` }),
           all.avgBuzz != null ? el('b', { class: 'avg-mark', style: `left:${Math.round(all.avgBuzz * 100)}%`, title: `Your average: ${Math.round(all.avgBuzz * 100)}%` }) : null),
         el('span', { class: 'buzz-val' }, `${v}%`, el('small', {}, ` (${s.buzzes})`)));
@@ -181,7 +183,7 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
   const recent = el('ol', { class: 'history-list' }, recs.slice(-40).reverse().map(r => { const from = sourceOf(r, lookup), src = sourceText(from); return el('li', {},
     el('details', {}, el('summary', {},
       el('span', { class: `res ${r.result}` }),
-      el('span', { class: 'sum' }, el('b', {}, r.subject), src ? el('span', { class: 'src' }, sourceNodes(from)) : null, el('span', { class: 'qt' }, r.qtext ? r.qtext.slice(0, 120) : r.qid)),
+      el('span', { class: 'sum' }, el('b', { title: r.subject }, short(r.subject)), src ? el('span', { class: 'src' }, sourceNodes(from)) : null, el('span', { class: 'qt' }, r.qtext ? r.qtext.slice(0, 120) : r.qid)),
       el('span', { class: 'pts' }, `${label[r.result] || r.result} · ${timeAgo(r.ts)}`)),
     el('div', { class: 'body' },
       r.given ? el('p', {}, 'You said: ', el('span', { class: 'ans' }, r.given)) : null,
@@ -189,13 +191,13 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
       el('p', { class: 'meta' }, [src, r.type === 'bonus' ? 'Bonus' : 'Toss-up', r.mode === 'room' ? 'room' : 'solo'].filter(Boolean).join(', '), ' ', packetsLink(from.set))))); }));
 
   root.replaceChildren(
-    el('div', { class: 'stats-top' }, el('h1', {}, compName ? `Stats: ${compName}` : 'Stats'), el('p', { class: 'lede', style: 'margin:0' }, `${all.points} points across ${recs.length} questions, `, where || 'saved in this browser.'), actions),
+    el('div', { class: 'stats-top' }, el('h1', {}, compName ? `Stats: ${compName}` : 'Stats'), el('p', { class: 'lede', style: 'margin:0' }, `${all.points} points across ${qs(recs.length)}, `, where || 'saved in this browser.'), actions),
     figures,
-    attempts,
+    ...(attempts ? [attempts] : []),
     el('h2', { style: 'margin-bottom:8px' }, 'By subject'),
     table,
-    buzzCard,
-    el('h2', { style: 'margin-bottom:8px' }, 'Recent questions'),
+    ...(buzzCard ? [buzzCard] : []),
+    el('h2', { style: 'margin-bottom:8px' }, 'Recent Qs'),
     recent);
 }
 

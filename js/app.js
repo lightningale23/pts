@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { $, $$, el, escapeHtml, store, randomCode, timeAgo, grabSlider, whenIdle, breathe } from './util.js';
+import { $, $$, el, escapeHtml, qs, store, randomCode, timeAgo, grabSlider, whenIdle, breathe } from './util.js';
 import { loadQuestions, loadExtras, isDoeFile, extrasAllowed, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
 import { GameEngine } from './engine.js';
 import { GameView, starButton, visualFigure, reportButton, shareButton, googleButton, packetAnswerLine, pictureCreditLine } from './game-view.js';
@@ -183,10 +183,10 @@ function updatePoolCount() {
   const s = state.source;
   if (!s) return;
   const mode = (state.mode === 'solo' ? state.settings : state.roomSettings).typeMode;
-  const noun = mode === 'bonus' ? 'bonuses' : mode === 'visual' ? 'visual bonuses' : mode === 'mixed' ? 'questions' : 'toss-ups';
+  const noun = mode === 'bonus' ? 'bonuses' : mode === 'visual' ? 'visual bonuses' : mode === 'mixed' ? 'Qs' : 'toss-ups';
   const f = s.settings.filters, loading = f.savedOnly ? extrasLoading() : extrasLoading().filter(k => f[k]);
   const more = loading.length ? ` Loading ${extrasName(loading)}…` : '';
-  panel.setPoolCount((s.size ? `${s.size.toLocaleString()} ${noun} match these settings.` : more ? '' : `No ${noun} match these settings.`) + more);
+  panel.setPoolCount((s.size ? `${s.size.toLocaleString()} ${noun} match.` : more ? '' : `No ${noun} match.`) + more);
 }
 
 // ── Solo ────────────────────────────────────────────────────────────────
@@ -221,18 +221,18 @@ function summaryLines(s) {
   const f = s.filters;
   const typeLabel = { mixed: 'Mixed toss-ups and bonuses, all buzz-in', tb: 'Toss-ups with bonuses', tossup: 'Toss-ups only', bonus: 'Bonuses only', visual: 'Visual bonuses only' }[s.typeMode];
   return [
-    `${COMPS[state.comp].name} questions`,
-    s.instant ? 'Whole question shown at once' : `Reading at ${s.wpm} words per minute`,
+    `${COMPS[state.comp].name} Qs`,
+    s.instant ? 'Whole question shown at once' : `Reading at ${s.wpm} wpm`,
     subjectSummary(f),
-    typeLabel + (f.formats.length === 1 ? (f.formats[0] === 'mc' ? ', multiple choice only' : ', short answer only') : ''),
+    typeLabel + (f.formats.length === 1 ? (f.formats[0] === 'mc' ? ', MC only' : ', SA only') : ''),
     packetSummary(f),
     f.stages?.length ? `Rounds: ${f.stages.map(k => STAGE_LABEL[k]).join(', ')}` : (f.rounds?.length ? '' : 'All rounds'),
     f.rounds?.length ? `Specific rounds: ${f.rounds.map(k => { const i = k.indexOf('|'), r = k.slice(i + 1); return `${setName(k.slice(0, i))} ${/^\d+$/.test(r) ? `Round ${r}` : r}`; }).join(', ')}` : '',
     state.facets.visuals && s.typeMode !== 'visual' ? (f.visuals === false ? 'No visual bonuses' : 'Visual bonuses on (with their pictures)') : '',
-    f.doe && state.facets.offers?.doe ? 'Department of Energy questions included' : '',
-    f.practice && state.facets.offers?.practice ? 'Practice question banks included' : '',
+    f.doe && state.facets.offers?.doe ? 'DOE Qs included' : '',
+    f.practice && state.facets.offers?.practice ? 'Practice banks included' : '',
     s.typeMode === 'mixed'
-      ? `Scoring: +${s.tossupPts} per question, −${s.interruptPenalty} per neg`
+      ? `Scoring: +${s.tossupPts} per Q, −${s.interruptPenalty} per neg`
       : `Scoring: +${s.tossupPts} toss-up, +${s.bonusPts} bonus, −${s.interruptPenalty} per neg`,
     s.teams ? 'Teams on (A vs B)' : 'Every player for themselves',
     s.readAloud
@@ -681,14 +681,14 @@ function fillDb() {
 }
 function drawDbCount() {
   const loading = extrasLoading();
-  $('#db-count').textContent = `${state.questions.length.toLocaleString()} ${Object.keys(COMPS).length > 1 ? COMPS[state.comp].name + ' ' : ''}questions in the bank.${loading.length ? ` Loading ${extrasName(loading)}…` : ''}`;
+  $('#db-count').textContent = `${state.questions.length.toLocaleString()} ${Object.keys(COMPS).length > 1 ? COMPS[state.comp].short + ' ' : ''}Qs in the bank.${loading.length ? ` Loading ${extrasName(loading)}…` : ''}`;
 }
 
 // Set filter: every set with its size and, once rated, its difficulty. The choice is kept.
 function fillDbSets() {
   const sets = $('#db-set'), prev = sets.value;
   const setDiff = s => (state.ratings ? ` · ${state.ratings.sets.has(s) ? formatDifficulty(state.ratings.sets.get(s)) : NOT_RATED}` : '');
-  sets.replaceChildren(el('option', { value: '' }, 'All'), ...state.facets.sets.map(([s, n]) => el('option', { value: s }, `${setName(s)} · ${n.toLocaleString()} questions${setDiff(s)}`)));
+  sets.replaceChildren(el('option', { value: '' }, 'All'), ...state.facets.sets.map(([s, n]) => el('option', { value: s }, `${setName(s)} · ${qs(n)}${setDiff(s)}`)));
   sets.value = [...sets.options].some(o => o.value === prev) ? prev : '';
 }
 
@@ -819,8 +819,8 @@ function renderDb() {
   const first = hits.length ? db.page * db.per + 1 : 0;
   const last = Math.min(hits.length, (db.page + 1) * db.per);
   $('#db-summary').replaceChildren(byId ? `Question ID ${byId.id}` : hits.length
-    ? `Showing ${first.toLocaleString()}–${last.toLocaleString()} of ${hits.length.toLocaleString()} question${hits.length === 1 ? '' : 's'}`
-    : 'No questions found',
+    ? `${first.toLocaleString()}–${last.toLocaleString()} of ${qs(hits.length)}`
+    : 'No Qs found',
     // with a set picked: how hard the set (and the round) is
     ...(!byId && set ? [
       el('span', { class: 'diff-ctx' }, setNodes(set), ' ', difficultyBadge(state.ratings ? state.ratings.sets.get(set) ?? null : undefined, { what: 'set' })),
@@ -878,19 +878,19 @@ function diffRange() {
 // The slider's columns: how many questions fall in each tenth of a point of difficulty (the slider's
 // step). Heights are square roots of the counts, so the few very hard questions still show as columns.
 const DIFF_BINS_PER_POINT = 10;
-function drawDiffHist(qs) {
+function drawDiffHist(list) {
   const box = $('#db-diff-hist'), top = +$('#db-diff-hi').max;
   const n = Math.round(top * DIFF_BINS_PER_POINT), w = 1 / DIFF_BINS_PER_POINT;
   const counts = new Array(n).fill(0);
   // ratings have two decimals; the nudge keeps 0.30 in the 0.3 column (0.3 / 0.1 is 2.999...)
-  if (state.ratings) for (const q of qs) if (typeof q.difficulty === 'number') counts[Math.max(0, Math.min(n - 1, Math.floor(q.difficulty * DIFF_BINS_PER_POINT + 1e-6)))]++;
+  if (state.ratings) for (const q of list) if (typeof q.difficulty === 'number') counts[Math.max(0, Math.min(n - 1, Math.floor(q.difficulty * DIFF_BINS_PER_POINT + 1e-6)))]++;
   const peak = Math.sqrt(Math.max(1, ...counts));
   if (box.children.length !== n) box.replaceChildren(...counts.map(() => el('i')));
   [...box.children].forEach((bar, i) => {
     const c = counts[i];
     bar.style.height = c ? `max(2px, ${(Math.sqrt(c) / peak) * 100}%)` : '0';
     bar.dataset.lo = (i * w).toFixed(1);
-    bar.title = `${(i * w).toFixed(1)}–${((i + 1) * w).toFixed(1)}: ${c.toLocaleString()} question${c === 1 ? '' : 's'}`;
+    bar.title = `${(i * w).toFixed(1)}–${((i + 1) * w).toFixed(1)}: ${qs(c)}`;
   });
   drawDiffRange();
 }
@@ -1015,7 +1015,7 @@ function drawSaved() {
       if (state.mode === 'solo' && state.engine) { renderPanel(state.settings); reconfigureSource(); }
       location.hash = '#practice';
     },
-  }, `Practice saved questions (${items.length})`);
+  }, `Practice saved Qs (${items.length})`);
   const download = el('button', {
     class: 'btn', type: 'button', disabled: !items.length, title: 'Save these questions as a PDF, Word, text or spreadsheet file',
     onclick: () => openExport({ title: 'Saved questions', file: 'pts-saved', sets: [{ label: 'Saved', items: items.map(x => ({ q: x.q })) }] }),
@@ -1027,7 +1027,7 @@ function drawSaved() {
   const head = el('div', { class: 'saved-head' },
     el('h1', {}, 'Saved'),
     el('p', { class: 'lede', style: 'margin:0' }, items.length
-      ? `${items.length} bookmarked question${items.length === 1 ? '' : 's'}, saved in this browser.`
+      ? `${qs(items.length)}, saved in this browser.`
       : 'Questions you bookmark show up here.'),
     el('div', { class: 'actions' }, practice, download, clearAll));
   if (!items.length) {
@@ -1580,7 +1580,7 @@ async function load(force = false) {
 // them turned off. They're fetched once something needs them: their switch is on (here or in the room you host),
 // the Questions page is open, or the Saved or Stats page (or "Only my saved questions") has a question that isn't
 // in the rest of the bank.
-const EXTRA_NAMES = { doe: 'the Department of Energy rounds', practice: 'the practice question banks' };
+const EXTRA_NAMES = { doe: 'the DOE rounds', practice: 'the practice banks' };
 const extrasName = keys => keys.map(k => EXTRA_NAMES[k]).join(' and ');
 const extrasLoading = () => Object.entries(state.banks[state.comp]?.extras || {}).filter(([, n]) => n === 'loading').map(([k]) => k);
 

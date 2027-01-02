@@ -31,6 +31,9 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+// "950 Qs", "1 Q": a number of questions, the short way (counts in menus, buttons and summaries).
+export const qs = n => `${n.toLocaleString()} Q${n === 1 ? '' : 's'}`;
+
 export function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

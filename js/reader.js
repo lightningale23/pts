@@ -4,7 +4,7 @@
 // questions, with the same filters as practice, is the settings panel (js/settings.js, its `reader` mode).
 // The same page is the host's side of a live room (this.live, js/live.js): who buzzed shows above the scores, the
 // clocks show on everyone's device, and the players are listed beside the question.
-import { $, el, store } from './util.js';
+import { $, el, qs, store } from './util.js';
 import { tokenize, tokensHtml, richText, plainText } from './text.js';
 import { play, wakeSound } from './sound.js';
 import { Bookmarks } from './bookmarks.js';
@@ -23,7 +23,7 @@ import { roomBar, actsNodes, totalsNode, playerGroups, points, tagNode, tagOf, g
 const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
 const roundName = r => (/^\d+$/.test(r) ? `Round ${r}` : r);
 const kindName = q => `${q.image ? 'Visual ' : ''}${q.type === 'bonus' ? 'bonus' : 'toss-up'}`.replace(/^./, c => c.toUpperCase());
-const ADD = { doe: 'Department of Energy', practice: 'Practice banks' };
+const ADD = { doe: 'DOE rounds', practice: 'Practice banks' };
 const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="slash" d="M4 4l16 16"/></svg>';
 
 export class Reader {
@@ -207,7 +207,7 @@ export class Reader {
   }
   drawPool() {
     const g = this.game, loading = this.bank().loading;
-    const text = g.packet && !g.pick.set ? 'No packet picked' : g.size ? plural(g.size, 'question') : 'No questions';
+    const text = g.packet && !g.pick.set ? 'No packet picked' : g.size ? qs(g.size) : 'No Qs';
     this.panel.setPoolCount(text + (loading ? `. Loading ${loading}…` : ''));
   }
 
@@ -389,12 +389,12 @@ export class Reader {
       parts.push(el('label', { class: 'field rd-set' }, 'Packet', set), el('label', { class: 'field' }, 'Round', round), this.subjectField());
       if (g.list.length && (g.cur || g.done)) goTo = this.goToList();
     } else {
-      parts.push(this.subjectField(), el('p', { class: 'rd-random' }, g.size ? `${plural(g.size, 'question')}. ` : 'No questions. ',
+      parts.push(this.subjectField(), el('p', { class: 'rd-random' }, g.size ? `${qs(g.size)}. ` : 'No Qs. ',
         el('button', { class: 'link-btn', type: 'button', onclick: () => this.openSettings() }, 'Filters')));
     }
     // phones: once reading, one line with where you are and a way back to the choices
     const only = pickedParts(f).length ? this.subjectText() : '', at = g.packet && (g.q()?.round || g.pick.round);
-    const line = el('p', { class: 'rd-line' }, el('b', {}, g.packet ? setNodes(g.pick.set) : 'Random questions'), el('span', {}, [at ? roundName(at) : '', only].filter(Boolean).join(' · ')));
+    const line = el('p', { class: 'rd-line' }, el('b', {}, g.packet ? setNodes(g.pick.set) : 'Random Qs'), el('span', {}, [at ? roundName(at) : '', only].filter(Boolean).join(' · ')));
     box.classList.toggle('slim', !this.picking);
     box.replaceChildren(el('div', { class: 'rd-choices' }, parts), line, ...(goTo ? [goTo] : []),
       el('button', { class: 'btn small rd-change', type: 'button', onclick: () => { this.picking = true; this.drawPick(); } }, 'Change'));
@@ -403,7 +403,7 @@ export class Reader {
   // ── Subjects ─────────────────────────────────────────────────────────
   // "Physics, Biology: Genetics"; the same choice as Settings → Questions → Subjects, next to the packet.
   subjectText() {
-    return pickedParts(this.settings.filters).map(([s, subs]) => `${SUBJECT_SHORT[s] || s}${subs.length > 2 ? `: ${subs.length} subcategories` : subs.length ? `: ${subs.map(x => SUBCATEGORY_SHORT[x] || x).join(', ')}` : ''}`).join(', ') || 'All subjects';
+    return pickedParts(this.settings.filters).map(([s, subs]) => `${SUBJECT_SHORT[s] || s}${subs.length > 2 ? `: ${subs.length} subcats` : subs.length ? `: ${subs.map(x => SUBCATEGORY_SHORT[x] || x).join(', ')}` : ''}`).join(', ') || 'All subjects';
   }
   subjectField() {
     const text = this.subjectText();
@@ -434,7 +434,7 @@ export class Reader {
               all.map(([x, n]) => chip({ class: 'chip small', title: x, dataset: { subject: s, k: `${s}|${x}` } }, picked.includes(x), v => pickSubcat(f, s, x, v), SUBCATEGORY_SHORT[x] || x, el('span', { class: 'n' }, n.toLocaleString()))))) : '';
         }));
       if (at) [...list.querySelectorAll('[data-k]')].find(x => x.dataset.k === at)?.querySelector('input').focus();
-      count.textContent = g.size ? plural(g.size, 'question') : 'No questions';
+      count.textContent = g.size ? qs(g.size) : 'No Qs';
     };
     draw();
     d.replaceChildren(el('h2', {}, 'Subjects'), list,
@@ -520,7 +520,7 @@ export class Reader {
     if (!g.size) return p('No questions match.');
     const left = g.full - g.list.length;
     return el('div', {},
-      p(`${g.packet ? this.where() : 'Random'}: ${plural(g.size, 'question')}${g.packet && pickedParts(this.settings.filters).length ? ` (${this.subjectText()})` : ''}`),
+      p(`${g.packet ? this.where() : 'Random'}: ${qs(g.size)}${g.packet && pickedParts(this.settings.filters).length ? ` (${this.subjectText()})` : ''}`),
       g.packet && left > 0 ? p(`${left.toLocaleString()} filtered out. `, all()) : null);
   }
   // The round after this one that has questions to read.

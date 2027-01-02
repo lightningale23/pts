@@ -448,6 +448,13 @@ has a Subcategory dropdown.
 - When fixing a wrong ruling, add a test to `tests/checker.test.js` and re-run
   `check_answers.mjs` on both banks.
 
+## Short wording
+
+Owner, 2027-01-02: "use acronyms for long words when appropriate (like Qs for questions when selecting a set)". On menus, buttons, chips, counts
+and summaries: Qs (`qs(n)` in `js/util.js`), MC / SA, HS / MS, DOE, wpm, subcats; TU on Stats; `SUBJECT_SHORT` in one-line lists. Put the full word in a
+`title`, and a new short form in Help → Playing a question → Short forms. Spelled out on purpose: page and tab names, sentences,
+downloads, and the header of the question being read (it's what gets said out loud).
+
 ## Settings panel
 
 Owner, 2026-11-30 ("a long list you have to scroll"): `SettingsPanel.render` (`js/settings.js`) is four tabs, each short:

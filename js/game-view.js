@@ -6,7 +6,7 @@ import { speakQuestion, stopSpeaking, ttsSupported, matchVoice, matchedRate } fr
 import { Bookmarks } from './bookmarks.js';
 import { openReport, wasReported, questionLink } from './report.js';
 import { difficultyBadge, formatDifficulty } from './difficulty.js';
-import { packetAnswer, pictureNotice } from './questions.js';
+import { packetAnswer, pictureNotice, SUBJECT_SHORT } from './questions.js';
 import { sourceNodes, sourceText, packetsLink } from './sets.js';
 
 const RING = 282.74; // circumference of the timer ring (r = 45)
@@ -892,7 +892,7 @@ export class GameView {
     li.replaceChildren(el('details', {},
       el('summary', {},
         el('span', { class: `res ${mine.result}` }),
-        el('span', { class: 'sum' }, el('b', {}, q.type === 'bonus' ? `${q.subject} ${q.image ? 'visual ' : ''}bonus` : q.subject), plainText(q.question).slice(0, 140)),
+        el('span', { class: 'sum' }, el('b', { title: q.subject }, `${SUBJECT_SHORT[q.subject] || q.subject}${q.type === 'bonus' ? ` ${q.image ? 'visual ' : ''}bonus` : ''}`), plainText(q.question).slice(0, 140)),
         el('span', { class: 'pts' }, [label, mine.points ? `${mine.points > 0 ? '+' : ''}${mine.points}` : ''].filter(Boolean).join(' ')),
         starButton(q, e => { e.preventDefault(); e.stopPropagation(); Bookmarks.toggle(q.id, q); })),
       el('div', { class: 'body' },
