@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 const ls = new Map();
 globalThis.localStorage = { getItem: k => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k) };
 const { ReaderGame, ReadIds, pickSubject, pickSubcat, pickedParts } = await import('../js/reader-game.js');
+const { listLink, parseList, listQuestions } = await import('../js/list.js');
 const { loadReaderSettings, DEFAULTS } = await import('../js/settings.js');
 const { assignStages } = await import('../js/rounds.js');
 const { SYNCED_KEYS } = await import('../js/sync.js');
@@ -175,6 +176,43 @@ test('subjects and subcategories narrow a packet, and the picker still counts th
   assert.equal(next(), 'A-1-3-b');                    // its own bonus is another subcategory
   assert.deepEqual(g.eligible(), [1, 2]);
   assert.deepEqual([...new Set(g.matching({ set: 'A' }, true).map(x => x.round))], ['1']);
+});
+
+test('a boss-up: the bonus of a toss-up nobody got goes to everyone, for a toss-up\'s points', () => {
+  set({ how: 'packet', set: 'A', round: '1' });
+  next();
+  assert.ok(g.canBonus());
+  assert.equal(next('bonus'), 'A-1-1-b');
+  assert.equal(g.label(g.cur), 'Boss-up 1');
+  assert.deepEqual(g.eligible(), [1, 2]);
+  g.mark(2, 'neg'); g.mark(1, 'right');
+  assert.deepEqual([g.score(1), g.score(2)], [s.tossupPts, -s.interruptPenalty]);
+  assert.deepEqual(g.marksOf(g.cur).map(x => [x.s, x.m]), [[2, 'neg'], [1, 'right']]);   // in the order they answered
+  g.back(); g.mark(1, 'right'); g.next();
+  assert.equal(g.score(1), 2 * s.tossupPts);      // already scored as a boss-up: stays one
+  assert.equal(next(), 'A-1-2-t');
+  g.next('bonus'); g.back(); g.mark(1, 'right'); g.next();
+  assert.equal(g.label(g.cur), 'Bonus 2');        // nothing marked on it yet: now it's the earned bonus
+  s.typeMode = 'bonus'; g.choose({}); conf(); g.next();
+  g.next(); g.next();
+  assert.equal(g.label(g.cur), 'Boss-up 3');
+});
+
+test('random questions are numbered as they are read, a bonus like its toss-up', () => {
+  set({ how: 'random' });
+  next(); g.mark(1, 'right');
+  next(); next();
+  assert.deepEqual(g.played.map(e => g.label(e)), ['Toss-up 1', 'Bonus 1', 'Toss-up 2']);
+});
+
+test('a shared list: what the link asks for comes back', () => {
+  globalThis.location = new URL('https://x.test/pts/?comp=osb&room=AB#read');
+  const back = link => { const u = new URL(link); assert.equal(u.search, '?comp=sb'); return parseList(u.hash.split('?')[1]); };
+  const filters = { subjects: ['Physics'], subcats: ['Biology|Plankton, Algae & Microbes'] };
+  const want = back(listLink({ comp: 'sb', pick: { set: 'A', round: '1' }, filters }));
+  assert.deepEqual([want.set, want.round, want.filters, want.ids], ['A', '1', filters, []]);
+  assert.deepEqual(listQuestions(want, bank, byId).map(x => x.id), ['A-1-1-t', 'A-1-1-b', 'A-1-3-t', 'A-1-3-b', 'A-1-4-b']);
+  assert.deepEqual(listQuestions(back(listLink({ comp: 'sb', ids: ['B-1-2-t', 'A-1-1-b'] })), bank, byId).map(x => x.id), ['B-1-2-t', 'A-1-1-b']);
 });
 
 test('mixed: a bonus is anyone\'s, for toss-up points', () => {

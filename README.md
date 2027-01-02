@@ -51,7 +51,7 @@ that isn't rated yet (a new import) shows NR (not rated).
 - **Stats** (the person button, with or without an account): accuracy, negs and buzz point by subject, recent questions, practice missed questions,
   CSV export. Kept in the browser, and in your account if you sign in.
 - **Read:** for someone reading the questions out loud to people in the same room: one packet or round in order,
-  or random, all of it or only some subjects and subcategories, with the whole question and answer shown, buttons for who got it, scores for any number of teams, and clocks.
+  or random, all of it or only some subjects and subcategories, with the whole question and answer shown, buttons for who got it, scores for any number of teams, boss-ups, a timer, and a link that shows the packet as a plain list.
 - **Rooms:** create a room, share the code, everyone races to buzz on the same question. Scoreboard,
   chat, optional Team A vs B, host overrules, read-aloud with the host's voice.
 - **Live rooms:** a person reads out loud and everyone else's device is a buzzer: same room codes, teams, first-buzz
@@ -89,6 +89,7 @@ service worker.
 | `js/checker.js`, `js/mathval.js` | Answer checking; math compared by value |
 | `js/text.js`, `js/speech.js` | Question text for display and for speech; listen mode |
 | `js/net.js` | Rooms over WebRTC (PeerJS), with TURN relays for school networks |
+| `js/list.js` | A shared packet as a plain list |
 | `js/live.js`, `js/live-game.js` | Live buzzer rooms: connections and the players' page; who buzzed first, teams, history |
 | `js/settings.js`, `js/stats.js`, `js/bookmarks.js` | Settings, stats page, saved questions |
 | `js/difficulty.js` | Stored difficulty ratings (an unrated question shows NR) |

@@ -52,6 +52,7 @@
   <link rel="modulepreload" href="js/gestures.js">
   <link rel="modulepreload" href="js/gif.js">
   <link rel="modulepreload" href="js/live-game.js">
+  <link rel="modulepreload" href="js/list.js">
   <link rel="modulepreload" href="js/live.js">
   <link rel="modulepreload" href="js/mathval.js">
   <link rel="modulepreload" href="js/net.js">
@@ -441,6 +442,8 @@
                 <dt><kbd>1</kbd> <kbd>2</kbd>…</dt><dd>That team got it right (<kbd>Shift</kbd>: neg)</dd>
                 <dt><kbd>Space</kbd></dt><dd>Start or stop the clock</dd>
                 <dt><kbd>S</kbd></dt><dd>Skip the bonus</dd>
+                <dt><kbd>U</kbd></dt><dd>Boss-up: read the bonus to everyone</dd>
+                <dt><kbd>H</kbd></dt><dd>Hide or show the menu and settings</dd>
                 <dt><kbd>A</kbd></dt><dd>Show or hide the answer, when it starts hidden</dd>
                 <dt><kbd>B</kbd></dt><dd>Save the question</dd>
               </dl>
@@ -448,7 +451,8 @@
               <dl class="keys">
                 <dt><kbd>Space</kbd></dt><dd>Start the clock: to buzz, to answer after a buzz, or for the bonus</dd>
                 <dt><kbd>Enter</kbd></dt><dd>Start, or next question</dd>
-                <dt><kbd>B</kbd></dt><dd>Read the bonus</dd>
+                <dt><kbd>B</kbd></dt><dd>Read the bonus (a boss-up if nobody earned it)</dd>
+                <dt><kbd>H</kbd></dt><dd>Hide or show the menu and settings</dd>
                 <dt><kbd>C</kbd> <kbd>N</kbd> <kbd>I</kbd></dt><dd>Correct, neg, incorrect</dd>
                 <dt><kbd>X</kbd></dt><dd>Clear a buzz that doesn't count</dd>
                 <dt><kbd>O</kbd></dt><dd>Buzzers off or on</dd>
@@ -612,9 +616,12 @@
             <li><b>A packet</b> reads one packet in order: pick the packet and, if you like, one round. The <b>Question</b> list jumps to any question. <b>Random</b> draws from every packet, or the ones you pick in the settings.</li>
             <li>To read only some subjects, press <b>Subjects</b> next to the packet. Pick a subject to read all of it, then pick any of its subcategories to read only those. A bonus from a subject or subcategory you didn't pick is left out too.</li>
             <li>Press <b>Right</b>, <b>Neg</b> or <b>Wrong</b> under a team and the score is kept for you. Press it again to take it back, or go <b>Back</b> to fix an earlier question.</li>
-            <li>Whoever gets the toss-up gets its bonus next. If nobody does, <b>Next</b> goes to the next toss-up, and <b>Read its bonus</b> reads the bonus anyway.</li>
-            <li>The clock button counts down the time to buzz, or the time for a bonus, with a sound at the end. Long clocks also tick when 5 seconds are left.</li>
+            <li>Whoever gets the toss-up gets its bonus next. <b>Boss-up</b> skips to the bonus and reads it to everyone, for a toss-up's points, negs included. To read only boss-ups, pick <b>Boss-ups only</b> under <b>Questions</b> in the settings.</li>
+            <li><b>Timer</b> counts down the time to buzz, or the time for a bonus, with a sound at the end. Long clocks also tick when 5 seconds are left.</li>
             <li>Press a score to correct it. Press a team's name to rename it, or to add more teams or single players.</li>
+            <li><b>Questions read</b> shows how each one went, in order: <b>A −4 → B 0</b> means A negged, then B was wrong. TU is a toss-up, B a bonus, BU a boss-up. Press one to go back to it.</li>
+            <!-- online --><li><b>Share list</b> copies a link that shows the packet as a plain list, with answers.</li><!-- /online -->
+            <li>The eye button hides the menu and settings.</li>
           </ul>
           <p>This page has its own settings, with the same subjects, types and filters as practice, plus bigger text, hiding the answer until you ask for it, turning the score off, and giving a neg's points to the other team. The game is kept on this device, so closing the page doesn't lose the score. Questions you read don't count in your stats, but <b>Skip questions I've already heard</b> leaves them out.</p>
 

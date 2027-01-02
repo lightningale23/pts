@@ -991,7 +991,7 @@ export function shareButton(q, small = 'small') {
 }
 
 // Copies text to the clipboard; the old way when the Clipboard API isn't there or is refused.
-async function copyText(text) {
+export async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {}
   const ta = el('textarea', { readonly: true, style: 'position:fixed;top:0;left:0;opacity:0' });
   ta.value = text;

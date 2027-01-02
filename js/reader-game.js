@@ -55,6 +55,7 @@ export function pickedParts(f) {
 }
 
 const samePair = (a, b) => a.set === b.set && a.round === b.round && a.num === b.num;
+const kindName = (q, boss) => `${q.image ? 'Visual ' : ''}${q.type !== 'bonus' ? 'toss-up' : boss ? 'boss-up' : 'bonus'}`.replace(/^./, c => c.toUpperCase());
 const defaultSides = () => [{ id: 1, name: 'Team A', adj: 0 }, { id: 2, name: 'Team B', adj: 0 }];
 
 export class ReaderGame {
@@ -140,13 +141,14 @@ export class ReaderGame {
   entry(q, of = null) {
     // one packet: a question read before is the same one again, with its marks
     let e = this.packet ? this.played.findLast(x => x.id === q.id) : null;
-    const kind = this.s.typeMode !== 'mixed' && q.type === 'bonus' ? 'bonus' : 'tossup';
-    if (e) { if (!Object.keys(e.marks).length) e.kind = kind; return e; }
-    if (!of && kind === 'bonus' && this.packet) {
+    if (e) return e;
+    if (!of && q.type === 'bonus' && this.packet) {
       const t = this.played.findLast(x => { const tq = this.byId.get(x.id); return tq?.type === 'tossup' && samePair(tq, q); });
       if (t) of = t.k;
     }
-    e = { k: (this.played.at(-1)?.k || 0) + 1, id: q.id, kind, ...(of ? { of } : {}), marks: {} };
+    e = { k: (this.played.at(-1)?.k || 0) + 1, id: q.id, kind: 'tossup', ...(of ? { of } : {}), marks: {} };
+    // random questions are numbered as they're read, a bonus like its toss-up; a packet's have their own numbers
+    if (!this.packet) e.n = (of && this.byKey.get(of)?.n) || Math.max(0, ...this.played.map(x => x.n || 0)) + 1;
     this.played.push(e);
     this.byKey.set(e.k, e);
     this.fold();
@@ -162,7 +164,22 @@ export class ReaderGame {
     }
   }
 
-  show(e) { this.cur = e; this.done = false; ReadIds.add(e.id); return e; }
+  // 'bonus': the one a team earned, theirs alone. Any other bonus is a boss-up: read to everyone like a toss-up, for a
+  // toss-up's points, negs included, so its kind is 'tossup'. Settled once something is marked on it.
+  kindOf(e) {
+    const q = this.q(e), mode = this.s.typeMode;
+    if (q?.type !== 'bonus' || mode === 'mixed') return 'tossup';
+    return this.winner(this.byKey.get(e.of)) != null || (mode === 'tb' && this.s.keepScore === false && !this.live) ? 'bonus' : 'tossup';
+  }
+  isBoss(e) { return this.q(e)?.type === 'bonus' && e.kind !== 'bonus'; }
+  num(e) { return e.n || this.q(e)?.num || ''; }
+  label(e) { const q = this.q(e); return q ? `${kindName(q, this.isBoss(e))}${this.num(e) ? ` ${this.num(e)}` : ''}` : 'Question'; }
+
+  show(e) {
+    if (!Object.keys(e.marks).length) e.kind = this.kindOf(e);
+    this.cur = e; this.done = false; ReadIds.add(e.id);
+    return e;
+  }
 
   // Whether a bonus follows the toss-up that's up: someone got it, or nobody is keeping score.
   wantsBonus(e = this.cur) {
@@ -257,7 +274,13 @@ export class ReaderGame {
     e.marks[side] = {
       m, p: m === 'right' ? (e.kind === 'bonus' ? s.bonusPts : s.tossupPts) : m === 'neg' && !give ? -s.interruptPenalty : 0,
       ...(give ? { give: s.interruptPenalty } : {}),
+      n: Math.max(0, ...Object.values(e.marks).map(x => x.n || 0)) + 1,     // who answered first, second...
     };
+  }
+  // A question's marks in the order they were given: [{s: side, m, pts, give?}]
+  marksOf(e) {
+    return Object.entries(e.marks).filter(([s]) => this.sides.some(x => x.id === +s)).sort((a, b) => (a[1].n || 0) - (b[1].n || 0))
+      .map(([s, x]) => ({ s: +s, m: x.m, pts: x.p, ...(x.give ? { give: x.give } : {}) }));
   }
 
   pointsOf(e, side) {
@@ -312,6 +335,7 @@ export class ReaderGame {
     this.played = this.cur ? [this.cur] : [];
     if (this.cur) delete this.cur.of;
     this.byKey = new Map(this.played.map(e => [e.k, e]));
+    if (this.cur) this.cur.kind = this.kindOf(this.cur);
     this.hist = [];
     this.ahead = [];
   }

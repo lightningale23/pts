@@ -68,7 +68,7 @@ test('wrong: that team is out and the other can buzz; right: nobody can, and its
   assert.equal(next(), 'b1');
   assert.equal(room.why, 'bonus');
   assert.equal(buzz('bob'), undefined);
-  assert.equal(look('bob').text, 'Your bonus. No need to buzz.');
+  assert.equal(look('bob').text, 'Your bonus.');
   assert.equal(look('ann').text, 'Bonus for Team B.');
   room.mark(2, 'wrong');
   assert.equal(room.why, 'out');
@@ -104,7 +104,7 @@ test('time ran out: only a buzz pressed before it still counts; starting the clo
   assert.equal(room.decide().id, 'bob');
   room.dropBuzz();
   room.close('time', 2000);
-  assert.equal(look('ann').text, 'Time is up.');
+  assert.equal(look('ann').text, 'Time!');
   room.open();
   assert.equal(buzz('ann', 3000), 'ann');
   next();

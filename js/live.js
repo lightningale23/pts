@@ -28,15 +28,34 @@ export function roomBar({ code, link, role, extra = [], chat = null, leave }) {
     role ? el('span', { class: 'muted room-role' }, role) : null, ...extra, el('span', { class: 'spacer' }), chat, leave].filter(Boolean);
 }
 
-// What a question's history says: "Maya (Team A) neg −4", "Team B correct +4", or that nobody got it.
+// Which question it was, in a colored tag: "TU 3", "B 3", "BU 3" (boss-up).
+export const tagOf = label => (/boss-up/i.test(label) ? 'BU' : /bonus/i.test(label) ? 'B' : 'TU');
+const TAGS = { TU: 'Toss-up', B: 'Bonus', BU: 'Boss-up: a bonus anyone could answer, for toss-up points' };
+export const tagNode = (tag, num = '') => el('span', { class: `q-tag ${tag.toLowerCase()}`, title: TAGS[tag] }, tag, num ? el('b', {}, num) : null);
+const rowTag = label => tagNode(tagOf(label), /\d+$/.exec(label)?.[0]);
+
+// How it went, in order: "A −4 → B 0". Players' names where there are any: "Maya A −4".
+// acts: [{n: player or '', s: side, m, pts, give?}]
 const RULED = { right: 'correct', neg: 'neg', wrong: 'incorrect' };
-export function actsNodes(acts, teamName, kind = '') {
-  if (!acts.length) return [el('span', { class: 'lv-act none' }, kind)];
-  return acts.map(a => {
-    const team = teamName(a.s), pts = a.pts || a.give;
-    return el('span', { class: `lv-act ${a.m}` }, el('b', {}, a.n || team), a.n && a.n !== team ? ` (${team})` : '',
-      a.m ? ` ${RULED[a.m]}${a.give ? `, +${a.give} to the other team` : pts ? ` ${points(pts, true)}` : ''}` : ' buzzed');
+const shortTeam = name => name.replace(/^team\s+(?=\S)/i, '');
+export function actsNodes(acts, teamName, none = '') {
+  if (!acts.length) return none ? [el('span', { class: 'oc none' }, none)] : [];
+  return acts.flatMap((a, i) => {
+    const team = teamName(a.s), solo = !a.n || a.n === team;
+    const value = a.m === 'neg' && a.give ? 'neg' : a.m ? points(a.pts, true) : '…';     // a neg that gave its points away took none
+    const title = `${a.n && !solo ? `${a.n} (${team})` : team}: ${a.m ? RULED[a.m] : 'buzzed'}${a.give ? `, +${a.give} to the other team` : ''}`;
+    return [i ? el('span', { class: 'oc-then', 'aria-hidden': 'true' }, '→') : null,
+      el('span', { class: `oc ${a.m}`, title }, el('b', {}, solo ? shortTeam(team) : a.n), solo ? null : el('i', {}, shortTeam(team)), el('span', { class: 'oc-v' }, value))].filter(Boolean);
   });
+}
+// The history, newest first, with a bonus under its toss-up: [[row, its bonus], ...]. of: the ID of a bonus's toss-up.
+export function groupRows(rows) {
+  const groups = [];
+  for (const r of rows) {
+    const g = r.of && groups.find(x => x[0].id === r.of);
+    if (g) g.push(r); else groups.push([r]);
+  }
+  return groups.reverse();
 }
 // The score after it: "24 – 16" for two teams, names (on a line of their own) with more.
 export function totalsNode(totals, teams) {
@@ -318,7 +337,7 @@ export class LivePlayer {
     const q = st.q;
     ui.stage.dataset.subject = q?.subject || '';
     ui.q.replaceChildren(el('span', { class: 'subject-chip' }, q ? q.subject : st.done ? 'Finished' : 'Ready'),
-      el('span', { class: 'qkind' }, q ? `${q.label}, ${q.mc ? 'multiple choice' : 'short answer'}` : 'The host reads the questions out loud'));
+      el('span', { class: 'qkind' }, q ? `${q.label}, ${q.mc ? 'multiple choice' : 'short answer'}` : ''));
     const image = q?.image && IMAGE.test(q.image) ? q.image : '';
     if (image !== this.image) {
       this.image = image;
@@ -348,13 +367,13 @@ export class LivePlayer {
   }
 
   drawBuzzer() {
-    const ui = this.ui, b = this.away ? { look: 'off', label: '', text: 'Lost the connection. Getting back in…' } : buzzerOf(this.st, this.me);
+    const ui = this.ui, b = this.away ? { look: 'off', label: '', text: 'Reconnecting…' } : buzzerOf(this.st, this.me);
     const look = this.pressed && b.look === 'on' ? 'sent' : b.look;
     ui.lamp.dataset.state = { on: 'ready', sent: 'other', mine: 'lit', other: 'other', off: 'locked', bonus: 'good', good: 'good', bad: 'locked' }[look];
     ui.lamp.disabled = look !== 'on';
     ui.label.textContent = b.label;
     ui.lamp.setAttribute('aria-label', look === 'on' ? 'Buzz (space)' : b.text);
-    ui.status.replaceChildren(b.text, look === 'on' && this.st.q ? el('span', { class: 'keys-only' }, ' Press ', el('kbd', {}, 'Space'), ' or the button.') : '');
+    ui.status.replaceChildren(b.text, look === 'on' && this.st.q ? el('span', { class: 'keys-only' }, el('kbd', {}, 'Space')) : '');
   }
 
   tick() {
@@ -382,26 +401,28 @@ export class LivePlayer {
 
   drawHistory() {
     const st = this.st, name = id => st.teams.find(t => t.id === id)?.name || '';
-    const list = this.ids.map(id => this.rows.get(id)).filter(r => r && !(r.up && !r.acts.length)).reverse();
+    const list = this.ids.map(id => this.rows.get(id)).filter(r => r && !(r.up && !r.acts.length));
     const sig = JSON.stringify([list, st.teams.map(t => t.name)]);
     if (sig === this.historySig) return;
     this.historySig = sig;
     const open = new Set([...this.ui.history.querySelectorAll('details[open]')].map(d => d.dataset.id));
-    this.ui.history.replaceChildren(...(list.length ? list.map(r => historyRow(r, st.teams, name, open.has(r.id))) : [el('li', { class: 'lv-none' }, 'Buzzes and the score show up here.')]));
+    this.ui.history.replaceChildren(...(list.length ? groupRows(list).map(g => el('li', { class: 'lv-row' }, g.map(r => historyRow(r, st.teams, name, open.has(r.id))))) : [el('li', { class: 'lv-none' }, 'Nothing yet.')]));
   }
 }
 
 function historyRow(r, teams, name, open) {
   const total = totalsNode(r.totals, teams);
-  if (r.edit) return el('li', { class: 'lv-row' }, el('div', { class: 'lv-row-in' }, el('span', { class: 'lv-what' }, 'Score changed'), total, el('span', { class: 'lv-acts' }, editText(r.edit, name))));
-  const head = [el('span', { class: 'lv-what' }, r.label, r.subject ? ` · ${r.subject}` : ''), total, el('span', { class: 'lv-acts' }, actsNodes(r.acts, name, 'Nobody'))];
-  if (!r.text) return el('li', { class: 'lv-row' }, el('div', { class: 'lv-row-in' }, head));
-  return el('li', { class: 'lv-row' }, el('details', { dataset: { id: r.id }, open }, el('summary', { class: 'lv-row-in' }, head),
+  if (r.edit) return el('div', { class: 'lv-row-in' }, rowHead(r, name), total);
+  const head = [rowHead(r, name), total, el('span', { class: 'lv-acts' }, actsNodes(r.acts, name, '—'))];
+  if (!r.text) return el('div', { class: 'lv-row-in' }, head);
+  return el('details', { dataset: { id: r.id }, open }, el('summary', { class: 'lv-row-in' }, head),
     el('div', { class: 'body' }, el('p', { html: richText(r.text) }),
       r.choices ? el('ul', { class: 'choices' }, r.choices.map((c, i) => (c ? el('li', { html: `<b>${'WXYZ'[i]})</b> ${richText(c)}` }) : null))) : null,
-      el('p', { class: 'ans', html: richText(r.answer) }))));
+      el('p', { class: 'ans', html: richText(r.answer) })));
 }
-export const editText = (x, name) => `${name(x.s)}: ${points(x.from)} → ${points(x.to)}, by the host`;
+// A row's first line: its tag and subject, or a score the host changed.
+export const rowHead = (r, name) => (r.edit ? el('span', { class: 'lv-what' }, `${name(r.edit.s)}: ${points(r.edit.from)} → ${points(r.edit.to)}`)
+  : el('span', { class: 'lv-what' }, rowTag(r.label), r.subject || ''));
 
 // Everyone in the room by team, with what they've scored. tools(player): the host's controls for one.
 export function playerGroups(st, { me = null, onPicture = null, tools = null } = {}) {
@@ -413,5 +434,5 @@ export function playerGroups(st, { me = null, onPicture = null, tools = null } =
   const groups = [...st.teams.filter(t => !t.solo).map(t => [t.name, st.players.filter(p => p.side === t.id)]),
     ['On their own', st.players.filter(p => st.teams.find(t => t.id === p.side)?.solo)], ['Picking a team', st.players.filter(p => p.side == null)]].filter(([, list]) => list.length);
   if (!groups.length) return [el('p', { class: 'lv-none' }, 'Nobody has joined yet.')];
-  return [el('p', { class: 'lv-legend' }, 'Correct / neg / incorrect, then points'), ...groups.map(([name, list]) => el('div', { class: 'lv-group' }, el('h3', {}, name), el('ul', {}, list.map(row))))];
+  return [el('p', { class: 'lv-legend' }, 'Correct / neg / incorrect, points'), ...groups.map(([name, list]) => el('div', { class: 'lv-group' }, el('h3', {}, name), el('ul', {}, list.map(row))))];
 }

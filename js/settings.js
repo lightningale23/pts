@@ -138,9 +138,13 @@ const TYPE_MODES = [
 
 // The same, for someone reading to others.
 const READER_TYPES = {
-  mixed: 'Toss-ups and bonuses shuffled together; anyone can answer every one.',
-  tb: 'Like a real round: whoever gets the toss-up gets its bonus.',
+  mixed: 'Everyone can answer every question.',
+  tb: 'Like a real round.',
+  tossup: '',
+  bonus: 'Bonuses anyone can answer, for toss-up points.',
+  visual: 'Bonuses with a picture, as boss-ups.',
 };
+const READER_TYPE_NAMES = { bonus: 'Boss-ups only' };
 
 // The panel's tabs. Settings → Reading / Questions / Packets / Scoring.
 const TABS = [
@@ -325,7 +329,7 @@ export class SettingsPanel {
 
     // ── Questions: which questions ────────────────────────────────────────
     const typeHint = hint('');
-    const drawTypeHint = () => { typeHint.textContent = (this.reader && READER_TYPES[s.typeMode]) || TYPE_MODES.find(([v]) => v === s.typeMode)?.[2] || ''; };
+    const drawTypeHint = () => { typeHint.textContent = (this.reader ? READER_TYPES[s.typeMode] : TYPE_MODES.find(([v]) => v === s.typeMode)?.[2]) || ''; };
     drawTypeHint();
     const typeLocked = this.roomMode && s.teams;
     // chips of which one is on (radio inputs, so arrow keys move between them)
@@ -334,7 +338,7 @@ export class SettingsPanel {
         el('input', { type: 'radio', name, value: v, checked: current === v, disabled, onchange: () => onPick(v) }),
         text)));
     const typeChips = radioChips('Question types', `${P}-type`,
-      TYPE_MODES.filter(([v]) => v !== 'visual' || facets.visuals || s.typeMode === 'visual'), s.typeMode,
+      TYPE_MODES.filter(([v]) => v !== 'visual' || facets.visuals || s.typeMode === 'visual').map(([v, text]) => [v, (this.reader && READER_TYPE_NAMES[v]) || text]), s.typeMode,
       v => { s.typeMode = v; drawTypeHint(); change(); }, typeLocked);
 
     // Subcategories (Genetics, Optics...): grouped by subject. With subjects ticked, only

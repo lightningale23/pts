@@ -2,11 +2,11 @@
   {
     "date": "2027-01-02",
     "items": [
+      "New Read page, for reading questions out loud to people in person: pick a packet (or one round of it) or random questions, see each whole question with its answer, press which team got it, and the page keeps the score, a clock for buzzing and bonuses, and your place. Press a score to correct it. Boss-up reads a bonus to everyone for a toss-up's points, in live rooms too. The list under the question shows who got what, like A −4 → B 0, Share list copies a link to the packet as a plain list, and the eye button hides the menu and settings. The Subjects button next to the packet reads only the subjects and subcategories you pick. It has the same filters as practice, plus bigger text and a way to hide the answer.",
       "Live buzzer rooms: on the Rooms page, Start live room makes you the reader and everyone else's phone or laptop a buzzer. Players join with the room code and pick a team or play on their own. You see who buzzed first, rule with Correct, Neg or Incorrect, run clocks that show on every device (2 seconds to answer after a buzz), and change any score by pressing it. Everyone sees the score and who buzzed on each question, and there's a chat for the whole room.",
       "The chat in rooms no longer shows profile pictures next to messages. They're still in the player list and on buzzes.",
       "Fixed: right after tonight's update pts could open to a blank page. Updates now show up the next time you open pts, and if the page ever doesn't load properly, it reloads itself once.",
-      "The bar has five tabs instead of seven. Stats is behind the person button at the top, next to your account (no account needed), and Help is the ? button next to it. On phones, tap the person button for both.",
-      "New Read page, for reading questions out loud to people in person: pick a packet (or one round of it) or random questions, see each whole question with its answer, press which team got it, and the page keeps the score, a clock for buzzing and bonuses, and your place. Press a score to correct it. The Subjects button next to the packet reads only the subjects and subcategories you pick. It has the same filters as practice, plus bigger text and a way to hide the answer."
+      "The bar has five tabs instead of seven. Stats is behind the person button at the top, next to your account (no account needed), and Help is the ? button next to it. On phones, tap the person button for both."
     ]
   },
   {

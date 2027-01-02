@@ -64,6 +64,7 @@ entry and once as a reworded commit line):
 | `js/engine.js` | `GameEngine`: reading, buzzing, timers, scoring, negs, overrides |
 | `js/game-view.js` | Reading stage, buzzer lamp/timer ring, after-question view, Search Google button (`googleButton`, also on Questions and Saved cards; `searchText`: the whole question and choices, brackets and guides kept, no length cap) |
 | `js/reader.js`, `js/reader-game.js` | The Read page (reading out loud to people in person): the page, and its order / marks / scores (see Read page) |
+| `js/list.js` | `#list`: a shared packet as a plain list (see Read page) |
 | `js/live.js`, `js/live-game.js` | Live buzzer rooms (see Live rooms): the host's connections and the players' page; the rules (`LiveRoom`) |
 | `js/checker.js`, `js/mathval.js` | Answer checking; math answers evaluated and compared by value |
 | `js/text.js` | Tokenizing questions for display and for speech (math, degrees, charges, READ guides); `plainText`/`plainMath` turn math into plain text without dropping anything (summaries, reports, Search Google) |
@@ -467,7 +468,7 @@ others in person". Tab **Read** (`#read`, `#view-read`), its own view; it doesn'
 - `ReaderGame` (`js/reader-game.js`, no page code, `tests/reader.test.js`): `pick` {how: packet | random, set, round}; `played`
   entries {k, id, kind, of, marks: {side: {m: right | neg | wrong, p, give}}}. Scores are always summed from the marks (plus
   `side.adj`, set by hand), so any ruling can be changed later. One packet walks the whole list and leaves out the bonus of a
-  toss-up nobody got (`wantsBonus`; "Read its bonus" overrides); bonuses whose toss-up isn't in the bank are read, open to all.
+  toss-up nobody got (`wantsBonus`; "Read its bonus" overrides); bonuses whose toss-up isn't in the bank are read, as boss-ups.
 - `Reader` (`js/reader.js`) draws it. Settings: a second `SettingsPanel` with `reader: true` (`#read-settings`; input IDs start
   `rset-`, since both panels are on the page), stored in `pts.readerSettings.v1` (synced; default type Toss-ups, then bonuses). The
   Packets tab shows only for Random (`onePacket`); filters apply to a packet too and the page says how many they leave out.
@@ -476,7 +477,14 @@ others in person". Tab **Read** (`#read`, `#view-read`), its own view; it doesn'
   `pickSubcat`, `pickedParts` in `js/reader-game.js`), counting what the packet or round has (`subjectCounts`). "Read Round N" skips rounds with nothing to read.
 - The game (teams, scores, place) is kept per device in `pts.reader.v1` (`.osb`). Nothing goes to Stats; IDs read are in
   `pts.readIds.v1` and count as heard for "Skip questions I've already heard", here and in practice.
-- One clock: time to buzz, or the bonus. Owner, 2027-01-02: no time-to-answer clock here (only live rooms have one); don't bring it back.
+- **Boss-ups** (a player's feedback, 2027-01-02, so all of this list down to the eye button): a bonus nobody earned is read to everyone as a toss-up (toss-up points, negs, buzzing
+  in live rooms). Its entry has `kind: 'tossup'` (`kindOf`, `isBoss`); only an earned bonus is `kind: 'bonus'`. "Boss-ups only" is `typeMode: 'bonus'`. Key U (B in live rooms).
+- **Keep words on this page to a minimum**: no sentences explaining a state ("Nobody earned this bonus: anyone can answer." was the complaint). Details go in `title`s and Help.
+- Questions read: a tag (`tagNode`: TU / B / BU + number), the text, then who did what in the order it was marked (`marksOf`, `actsNodes`: "A −4 → B 0"); a bonus sits under its
+  toss-up (`groupRows`, by `of`). Live rooms' Who buzzed uses the same parts. Random questions are numbered as read (`e.n`).
+- **Share list** copies `#list?set=&round=&s=` (or `ids=` for random; `js/list.js`), a page with just the questions and answers.
+- The eye button (H) is `body.rd-focus`: no top bar, tabs, settings or packet choices; not remembered.
+- One clock, labeled Timer: whichever is due, time to buzz or the bonus (in live rooms, after a buzz, to answer). Owner, 2027-01-02: no time-to-answer clock here (only live rooms have one); don't bring it back.
 - Press a score to type a new one (`editScore`); hand changes are kept in `game.edits` so `timeline()` can give the score after every question.
 - `.rd-dock` (scores, clocks, buttons) is sticky at the bottom on every screen size. On phones the packet choices fold into one line
   once reading (`.rd-pick.slim`), and the menu button opens its settings and list in the same sheet as Practice.

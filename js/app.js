@@ -17,6 +17,7 @@ import { difficultyBadge, formatDifficulty, NOT_RATED, roundKey, parseIdNumbers,
 import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
 import { Reader } from './reader.js';
+import { drawList, parseList } from './list.js';
 import { ReadIds, ReaderGame } from './reader-game.js';
 import { LiveRoom } from './live-game.js';
 import { LiveHost, LivePlayer } from './live.js';
@@ -1079,6 +1080,12 @@ function show(id) {
   for (const v of $$('.view')) v.hidden = v.id !== id;
 }
 
+function openList() {
+  const loading = extrasLoading();
+  drawList(state.loaded && state.banks[state.comp] ? { comp: state.comp, questions: state.questions, byId: state.byId, loading: loading.length > 0 } : null);
+}
+const redrawList = () => { if (lastRoute === 'list') openList(); };
+
 let lastRoute = null;
 function route() {
   const r = (location.hash.slice(1) || 'practice').split('?')[0];
@@ -1121,6 +1128,9 @@ function route() {
       const code = new URLSearchParams(location.search).get('room');
       if (code && !$('#lobby-code').value) $('#lobby-code').value = code;
     }
+  } else if (r === 'list') {      // a shared packet (js/list.js)
+    openList();
+    show('view-list');
   } else if (r === 'questions') {
     // #questions?id=1qy21vz (the Share button's link) opens the page searched for that question, scrolled to it.
     const id = new URLSearchParams(location.hash.split('?')[1] || '').get('id');
@@ -1582,7 +1592,8 @@ function ensureExtras() {
   const all = lastRoute === 'questions'
     || ((lastRoute === 'saved' || f.savedOnly) && unknown(Bookmarks.ids()))
     || (lastRoute === 'stats' && unknown(Stats.all().filter(r => (r.comp || 'sb') === state.comp).map(r => r.qid)));
-  const keys = missing.filter(k => all || f[k] === true);
+  const want = lastRoute === 'list' ? parseList(location.hash.split('?')[1]) : null;
+  const keys = missing.filter(k => all || f[k] === true || want?.extras[k] || (want && unknown(want.ids)));
   if (keys.length) addExtras(res, state.comp, keys);
 }
 
@@ -1596,7 +1607,7 @@ async function addExtras(res, comp, keys) {
       practiceFiles: keys.includes('practice') ? c.practiceFiles : [] }, { known: res.byId });
   } catch (err) {
     mark(null);   // tried again the next time they're needed
-    if (state.comp === comp) { drawDbCount(); updatePoolCount(); reader.refresh(); showBanner(`Couldn't load ${extrasName(keys)} (${err.message || err}). The rest of the questions are fine.`); }
+    if (state.comp === comp) { drawDbCount(); updatePoolCount(); reader.refresh(); redrawList(); showBanner(`Couldn't load ${extrasName(keys)} (${err.message || err}). The rest of the questions are fine.`); }
     return;
   }
   if (state.banks[comp] !== res) return;   // reloaded meanwhile
@@ -1619,6 +1630,7 @@ async function addExtras(res, comp, keys) {
   if (!$('#view-saved').hidden) drawSaved();
   if (!$('#view-stats').hidden) drawStats();
   reader.refresh();
+  redrawList();
   if (!state.source) return;
   // A game under way keeps its place unless its settings can draw on the new questions.
   state.source.setBank(state.questions);

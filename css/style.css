@@ -1107,7 +1107,51 @@ input.rd-score { width: 92px; margin: -5px 0; padding: 3px 6px; border: 2px soli
 .rd-clock.on { border-color: var(--lamp); }
 .rd-clock.on::before { transform: scaleX(var(--left, 1)); }
 .rd-clock.over { background: var(--bad); border-color: var(--bad); color: var(--surface); }
-.rd-past { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; padding: 10px 14px; border: 0; background: none; cursor: pointer; text-align: left; }
+.rd-past { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, auto); gap: 4px 12px; align-items: center; width: 100%; padding: 9px 14px; border: 0; background: none; cursor: pointer; text-align: left; }
+.rd-past + .rd-past, li.lv-row > * + * { border-top: 1px solid var(--rule); }
+.rd-past[aria-current], .lv-row-in[aria-current] { box-shadow: inset 4px 0 0 var(--lamp); }
+.rd-past .sum b { font-size: 0.88rem; color: var(--muted); }
+.ocs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 6px; max-width: 320px; }
+.ocs:empty { display: none; }
+.history-list li.rd-round { border: 0; background: none; margin-top: 6px; color: var(--muted); font-size: 0.88rem; font-weight: 700; }
+/* a question's tag: TU 3, B 3, BU 3 */
+.q-tag { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 54px; padding: 1px 7px; border-radius: var(--radius-sm); --t: var(--focus); color: var(--t); background: color-mix(in srgb, var(--t) 14%, transparent); font-size: 0.82rem; font-weight: 800; line-height: 1.6; white-space: nowrap; }
+.q-tag.b { --t: var(--ok); }
+.q-tag.bu { --t: var(--gold); }
+.q-tag b { font-variant-numeric: tabular-nums; color: var(--ink); }
+/* who did what: A −4 → B 0 */
+.oc { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; font-weight: 700; white-space: nowrap; }
+.oc b { overflow: hidden; text-overflow: ellipsis; max-width: 7.5em; }
+.oc i { max-width: 5em; overflow: hidden; text-overflow: ellipsis; font-style: normal; font-weight: 400; color: var(--muted); }
+.oc-v { font-variant-numeric: tabular-nums; }
+.oc.right .oc-v { color: var(--ok); }
+.oc.neg .oc-v { color: var(--bad); }
+.oc.wrong .oc-v { color: var(--gold); }
+.oc.none, .oc-then { color: var(--muted); font-weight: 400; }
+/* hiding everything but the question (the eye button) */
+.rd-hide svg { display: block; }
+.btn.rd-hide { padding-inline: 10px; }
+.rd-hide[aria-pressed="true"] .slash { display: none; }
+body.rd-focus:has(#view-read:not([hidden])) { --topbar-h: 0px; --nav-h: 0px; }
+body.rd-focus:has(#view-read:not([hidden])) main { padding-top: max(clamp(12px, 2vw, 24px), env(safe-area-inset-top, 0px)); }
+body.rd-focus:has(#view-read:not([hidden])) .topbar, body.rd-focus:has(#view-read:not([hidden])) .tabs, .rd-focus #read-settings, .rd-focus .rd-pick.slim { display: none; }
+.rd-focus #view-read:not(.live) .read-grid { grid-template-columns: minmax(0, 1fr); }
+.rd-focus #view-read:not(.live) .play-side { display: none; }
+.rd-focus #view-read.live .play-side { top: 24px; }
+/* a shared packet as a list (js/list.js) */
+.pl { max-width: 860px; margin: 0 auto; }
+.pl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.pl-head h1 { margin: 0; }
+.pl-head .btn { flex: none; white-space: nowrap; }
+.pl h2 { margin: 26px 0 10px; }
+.pl-group { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin-bottom: 10px; content-visibility: auto; contain-intrinsic-size: auto 220px; }
+.pl-q { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 12px 14px; }
+.pl-q + .pl-q { border-top: 1px solid var(--rule); }
+.pl-sub { margin: 0 0 2px; color: var(--muted); font-size: 0.88rem; font-weight: 700; }
+.pl-text { line-height: 1.5; overflow-wrap: anywhere; }
+.pl-pic { max-width: 100%; max-height: 320px; margin-top: 8px; border-radius: var(--radius-sm); background: #fff; }
+.pl-ans { margin: 6px 0 0; font-weight: 800; }
+.no-answers .pl-ans { visibility: hidden; }
 .rd-teams { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 12px 0; }
 .rd-team { display: flex; gap: 8px; width: 100%; }
 .rd-team input { flex: 1 1 auto; min-width: 0; padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--paper); font-size: 1rem; }
@@ -1141,13 +1185,11 @@ input.rd-score { width: 92px; margin: -5px 0; padding: 3px 6px; border: 2px soli
 :is(button, summary).lv-row-in { cursor: pointer; }
 summary.lv-row-in { list-style: none; }
 .history-list details > summary.lv-row-in { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; }
-.lv-what { color: var(--muted); font-size: 0.88rem; }
+.lv-what { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.88rem; }
 .lv-total { font: 800 1rem/1.3 var(--font-display); font-variant-numeric: tabular-nums; text-align: right; }
 .lv-total.many { order: 3; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 12px; text-align: left; font: 400 0.88rem/1.4 var(--font-body); color: var(--muted); }
-.lv-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; }
-.lv-act.right { color: var(--ok); }
-.lv-act.neg, .lv-act.wrong { color: var(--bad); }
-.lv-act.none { color: var(--muted); }
+.lv-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 6px; }
+.lv-acts:empty { display: none; }
 .lv-none { color: var(--muted); margin: 0; }
 .history-list .lv-none { border: 0; background: none; }
 
@@ -1367,6 +1409,11 @@ summary.lv-row-in { list-style: none; }
   .rd-controls.controls { display: flex; }
   .rd-controls .btn { flex: 1 1 0; }
   .rd-controls .btn.primary { flex-grow: 1.6; }
+  .rd-controls .btn.rd-hide { flex: 0 0 46px; justify-content: center; }
+  .rd-past { grid-template-columns: auto minmax(0, 1fr); padding: 9px 12px; }
+  .ocs { grid-column: 2; justify-content: flex-start; max-width: none; }
+  .pl-q { grid-template-columns: minmax(0, 1fr); }
+  .pl-q .q-tag { justify-self: start; }
 
   /* Live rooms: the host's players are in the menu's panel; a player's page is the scores, the buzzer, then the rest below */
   #rd-players { display: none; }
