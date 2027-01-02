@@ -797,18 +797,17 @@ function renderDb() {
     el('div', { class: 'top' },
       el('span', { class: 'head' },
         el('span', { class: 'subj' }, q.subject),
-        q.subcat ? el('span', { class: 'subcat' }, q.subcat) : null,
-        el('span', { class: 'kind' }, `${kindName(q)}, ${q.format === 'mc' ? 'multiple choice' : 'short answer'}`)),
-      el('span', { class: 'where' }, idLabel(q), sourceLink(q), packetsLink(q.set)),
+        q.subcat ? el('span', { class: 'subcat' }, q.subcat) : null),
+      el('span', { class: 'where' }, kindLabel(q), idLabel(q), sourceLink(q), packetsLink(q.set)),
       difficultyBadge(q.difficulty),
       shareButton(q, 'tiny'), reportButton(q, { where: 'questions' }, 'tiny'), starButton(q)),
     q.image ? visualFigure(q) : null,
     el('p', { html: hl(richText(q.question)) }),
     q.choices ? el('ul', { class: 'choices' }, q.choices.map((c, i) => c ? el('li', { html: `<b>${'WXYZ'[i]})</b> ${hl(richText(c))}` }) : null)) : null,
-    el('details', {}, el('summary', {}, 'Show answer'),
+    cardFoot(q, 'questions', el('details', {}, el('summary', {}, 'Show answer'),
       el('p', { class: 'ans', html: hl(q.choices && q.answerLetter ? `${q.answerLetter}) ${richText(q.answerText)}` : richText(q.answer)) }),
       q.accept ? el('p', { html: `Also accepted: ${hl(richText(q.accept))}` }) : null,
-      packetAnswerLine(q), pictureCreditLine(q)),
+      packetAnswerLine(q), pictureCreditLine(q))),
     el('div', { class: 'actions' },
       el('button', { class: 'btn small', type: 'button', onclick: () => playOne(q) }, 'Read this one'),
       googleButton(q)))) :
@@ -827,6 +826,9 @@ function renderDb() {
       round && state.ratings ? el('span', { class: 'diff-ctx' }, `${roundLabel(round)} `, difficultyBadge(state.ratings.rounds.get(roundKey(set, round)) ?? null, { what: 'round' })) : null,
       packetsLink(set),
     ].filter(Boolean) : []));
+  // Phones keep the filters behind a button, which says how many are on.
+  const on = [subject, subcat, type, set, roundSel, diff].filter(Boolean).length;
+  $('#db-more')?.replaceChildren('Filters', ...(on ? [' ', el('span', { class: 'n' }, on)] : []));
   $('#db-per').value = String(db.per);
   $('#db-pager-top').replaceChildren(...pagerControls(pages, 'top'));
   $('#db-pager').replaceChildren(...pagerControls(pages, 'bottom'));
@@ -925,6 +927,46 @@ function setDiffScale(max) {
 
 // A card's "Set, Round, #num": a button that shows that round of that set, in order,
 // on the page that holds this question.
+// "Toss-up, SA" on a card.
+function kindLabel(q) {
+  const mc = q.format === 'mc';
+  return el('span', { class: 'kind', title: `${kindName(q)}, ${mc ? 'multiple choice' : 'short answer'}` }, `${kindName(q)}, ${mc ? 'MC' : 'SA'}`);
+}
+
+// The bottom of a card: the answer, and on phones a ⋯ button whose menu holds what big screens show as buttons.
+function cardFoot(q, where, answer) {
+  const more = el('button', { class: 'more-btn', type: 'button', title: 'More', 'aria-label': 'More', 'aria-expanded': 'false', onclick: () => toggleCardMenu(more, q, where) }, '⋯');
+  return el('div', { class: 'card-foot' }, answer, more);
+}
+
+let cardMenu = null;   // the open one: { menu, btn }
+function closeCardMenu() {
+  if (!cardMenu) return;
+  cardMenu.menu.remove();
+  cardMenu.btn.setAttribute('aria-expanded', 'false');
+  cardMenu = null;
+}
+function toggleCardMenu(btn, q, where) {
+  const wasOpen = cardMenu?.btn === btn;
+  closeCardMenu();
+  if (wasOpen) return;
+  const own = state.byId?.get(q.id);
+  const menu = el('div', { class: 'card-menu', role: 'group', 'aria-label': 'More' },
+    own ? el('button', { class: 'btn', type: 'button', onclick: () => playOne(own) }, 'Read this one') : null,
+    q.question ? googleButton(q) : null,
+    shareButton(q), reportButton(q, { where }), packetsLink(q.set), idLabel(q));
+  // Anything but Share (it says "Link copied") closes it. Capture: these buttons stop their clicks from going further.
+  menu.addEventListener('click', e => { if (e.target.closest('a, button:not(.share-btn)')) setTimeout(closeCardMenu); }, true);
+  btn.after(menu);
+  btn.setAttribute('aria-expanded', 'true');
+  cardMenu = { menu, btn };
+  // No room under it (the tab bar is down there): open upward.
+  const floor = innerHeight - (document.querySelector('.tabs')?.offsetHeight || 0);
+  menu.classList.toggle('up', menu.getBoundingClientRect().bottom > floor - 8);
+}
+document.addEventListener('pointerdown', e => { if (cardMenu && !e.target.closest('.card-menu, .more-btn')) closeCardMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cardMenu) { cardMenu.btn.focus(); closeCardMenu(); } });
+
 function sourceLink(q) {
   if (!q.set) return el('span', { class: 'src' }, sourceNodes(q));
   return el('button', {
@@ -1039,18 +1081,17 @@ function drawSaved() {
   root.replaceChildren(head, el('ol', { class: 'db-results' }, items.map(({ b, q }) => el('li', { class: 'db-item', dataset: { subject: q.subject } },
     el('div', { class: 'top' },
       el('span', { class: 'head' },
-        el('span', { class: 'subj' }, q.subject),
-        el('span', { class: 'kind' }, `${kindName(q)}, ${q.format === 'mc' ? 'multiple choice' : 'short answer'}`)),
-      el('span', { class: 'where' }, idLabel(q), el('span', { class: 'src' }, sourceNodes(q, `saved ${new Date(b.ts).toLocaleDateString()}`)), packetsLink(q.set)),
+        el('span', { class: 'subj' }, q.subject)),
+      el('span', { class: 'where' }, kindLabel(q), idLabel(q), el('span', { class: 'src' }, sourceNodes(q, `saved ${new Date(b.ts).toLocaleDateString()}`)), packetsLink(q.set)),
       difficultyBadge(state.byId?.get(q.id)?.difficulty),
       shareButton(q, 'tiny'), reportButton(q, { where: 'saved' }, 'tiny'), starButton(q)),
     q.image ? visualFigure({ ...q, notes: state.byId?.get(q.id)?.notes || q.notes }) : null,
     q.question ? el('p', { html: richText(q.question) }) : el('p', { class: 'meta' }, 'Question text will appear once it has been read in full.'),
     q.choices ? el('ul', { class: 'choices' }, q.choices.map((c, i) => c ? el('li', { html: `<b>${'WXYZ'[i]})</b> ${richText(c)}` }) : null)) : null,
-    q.answer ? el('details', {}, el('summary', {}, 'Show answer'),
+    cardFoot(q, 'saved', q.answer ? el('details', {}, el('summary', {}, 'Show answer'),
       el('p', { class: 'ans', html: q.choices && q.answerLetter ? `${q.answerLetter}) ${richText(q.answerText)}` : richText(q.answer) }),
       q.accept ? el('p', { html: `Also accepted: ${richText(q.accept)}` }) : null,
-      packetAnswerLine(state.byId?.get(q.id) || q), pictureCreditLine(state.byId?.get(q.id) || q)) : null,
+      packetAnswerLine(state.byId?.get(q.id) || q), pictureCreditLine(state.byId?.get(q.id) || q)) : null),
     state.byId?.has(q.id) || q.question ? el('div', { class: 'actions' },
       state.byId?.has(q.id) ? el('button', { class: 'btn small', type: 'button', onclick: () => playOne(state.byId.get(q.id)) }, 'Read this one') : null,
       q.question ? googleButton(q) : null) : null))));
@@ -1493,6 +1534,7 @@ function wireDb() {
   drawDiffRange();
   $('#db-filters').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { db.page = 0; renderDb(); }, 150); });
   $('#db-filters').addEventListener('reset', () => setTimeout(drawDiffRange));
+  $('#db-more')?.addEventListener('click', e => e.currentTarget.setAttribute('aria-expanded', String($('#db-filters').classList.toggle('open'))));
   $('#db-clear').addEventListener('click', () => {
     $('#db-filters').reset();
     drawDiffRange();

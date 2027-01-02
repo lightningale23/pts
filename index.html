@@ -318,9 +318,12 @@
           <p class="lede" id="db-count"></p>
         </div>
         <form class="db-filters" id="db-filters" autocomplete="off">
-          <label class="field grow">Search
-            <input id="db-q" type="search" placeholder="Words or a question ID" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-          </label>
+          <div class="db-search">
+            <label class="field grow"><span class="field-name">Search</span>
+              <input id="db-q" type="search" aria-label="Search" placeholder="Words or a question ID" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            </label>
+            <button class="btn" type="button" id="db-more" aria-expanded="false" aria-controls="db-filters">Filters</button>
+          </div>
           <label class="field">Subject <select id="db-subject"><option value="">All</option></select></label>
           <label class="field">Subcategory <select id="db-subcat"><option value="">All</option></select></label>
           <label class="field">Type
@@ -605,7 +608,7 @@
           </ul>
 
           <!-- online --><h2 id="help-report">Reporting a problem</h2>
-          <p>Wrong answer key, garbled math, a missing picture, a bad ruling? Press <b>Report</b> on the question (after the answer, in <b>This session</b>, or on the Questions and Saved pages), pick what's wrong and add details if you like. Reports go straight to the site's fix list; the button then says <b>Reported ✓</b>.</p><!-- /online -->
+          <p>Wrong answer key, garbled math, a missing picture, a bad ruling? Press <b>Report</b> on the question (after the answer, in <b>This session</b>, or on the Questions and Saved pages; on phones it's in the ⋯ menu there), pick what's wrong and add details if you like. Reports go straight to the site's fix list; the button then says <b>Reported ✓</b>.</p><!-- /online -->
 
           <!-- online --><h2 id="help-share">Sharing a question</h2>
           <p>Press <b>Share</b> next to Report to copy a link to the question. Whoever opens it sees that question on the Questions page, answer hidden until they open it.</p><!-- /online -->

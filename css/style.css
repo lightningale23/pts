@@ -683,6 +683,21 @@ fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
 .db-item .choices { margin: 0 0 6px; padding-left: 0; list-style: none; }
 .db-item .ans { font-weight: 700; }
 .db-item .actions { margin-top: 8px; display: flex; gap: 8px; }
+/* Phones only (see "Small screens"): the ⋯ button with its menu, and the Filters button */
+.more-btn, #db-more { display: none; }
+.db-search { display: contents; }
+.card-foot { position: relative; }
+.card-menu {
+  position: absolute; z-index: 6; right: 0; top: 40px; min-width: 190px; padding: 6px; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.card-menu.up { top: auto; bottom: calc(100% + 4px); }
+.card-menu.card-menu > :is(a, button) {
+  display: block; width: 100%; padding: 10px 12px; border: none; white-space: nowrap; border-radius: var(--radius-sm); background: none; color: var(--ink);
+  font-size: 0.95rem; font-weight: 600; line-height: 1.3; text-align: left; text-decoration: none;
+}
+.card-menu > :is(a, button):is(:hover, :focus-visible) { background: var(--surface-2); }
+.card-menu .qid { padding: 8px 12px 4px; margin-top: 4px; border-top: 1px solid var(--rule); opacity: 1; }
 mark { background: color-mix(in srgb, var(--lamp) 40%, transparent); color: inherit; border-radius: 2px; }
 .db-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 4px 0 8px; scroll-margin-top: 12px; }
 .db-summary { margin: 0; color: var(--muted); font-weight: 700; }
@@ -1448,40 +1463,56 @@ summary.lv-row-in { list-style: none; }
   .lv-side .panel { order: 3; }
   .lv-tools select { font-size: 1rem; }
 
-  /* Questions page: the filters two to a row */
-  .db-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 10px; margin: 16px 0; }
-  .db-filters .grow, .db-filters .field.diff-field { grid-column: 1 / -1; }
+  /* Questions page: the search box and a Filters button; the filters open under it, two to a row */
+  .db-head h1 { font-size: 1.5rem; }
+  .db-head .lede, .db-search .field-name, #db-pager-top { display: none; }
+  .db-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 10px; margin: 10px 0; }
+  .db-search { display: flex; gap: 8px; grid-column: 1 / -1; }
+  .db-search .grow { flex: 1 1 0; min-width: 0; }
+  #db-more { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+  #db-more[aria-expanded="true"] { background: var(--surface-2); }
+  #db-more .n { min-width: 1.5em; padding: 1px 5px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 0.78rem; text-align: center; }
+  .db-filters:has(#db-more):not(.open) > :not(.db-search), .db-filters:has(#db-more):not(.open) + .db-bar .db-per { display: none; }
+  .db-filters .field.diff-field { grid-column: 1 / -1; }
   .db-filters .field select, .db-filters .field input:not([type="range"]) { width: 100%; min-width: 0; }
   .db-filters .check-field { justify-content: flex-end; }
   .db-filters .check-field > span:first-child { display: none; }
   .db-filters .check-field .btn { min-height: 40px; justify-content: center; }
+  .db-summary { font-size: 0.88rem; }
+  .saved-head { gap: 8px 12px; margin-bottom: 12px; }
+  .saved-head h1 { font-size: 1.5rem; }
+  .saved-head .lede { font-size: 0.88rem; }
+  .saved-head .actions { margin: 0; gap: 6px; flex: 1 1 100%; }
+  .saved-head .btn { padding: 8px 10px; font-size: 0.86rem; }
   /* Question cards (Questions, Saved): the same layout for every card.
-       subject (subcategory) .... difficulty ★
-       type
-       set, round, #, (saved) · ID
-       question, choices, Show answer
-       Read this one | Search Google
-       ....................... Share Report */
+       subject, subcategory ..... difficulty ★
+       type, set, round, # (saved)
+       question, choices
+       Show answer ......................... ⋯   (the rest is in its menu: cardFoot in app.js) */
+  .db-results { gap: 10px; }
   .db-item {
-    padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 10px; align-items: start;
+    padding: 10px 12px 4px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; align-items: start;
   }
   .db-item > * { grid-column: 1 / -1; order: 3; min-width: 0; }
   .db-item > .top { display: contents; }
-  .db-item .top .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; order: 1; grid-column: 1; }
-  .db-item .top .head .kind { flex-basis: 100%; font-weight: 700; font-size: 0.92rem; margin-top: 2px; }
+  .db-item .top .head { display: flex; align-items: baseline; gap: 8px; order: 1; grid-column: 1; }
+  .db-item .top .subj { flex: none; }
+  .db-item .top .subcat { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; }
   .db-item .top > .diff { order: 1; grid-column: 2; align-self: baseline; }
-  .db-item .top > .star-btn { order: 1; grid-column: 3; margin: -4px -6px 0 0; align-self: start; }
+  .db-item .top > .star-btn { order: 1; grid-column: 3; margin: -6px -8px -6px 0; padding: 8px; }
   .db-item .top .where {
-    display: flex; flex-wrap: wrap; gap: 0 10px; order: 2; grid-column: 1 / -1; margin: 2px 0 8px;
-    color: var(--muted); font-size: 0.85rem; line-height: 1.35;
+    display: flex; gap: 0 8px; order: 2; grid-column: 1 / -1; margin: 0 0 6px; color: var(--muted); font-size: 0.82rem; line-height: 1.35;
   }
-  .db-item .top .where .src { margin: 0; font-size: inherit; text-align: left; }
-  .db-item .top .where .qid { order: 2; margin: 0; font-size: 0.78rem; }
-  .db-item > .actions { order: 4; margin-top: 8px; }
-  .db-item > .actions .btn { flex: 1; justify-content: center; text-align: center; white-space: nowrap; }
-  .db-item .top > .share-btn { order: 5; grid-column: 2; justify-self: end; align-self: center; margin-top: 8px; }
-  .db-item .top > .report-btn { order: 5; grid-column: 3; justify-self: end; align-self: center; margin-top: 8px; }
-  .db-item > details { margin-bottom: 2px; }
+  .db-item .kind { flex: none; font-weight: 700; }
+  .db-item .top .where .src { margin: 0; font-size: inherit; line-height: inherit; text-align: left; }
+  .db-item :is(.where .qid, .where .packets-link, .top > .share-btn, .top > .report-btn), .db-item > .actions { display: none; }
+  .db-item .more-btn {
+    display: grid; place-items: center; position: absolute; top: 0; right: -8px; width: 44px; height: 38px; padding: 0;
+    border: none; border-radius: var(--radius-sm); background: none; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer;
+  }
+  .db-item .more-btn[aria-expanded="true"] { background: var(--surface-2); color: var(--ink); }
+  .card-foot { min-height: 38px; }
+  .card-foot summary { padding: 7px 44px 7px 0; }
 }
 /* With a keyboard open, the tab bar would sit on top of it: hide it while typing (and until a tap that ends the
    typing is over: body.tap-hold, js/app.js). */
