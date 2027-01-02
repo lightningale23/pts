@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { $, $$, el, escapeHtml, store, randomCode, grabSlider, whenIdle, breathe } from './util.js';
 import { loadQuestions, loadExtras, isDoeFile, extrasAllowed, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
 import { GameEngine } from './engine.js';
-import { GameView, starButton, visualFigure, reportButton, shareButton, googleButton, packetAnswerLine } from './game-view.js';
+import { GameView, starButton, visualFigure, reportButton, shareButton, googleButton, packetAnswerLine, pictureCreditLine } from './game-view.js';
 import { Bookmarks } from './bookmarks.js';
 import { STAGE_LABEL, comparePacketOrder } from './rounds.js';
 import { SettingsPanel, loadSettings, saveSettings, loadRoomSettings, saveRoomSettings, DEFAULTS, useCompetition } from './settings.js';
@@ -674,7 +674,7 @@ function renderDb() {
     el('details', {}, el('summary', {}, 'Show answer'),
       el('p', { class: 'ans', html: hl(q.choices && q.answerLetter ? `${q.answerLetter}) ${richText(q.answerText)}` : richText(q.answer)) }),
       q.accept ? el('p', { html: `Also accepted: ${hl(richText(q.accept))}` }) : null,
-      packetAnswerLine(q)),
+      packetAnswerLine(q), pictureCreditLine(q)),
     el('div', { class: 'actions' },
       el('button', { class: 'btn small', type: 'button', onclick: () => playOne(q) }, 'Read this one'),
       googleButton(q)))) :
@@ -907,13 +907,13 @@ function drawSaved() {
       el('span', { class: 'where' }, idLabel(q), el('span', { class: 'src' }, sourceNodes(q, `saved ${new Date(b.ts).toLocaleDateString()}`)), packetsLink(q.set)),
       difficultyBadge(state.byId?.get(q.id)?.difficulty),
       shareButton(q, 'tiny'), reportButton(q, { where: 'saved' }, 'tiny'), starButton(q)),
-    q.image ? visualFigure(q) : null,
+    q.image ? visualFigure({ ...q, notes: state.byId?.get(q.id)?.notes || q.notes }) : null,
     q.question ? el('p', { html: richText(q.question) }) : el('p', { class: 'meta' }, 'Question text will appear once it has been read in full.'),
     q.choices ? el('ul', { class: 'choices' }, q.choices.map((c, i) => c ? el('li', { html: `<b>${'WXYZ'[i]})</b> ${richText(c)}` }) : null)) : null,
     q.answer ? el('details', {}, el('summary', {}, 'Show answer'),
       el('p', { class: 'ans', html: q.choices && q.answerLetter ? `${q.answerLetter}) ${richText(q.answerText)}` : richText(q.answer) }),
       q.accept ? el('p', { html: `Also accepted: ${richText(q.accept)}` }) : null,
-      packetAnswerLine(state.byId?.get(q.id) || q)) : null,
+      packetAnswerLine(state.byId?.get(q.id) || q), pictureCreditLine(state.byId?.get(q.id) || q)) : null,
     state.byId?.has(q.id) || q.question ? el('div', { class: 'actions' },
       state.byId?.has(q.id) ? el('button', { class: 'btn small', type: 'button', onclick: () => playOne(state.byId.get(q.id)) }, 'Read this one') : null,
       q.question ? googleButton(q) : null) : null))));

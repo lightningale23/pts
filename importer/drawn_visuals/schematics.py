@@ -128,3 +128,20 @@ a.add_patch(Ellipse((6.1,2.1),.95,.38,fc='#f2c14e',ec='k',lw=1.5,zorder=5))
 ab(10.4,3,90,.95,G,'#a9d8b7');ab(12.5,3,-90,.95,G,'#a9d8b7');a.add_patch(Ellipse((11.45,3),.7,.42,fc='#f2c14e',ec='k',lw=1.5,zorder=5))
 ab(15.6,3.1,0,1.25,O,'#f6d2a0');T(a,15.6,5.2,'IgE',size=19)
 T(a,6.1,-.5,'A',size=26,weight='bold');arr(a,(6.1,-.1),(6.1,1.85),lw=2);T(a,11.45,.9,'A',size=26,weight='bold');arr(a,(11.45,1.3),(11.45,2.72),lw=2);T(a,4.1,5.9,'B',size=26,weight='bold');T(a,11.45,5.2,'C',size=26,weight='bold');sv(f,'1r61b55')
+
+# lithium aluminate polymer (Cole et al. 2014, Organometallics, doi 10.1021/om500271p), redrawn after Argonne's own picture
+f,a=blank(12.5,6.4,(-5.2,10),(-3.9,3.9));L=lambda p,q,**k:a.plot(*zip(p,q),**{**dict(c='k',lw=2.6),**k})
+def bond(p,q,i=.36,o=.3,**k):
+    p,q=map(np.array,(p,q));u=(q-p)/np.hypot(*(q-p));L(tuple(p+i*u),tuple(q-o*u),**k)
+def to_li(h): arr(a,tuple(np.array(h)*.9),tuple(np.array(h)/np.hypot(*h)*.62),P,2.4,20,ls='-')
+T(a,0,0,'Li⁺',size=24,weight='bold',color=P)
+T(a,-3.6,0,'Al',size=24,weight='bold');a.add_patch(Circle((-3.6,0),.58,fill=False,ec=R,lw=3))
+for s in(1,-1):
+    c=(-2.0,2.0*s);T(a,*c,'C',size=22);bond((-3.6,0),c,.62);h=(-.95,1.15*s);T(a,*h,'H',size=20);bond(c,h);to_li((-.72,.87*s))
+    for q in((-2.5,3.1*s),(-1.1,2.75*s)): T(a,*q,'H',size=20);bond(c,q)
+    bond((-3.6,0),(-4.9,1.0*s),.62,.0)
+c=(3.1,0);T(a,*c,'C',size=22)
+for s in(1,-1): h=(1.75,1.1*s);T(a,*h,'H',size=20);bond(c,h);to_li((1.45,.91*s))
+T(a,3.1,1.45,'H',size=20);bond(c,(3.1,1.45));T(a,5.3,0,'Al',size=24,weight='bold');bond(c,(5.3,0),.36,.42)
+for q in((6.9,0),(6.1,1.4),(6.1,-1.4)): bond((5.3,0),q,.45,0)
+sv(f,'r12-12')

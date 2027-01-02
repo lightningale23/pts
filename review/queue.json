@@ -1153,43 +1153,6 @@
 "text": "VISUAL BONUS\n4) Chemistry Short Answer Shown in the image is the reaction between sodium metal and –\ncold liquid ammonia. Answer the following two questions about the image:\n1. What chemical species causes the characteristic blue color?\n2. When 2-butyne is treated with this solution, what will be IUPAC systematic name of the major\nproduct?\nANSWER: 1 SOLVATED ELECTRONS (ACCEPT: ELECTRONS); 2 TRANS-2- – –\nBUTENE"
 },
 {
-"rid": "4500ca4280",
-"comp": "sb",
-"reason": "visual",
-"problems": [],
-"source": {
-"folder": "SBST (Spring)",
-"file": "SBST (Spring)/Round 11.pdf",
-"round": "Round 11",
-"num": 14,
-"type": "BONUS",
-"pages": [
-7
-]
-},
-"row": {
-"set": "SBST Spring",
-"year": "",
-"level": "HS",
-"round": "Round 11",
-"num": "14",
-"type": "BONUS",
-"subject": "Earth and Space",
-"format": "Short Answer",
-"question": "Answer the following two questions about the image: 1. Letter A points to what layer of the solar atmosphere? 2. What phenomenon can be seen at letter B, caused by rugged topography of the lunar surface?",
-"w": "",
-"x": "",
-"y": "",
-"z": "",
-"answer": "1 - CORONA; 2 - BAILY’S BEADS",
-"accept": "DIAMOND RING EFFECT",
-"reject": "",
-"notes": ""
-},
-"img": "img/4500ca4280.webp",
-"text": "VISUAL BONUS\n14) Earth and Space Short Answer Answer the following two questions about the image: –\n1. Letter A points to what layer of the solar atmosphere?\n2. What phenomenon can be seen at letter B, caused by rugged topography of the lunar surface?\nANSWER: 1 - CORONA; 2 - BAILY’S BEADS (ACCEPT: DIAMOND RING EFFECT)"
-},
-{
 "rid": "ae6a265002",
 "comp": "sb",
 "reason": "visual",
@@ -1336,80 +1299,6 @@
 },
 "img": "img/533193b0ba.webp",
 "text": "VISUAL BONUS\n8) Math Short Answer A, B, C, and D are consecutive vertices on a regular polygon with –\nside length 1 and n sides, as shown in the diagram. Rays AB and DC are extended to meet at\npoint X. What is the limit as n goes to infinity of n times the area of triangle BXC?\nANSWER: π/2"
-},
-{
-"rid": "9c4950d450",
-"comp": "sb",
-"reason": "visual",
-"problems": [],
-"source": {
-"folder": "SBST (Spring)",
-"file": "SBST (Spring)/Round 12.pdf",
-"round": "Round 12",
-"num": 12,
-"type": "BONUS",
-"pages": [
-6
-]
-},
-"row": {
-"set": "SBST Spring",
-"year": "",
-"level": "HS",
-"round": "Round 12",
-"num": "12",
-"type": "BONUS",
-"subject": "Energy",
-"format": "Short Answer",
-"question": "Shown in the image is the stabilization of a lithium cation via electron donation from four C–H bonds in a lithium-aluminate intermediate being studied at Argonne National Lab. Answer the following two questions about the image: 1. This is an analogue to what interaction in transition metal organometallic compounds? 2. What is the formal charge of the circled aluminum atom?",
-"w": "",
-"x": "",
-"y": "",
-"z": "",
-"answer": "1 – AGOSTIC INTERACTION; 2 – (–1)",
-"accept": "",
-"reject": "1",
-"notes": ""
-},
-"img": "img/9c4950d450.webp",
-"text": "VISUAL BONUS\n12) Energy Short Answer Shown in the image is the stabilization of a lithium cation via –\nelectron donation from four bonds in a lithium-aluminate intermediate being studied at C–H\nArgonne National Lab. Answer the following two questions about the image:\n1. This is an analogue to what interaction in transition metal organometallic compounds?\n2. What is the formal charge of the circled aluminum atom?\nANSWER: 1 AGOSTIC INTERACTION; 2 (DO NOT ACCEPT: 1) – – (–1)"
-},
-{
-"rid": "be2038ede9",
-"comp": "sb",
-"reason": "visual",
-"problems": [],
-"source": {
-"folder": "SBST (Spring)",
-"file": "SBST (Spring)/Round 12.pdf",
-"round": "Round 12",
-"num": 16,
-"type": "BONUS",
-"pages": [
-8
-]
-},
-"row": {
-"set": "SBST Spring",
-"year": "",
-"level": "HS",
-"round": "Round 12",
-"num": "16",
-"type": "BONUS",
-"subject": "Earth and Space",
-"format": "Short Answer",
-"question": "Shown is a recently released image of 3C 279, a blazar in the constellation of Virgo. Answer the following two questions about the image: 1. What type of interferometry was used to generate this image? 2. What type of structure is labelled A?",
-"w": "",
-"x": "",
-"y": "",
-"z": "",
-"answer": "1 – VERY LONG BASELINE INTERFEROMETRY ; 2 – RELATIVISTIC JETS",
-"accept": "VLBI",
-"reject": "",
-"notes": ""
-},
-"img": "img/be2038ede9.webp",
-"text": "VISUAL BONUS\n16) Earth and Space Short Answer Shown is a recently released image of 3C 279, a blazar in –\nthe constellation of Virgo. Answer the following two questions about the image:\n1. What type of interferometry was used to generate this image?\n2. What type of structure is labelled A?\nANSWER: 1 VERY LONG BASELINE INTERFEROMETRY (ACCEPT: VLBI); 2 – –\nRELATIVISTIC JETS"
 },
 {
 "rid": "f3389e922b",
@@ -1599,43 +1488,6 @@
 "text": "VISUAL BONUS\n8) Math Short Answer Shown in the image is triangle ABC, with AB = 10 and BC = 17. The –\nlength of the altitude from B to AC is 8. Answer the following two questions about ABC:\n1. What is the sum of all possible lengths of AC?\n2. Assume that angle BAC is obtuse. A point P is in the same plane as ABC. What is the\nminimum sum of the lengths of the altitudes from P to AB, AC, and BC?\nANSWER: 1 30, 2 72/17 – –"
 },
 {
-"rid": "6e40e4d24a",
-"comp": "sb",
-"reason": "visual",
-"problems": [],
-"source": {
-"folder": "SBST (Spring)",
-"file": "SBST (Spring)/Round 14.pdf",
-"round": "Round 14",
-"num": 2,
-"type": "BONUS",
-"pages": [
-1
-]
-},
-"row": {
-"set": "SBST Spring",
-"year": "",
-"level": "HS",
-"round": "Round 14",
-"num": "2",
-"type": "BONUS",
-"subject": "Earth and Space",
-"format": "Short Answer",
-"question": "Shown in the image is a thin section. Answer the following two questions about the image: 1. What rock is shown in this thin section? 2. What specific igneous texture is shown?",
-"w": "",
-"x": "",
-"y": "",
-"z": "",
-"answer": "1 - KOMATIITE; 2 - SPINIFEX TEXTURE",
-"accept": "",
-"reject": "",
-"notes": ""
-},
-"img": "img/6e40e4d24a.webp",
-"text": "VISUAL BONUS\n2) Earth and Space Short Answer Shown in the image is a thin section. Answer the –\nfollowing two questions about the image:\n1. What rock is shown in this thin section?\n2. What specific igneous texture is shown?\nANSWER: 1 - KOMATIITE; 2 - SPINIFEX TEXTURE"
-},
-{
 "rid": "5e4ad12735",
 "comp": "sb",
 "reason": "visual",
@@ -1782,43 +1634,6 @@
 },
 "img": "img/85eaad3338.webp",
 "text": "VISUAL BONUS\n13) Math Short Answer The truncated cube is formed by cutting off pyramids with –\nequilateral triangle bases from each corner of a cube, as shown in the diagram. In addition, each\nof the final edges is the same length. If the initial cube had a side length of 1 + root 2, what is the\nnew surface area?\nANSWER: 12 PLUS 12 ROOT 2 PLUS 2 ROOT 3"
-},
-{
-"rid": "ecf2f72b1b",
-"comp": "sb",
-"reason": "visual",
-"problems": [],
-"source": {
-"folder": "SBST (Spring)",
-"file": "SBST (Spring)/Round 14.pdf",
-"round": "Round 14",
-"num": 14,
-"type": "BONUS",
-"pages": [
-7
-]
-},
-"row": {
-"set": "SBST Spring",
-"year": "",
-"level": "HS",
-"round": "Round 14",
-"num": "14",
-"type": "BONUS",
-"subject": "Earth and Space",
-"format": "Short Answer",
-"question": "Shown in the image is a sample of two minerals, labelled A and B. Upon treatment with cold dilute hydrochloric acid, it is found that both A and B effervesce. Answer the following two questions: 1. Identify minerals A and B 2. Since mineral A is less thermodynamically stable at STP than mineral B, it has been slowly replaced by B; this alteration is known as what process?",
-"w": "",
-"x": "",
-"y": "",
-"z": "",
-"answer": "1 - A IS AZURITE, B IS MALACHITE; 2 - PSEUDOMORPHISM",
-"accept": "",
-"reject": "",
-"notes": ""
-},
-"img": "img/ecf2f72b1b.webp",
-"text": "VISUAL BONUS\n14) Earth and Space Short Answer Shown in the image is a sample of two minerals, labelled –\nA and B. Upon treatment with cold dilute hydrochloric acid, it is found that both A and B\neffervesce. Answer the following two questions:\n1. Identify minerals A and B\n2. Since mineral A is less thermodynamically stable at STP than mineral B, it has been slowly\nreplaced by B; this alteration is known as what process?\nANSWER: 1 - A IS AZURITE, B IS MALACHITE; 2 - PSEUDOMORPHISM"
 },
 {
 "rid": "f235cd69c3",

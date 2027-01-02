@@ -179,6 +179,9 @@ main { padding: clamp(16px, 3vw, 32px); }
 }
 .qvisual-btn:focus-visible { outline: 3px solid var(--subject, var(--lamp)); outline-offset: 2px; }
 .qvisual img { display: block; max-width: 100%; max-height: min(48vh, 460px); width: auto; height: auto; }
+.pic-note, .pic-credit, .pic-credit-line { font-size: 0.82rem; font-weight: 400; color: var(--muted); }
+.pic-note { margin-top: 4px; }
+.pic-credit { display: block; }
 .db-item .qvisual img { max-height: 260px; }
 .qvisual.small img { max-height: 200px; }
 .db-item .qvisual, .history .qvisual { margin: 6px 0 8px; }

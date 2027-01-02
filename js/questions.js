@@ -529,6 +529,18 @@ export function packetAnswer(q) {
   return answer ? { answer, why } : null;
 }
 
+// Pictures Claude drew, or photos it picked and labeled, when the packet had none (importer/drawn_visuals/):
+// `short` goes under the picture from the start, so it gives nothing away; `credit` (a photo's or
+// figure's source, whose title can name the answer) is for after the answer. null for packets' own pictures.
+export function pictureNotice(q) {
+  const notes = q?.image ? String(q.notes || '') : '';
+  const src = notes.match(/(?:^|;\s*)((photo|image): .*?https?:\/\/\S+)/);
+  if (src) return { short: `Real ${src[2]}, picked and ${/\blabeled\b/.test(src[1]) ? 'labeled' : 'cropped'} with AI`, credit: src[1][0].toUpperCase() + src[1].slice(1) };
+  const drawn = notes.match(/(?:^|;\s*)picture (?:re)?drawn for the site(?: after (.*?\(doi [^)]+\)))?/);
+  if (!drawn) return null;
+  return { short: 'Drawn with AI, not the packet’s own picture', credit: drawn[1] ? `Picture drawn after ${drawn[1]}` : '' };
+}
+
 export function looksLikeId(term) {
   const t = String(term || '').trim().toLowerCase().replace(/^(?:id\s*[:#]?|#)\s*/, '');
   return /^[a-z0-9]{4,12}(?:-\d+)?$/.test(t) && /\d/.test(t);

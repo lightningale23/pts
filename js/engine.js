@@ -2,6 +2,7 @@ import { Emitter, later, cancel } from './util.js';
 import { tokenize, tokenDelay, spokenTokens, introTokens, listPick } from './text.js';
 import { estimateMs, describeVoice } from './speech.js';
 import { checkAnswer, answerParts } from './checker.js';
+import { pictureNotice } from './questions.js';
 
 // The game engine runs reading, buzzing, timers and scoring. In solo play it
 // runs in your browser; in a multiplayer room it runs in the host's browser and
@@ -524,6 +525,7 @@ export function choiceStarts(tokens) {
 export function metaOf(q) {
   const parts = answerParts(q);
   return { id: q.id, subject: q.subject, type: q.type, format: q.format, set: q.set, round: q.round, num: q.num, level: q.level, image: q.image,
+    ...(pictureNotice(q) ? { picNote: pictureNotice(q).short } : {}),
     // a question in parts ("1) ...; 2) ...") is typed, not tapped: one button would answer one part
     ...(parts ? { parts: parts.length, ...(typeof parts[0].label === 'string' ? { partLabels: parts.map(p => p.label) } : {}) } : { pick: listPick(q) }) };
 }

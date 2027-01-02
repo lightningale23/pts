@@ -1,6 +1,6 @@
 import { $, el, escapeHtml, store } from './util.js';
 import { richText, plainText } from './text.js';
-import { packetAnswer } from './questions.js';
+import { packetAnswer, pictureNotice } from './questions.js';
 import { setName, sourceText } from './sets.js';
 
 // Download questions (Saved page, This session, Stats → past questions) as a PDF (the browser's
@@ -38,12 +38,15 @@ export function today(d = new Date()) {
 }
 const countLine = (n, date) => `${n} question${n === 1 ? '' : 's'} · ${date}`;
 
+const picNote = q => (pictureNotice(q) ? [pictureNotice(q).short] : []);
+
 // What goes under a question (inline) or in the answer key: [label, text] pairs; texts may hold $math$.
 function answerRows(it, o) {
   const q = it.q, rows = [['Answer', answerOf(q)]];
   if (q.accept) rows.push(['Also accepted', q.accept]);
   const pa = packetAnswer(q);
   if (pa) rows.push(["Corrected from the packet's answer", pa.answer + (pa.why ? ` (${pa.why})` : '')]);
+  if (pictureNotice(q)?.credit) rows.push(['Picture', pictureNotice(q).credit]);
   if (o.mine && yours(it)) rows.push(['Your answer', yours(it)]);
   return rows;
 }
@@ -59,7 +62,7 @@ export function toText(items, opts) {
     out.push(`${i + 1}. ${headLine(q)}`);
     const src = [sourceLine(q), q.id ? `ID ${q.id}` : ''].filter(Boolean).join(' · ');
     if (src) out.push(src);
-    if (q.image) out.push(`[Picture: ${pictureUrl(q.image)}]`);
+    if (q.image) out.push(`[Picture: ${pictureUrl(q.image)}]`, ...picNote(q));
     out.push(...plainLines(q.question));
     for (const [l, c] of choiceList(q)) out.push(`${l} ${plainText(c)}`);
     for (const [l, v] of rows(it)) out.push(`${l}: ${plainText(v)}`);
@@ -113,7 +116,7 @@ export function toHtml(items, opts) {
     const src = [sourceLine(q), q.id ? `ID ${q.id}` : ''].filter(Boolean).join(' · ');
     const choices = choiceList(q).map(([l, c]) => `<li><b>${l}</b> ${richText(c)}</li>`).join('');
     return `<section class="px-q"><p class="px-head"><b>${i + 1}.</b> ${escapeHtml(headLine(q))}${src ? `<span class="px-src">${escapeHtml(src)}</span>` : ''}</p>`
-      + (q.image ? `<img class="px-img" src="${escapeHtml(pictureUrl(q.image))}" alt="">` : '')
+      + (q.image ? `<img class="px-img" src="${escapeHtml(pictureUrl(q.image))}" alt="">${picNote(q).map(n => `<p class="px-src">${escapeHtml(n)}</p>`).join('')}` : '')
       + `<p class="px-text">${richText(q.question)}</p>`
       + (choices ? `<ul class="px-choices">${choices}</ul>` : '')
       + rows(o.answers === 'inline' ? answerRows(it, o) : mineOnly(it, o))
@@ -174,6 +177,7 @@ export function toDocx(items, opts, images = new Map()) {
       media.push({ rid, name: `media/image${media.length + 1}.png`, data: img.data });
       ps.push(para(picture(rid, media.length, img.w, img.h), { keepNext: true }));
     } else if (q.image) ps.push(para(run(`[Picture: ${pictureUrl(q.image)}]`, { italic: true, color: GRAY })));
+    for (const n of picNote(q)) ps.push(para(run(n, { italic: true, color: GRAY, size: 18 })));
     for (const line of plainLines(q.question)) ps.push(para(run(line)));
     for (const [l, c] of choiceList(q)) ps.push(para([run(`${l} `, { bold: true }), run(plainText(c))], { indent: 360 }));
     ps.push(...answerParas(o.answers === 'inline' ? answerRows(it, o) : mineOnly(it, o)));

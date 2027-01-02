@@ -6,7 +6,7 @@ import { speakQuestion, stopSpeaking, ttsSupported, matchVoice, matchedRate } fr
 import { Bookmarks } from './bookmarks.js';
 import { openReport, wasReported, questionLink } from './report.js';
 import { difficultyBadge, formatDifficulty } from './difficulty.js';
-import { packetAnswer } from './questions.js';
+import { packetAnswer, pictureNotice } from './questions.js';
 import { sourceNodes, sourceText, packetsLink } from './sets.js';
 
 const RING = 282.74; // circumference of the timer ring (r = 45)
@@ -330,6 +330,8 @@ export class GameView {
     }
     this.visualImg.src = m.image;
     this.visualImg.alt = `The picture for this visual ${m.type === 'bonus' ? 'bonus' : 'toss-up'}`;
+    const note = $('#q-visual-note');
+    if (note) { note.textContent = m.picNote || ''; note.hidden = !m.picNote; }
     this.visual.hidden = false;
   }
 
@@ -531,7 +533,7 @@ export class GameView {
       ? `${q.answerLetter}) ${richText(q.answerText)}`
       : richText(q.answer);
     this.revealAnswer.innerHTML = ansHtml + (q.accept ? `<span class="reveal-accept">Also accepted: ${richText(q.accept)}</span>` : '')
-      + packetAnswerHtml(q);
+      + packetAnswerHtml(q) + pictureCreditHtml(q);
     this.revealBox.hidden = false;
     $('#q-source').classList.remove('later');
     this.showDifficulty(q);
@@ -896,7 +898,7 @@ export class GameView {
         q.image ? visualFigure(q, true) : null,
         el('p', { html: tokensHtml(d.tokens) }),
         el('p', {}, 'Answer: ', el('span', { class: 'ans', html: q.choices && q.answerLetter ? `${q.answerLetter}) ${richText(q.answerText)}` : richText(q.answer) })),
-        packetAnswerLine(q),
+        packetAnswerLine(q), pictureCreditLine(q),
         mine.given ? el('p', {}, 'You said: ', el('span', { class: 'ans' }, mine.given)) : null,
         others.length ? el('p', { class: 'meta' }, others.join('; ')) : null,
         el('p', { class: 'meta' }, `${q.subject}${sourceText(q) ? ', ' : ''}`, sourceNodes(q),
@@ -924,12 +926,25 @@ export function packetAnswerLine(q) {
   return inner ? el('p', { class: 'packet-answer', html: inner }) : null;
 }
 
+// Where a photo we added came from, shown with the answer (js/questions.js, pictureNotice).
+function pictureCreditHtml(q) {
+  const c = pictureNotice(q)?.credit;
+  if (!c) return '';
+  return `<span class="pic-credit">${escapeHtml(c).replace(/https?:\/\/\S+/, u => `<a href="${u}" target="_blank" rel="noopener">source</a>`)
+    .replace(/\(doi ([^)]+)\)/, (_, d) => `(<a href="https://doi.org/${d}" target="_blank" rel="noopener">source</a>)`)}</span>`;
+}
+export function pictureCreditLine(q) {
+  const html = pictureCreditHtml(q);
+  return html ? el('p', { class: 'pic-credit-line', html }) : null;
+}
+
 // A visual bonus's picture in a list (history, question bank, saved page): click for a bigger view.
 export function visualFigure(q, small = false) {
   const alt = `The picture for this visual ${q.type === 'bonus' ? 'bonus' : 'toss-up'}`;
   return el('figure', { class: `qvisual${small ? ' small' : ''}` },
     el('button', { class: 'qvisual-btn', type: 'button', title: 'Show the picture bigger', onclick: e => { e.preventDefault(); zoomImage(q.image, alt); } },
-      el('img', { src: q.image, alt, loading: 'lazy' })));
+      el('img', { src: q.image, alt, loading: 'lazy' })),
+    pictureNotice(q) ? el('figcaption', { class: 'pic-note' }, pictureNotice(q).short) : null);
 }
 
 // The picture full screen; click, Escape or zoomImage(null) closes it.
