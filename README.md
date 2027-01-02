@@ -55,7 +55,7 @@ that isn't rated yet (a new import) shows NR (not rated).
 - **Rooms:** create a room, share the code, everyone races to buzz on the same question. Scoreboard,
   chat, optional Team A vs B, host overrules, read-aloud with the host's voice.
 - **Live rooms:** a person reads out loud and everyone else's device is a buzzer: same room codes, teams, first-buzz
-  order, clocks on every screen, scores the host can change, and a history of who buzzed.
+  order, clocks on every screen, scores the host can change, a history of who buzzed, and a chat.
 - **Account** (optional): sign in with a username or Google to have the same stats, saved questions and
   settings on every device, updated live. Add a
   photo or GIF and the other players in a room see it; the account page also shows what became of your reports.

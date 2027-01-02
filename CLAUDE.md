@@ -499,6 +499,8 @@ both read questions, track buzzers, and manage the score ... history of who buzz
 - **Host keys** (owner): Space = the clock that's due (after a buzz: to answer), Enter = next (the earned bonus if there is one), B = read the
   bonus, C / N / I = correct / neg / incorrect. Ours: X clear a buzz, O buzzers off/on, S skip the bonus, ← back. N is Next on the Read page only.
 - A player whose connection drops rejoins by itself (`reconnect`); `pts.liveGame.v1` keeps the host's last room 12 hours ("Open it again", same code).
+- **Chat** (owner, 2027-01-02: "implement a chat feature to the in person rooms"): the same `#chat-panel` as other rooms, moved into the live room's side column
+  (`openLiveChat`/`closeChat` in `js/app.js`); `LiveRoom.say` keeps the last 50, sent again on every `welcome`, so a phone that dropped off misses nothing.
 - In the dock only names and scores show (the per-team buttons are behind Rule by hand): the answer must stay in sight while ruling.
 
 ## Typewriter reading speed
@@ -643,6 +645,7 @@ everything synced. also include google sign in if possible". Optional; the site 
   redraws photos as 256 px JPEGs (drops EXIF) and shrinks GIFs with `ImageDecoder` + `encodeGif`; browsers without `ImageDecoder`
   send a GIF as it is, if it's small enough. Rooms pass only the ID (`cleanPic`), never an address. Tap a picture in the scoreboard: bigger, hide
   (`pts.hiddenPics.v1`), or, as host, remove for everyone (`RoomHost.removePicture`). dev.html → Online → Take down a profile picture.
+- No pictures in the chat of any room (owner, 2027-01-02); they stay in the player list and on buzzes.
 - **Google picture by default** (owner, 2027-01-01): `firstPicture` in `accounts.js` copies it (the Worker fetches it, `googlePicture`: only
   `*.googleusercontent.com`, as a 256 px JPEG through the address's `-rj`) at sign-up (checkbox, on), or at a Google sign-in / connect for an account that
   never had a picture; the page then says so. `acct.pic`: undefined = never had one, `''` = removed or turned down, so it never comes back by itself.

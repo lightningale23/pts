@@ -5,6 +5,7 @@
 import { pictureNotice } from './questions.js';
 
 export const MAX_TEAMS = 24;      // people playing on their own count as a team of one
+export const CHAT_KEPT = 50;      // chat messages a player joining, or getting back in, is sent
 export const LATE_MS = 1000;      // a buzz pressed in time still counts if it gets here this soon after
 
 const kindName = q => `${q.image ? 'Visual ' : ''}${q.type === 'bonus' ? 'bonus' : 'toss-up'}`.replace(/^./, c => c.toUpperCase());
@@ -22,9 +23,10 @@ export class LiveRoom {
     this.shut = null;           // the buzzers are off: {why: 'time' | 'host', at}
     this.clock = null;          // {id, label, ms, end, over} on the host's performance.now()
     this.key = this.keyNow();
+    this.chat = saved?.chat || [];   // the last messages: [{n, id, name, text, host}], n counting up
   }
 
-  toJSON() { return { game: this.game.toJSON(), players: [...this.players.values()].map(({ id, name, side }) => ({ id, name, side })) }; }
+  toJSON() { return { game: this.game.toJSON(), players: [...this.players.values()].map(({ id, name, side }) => ({ id, name, side })), chat: this.chat }; }
 
   get entry() { return this.game.done ? null : this.game.cur; }
   keyNow() { return this.game.done ? 'done' : this.game.cur?.k ?? 0; }
@@ -76,6 +78,16 @@ export class LiveRoom {
     for (const s of [...g.sides]) {
       if (s.solo && !used.has(s.id) && !g.score(s.id) && !g.played.some(e => e.marks[s.id])) g.removeSide(s.id);
     }
+  }
+
+  // ── Chat ─────────────────────────────────────────────────────────────
+  // A player's message, or the host's (id null, with the name the host goes by). Gives it back, or null if it's empty.
+  say(id, text, name = this.players.get(id)?.name) {
+    const t = String(text ?? '').trim().slice(0, 300);
+    if (!t || (id != null && !this.players.has(id))) return null;
+    const m = { n: (this.chat.at(-1)?.n || 0) + 1, id, name: name || 'Host', text: t, ...(id == null ? { host: true } : {}) };
+    this.chat = [...this.chat, m].slice(-CHAT_KEPT);
+    return m;
   }
 
   // ── Buzzing ──────────────────────────────────────────────────────────

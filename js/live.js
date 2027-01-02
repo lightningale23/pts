@@ -17,7 +17,7 @@ const TEST_MS = 1500;       // a buzz with no question up shows this long
 export const points = (n, signed = false) => `${signed && n > 0 ? '+' : ''}${n}`.replace('-', '−');
 
 // The line at the top, for host and players: the code, the invite link, and a way out.
-export function roomBar({ code, link, role, extra = [], leave }) {
+export function roomBar({ code, link, role, extra = [], chat = null, leave }) {
   const label = (long, short) => [el('span', { class: 'l' }, long), el('span', { class: 's' }, short)];
   const copy = el('button', { class: 'btn small room-copy', type: 'button', title: 'Copy a link that opens this room' }, label('Copy invite link', 'Invite'));
   copy.addEventListener('click', async () => {
@@ -25,7 +25,7 @@ export function roomBar({ code, link, role, extra = [], leave }) {
     catch { prompt('Copy this link:', link); }
   });
   return [el('span', { class: 'muted room-label' }, 'Live room'), el('span', { class: 'room-code', title: 'Room code' }, code), copy,
-    role ? el('span', { class: 'muted room-role' }, role) : null, ...extra, el('span', { class: 'spacer' }), leave].filter(Boolean);
+    role ? el('span', { class: 'muted room-role' }, role) : null, ...extra, el('span', { class: 'spacer' }), chat, leave].filter(Boolean);
 }
 
 // What a question's history says: "Maya (Team A) neg −4", "Team B correct +4", or that nobody got it.
@@ -46,7 +46,7 @@ export function totalsNode(totals, teams) {
 }
 
 // ── Host ─────────────────────────────────────────────────────────────────
-// Emits 'change' (redraw), 'buzz' (someone has the floor), 'sys' (who came and went), 'ping', 'error'.
+// Emits 'change' (redraw), 'buzz' (someone has the floor), 'chat' (a message), 'sys' (who came and went), 'ping', 'error'.
 export class LiveHost extends RoomServer {
   constructor(room) {
     super();
@@ -63,7 +63,7 @@ export class LiveHost extends RoomServer {
   onJoin(conn, id, { name, pic }) {
     const back = this.room.players.has(id);
     this.room.join(id, { name, pic });
-    conn.send({ t: 'welcome', live: true, you: id, code: this.code, state: this.stateNow(), ...this.rowsNow() });
+    conn.send({ t: 'welcome', live: true, you: id, code: this.code, state: this.stateNow(), ...this.rowsNow(), chat: this.room.chat });
     this.changed();
     this.say(id, back ? 'is back.' : 'joined.');
   }
@@ -76,7 +76,16 @@ export class LiveHost extends RoomServer {
       if (first) later(() => this.decide(), waitFor(this.live().map(c => c.rtt)));
       else if (this.room.buzz) this.changed();
     } else if (msg.t === 'side') { this.room.setSide(id, msg.side); this.changed(); }
+    else if (msg.t === 'chat') this.chat(id, msg.text);
     else if (msg.t === 'pic') { const p = this.room.players.get(id); if (p) { p.pic = this.picOf(id, msg.pic); this.changed(); } }
+  }
+
+  // id: the player, or null for the host (name: what the host goes by).
+  chat(id, text, name) {
+    const m = this.room.say(id, text, name);
+    if (!m) return;
+    this.broadcast({ t: 'chat', m });
+    this.emit('chat', m);
   }
 
   decide() {
@@ -131,9 +140,10 @@ const IMAGE = /^data\/visuals\/[\w-]+\.\w+$/;
 
 export class LivePlayer {
   // root: the page; who() → {name, pid, pic, key} to join with; sound() → whether it's on; onEnd(message) when the room is
-  // over for this player; onPing(rtt); onPicture(player)
-  constructor({ root, client, msg, who, link, sound, onEnd, onPing, onPicture }) {
-    Object.assign(this, { root, who, sound, onEnd, onPing, onPicture, code: msg.code, rows: new Map(), ids: [] });
+  // over for this player; onPing(rtt); onPicture(player); onChat(messages, all): new ones, or all there are after getting (back) in;
+  // chatButton: for the line at the top
+  constructor({ root, client, msg, who, link, sound, onEnd, onPing, onPicture, onChat, chatButton }) {
+    Object.assign(this, { root, who, sound, onEnd, onPing, onPicture, onChat, chatButton, code: msg.code, rows: new Map(), ids: [] });
     this.link = link(msg.code);
     this.build();
     this.use(client);
@@ -162,11 +172,13 @@ export class LivePlayer {
     this.rows.clear();
     this.onRows(msg);
     this.onState(msg.state);
+    this.onChat(msg.chat || [], true);
   }
   // Messages from the host. True when this was one of ours.
   handle(msg) {
     if (msg.t === 'live') this.onState(msg.state);
     else if (msg.t === 'rows') { this.onRows(msg); this.drawHistory(); }
+    else if (msg.t === 'chat') this.onChat([msg.m]);
     else if (msg.t === 'closed') this.end(msg.why || 'The host closed the room.');
   }
 
@@ -205,6 +217,8 @@ export class LivePlayer {
     this.root.replaceChildren();
     this.onEnd(message);
   }
+  // False while the connection is lost: the message wasn't sent.
+  chat(text) { if (this.away || !this.client) return false; this.client.send({ t: 'chat', text }); return true; }
   setPic(pic) { this.client?.send({ t: 'pic', pic }); }
 
   // The screen stays on: a dark phone can't buzz.
@@ -289,7 +303,9 @@ export class LivePlayer {
       this.barSig = bar;
       ui.bar.replaceChildren(...roomBar({
         code: this.code, link: this.link,
-        extra: team ? [el('button', { class: 'btn small lv-change', type: 'button', onclick: () => { this.choosing = !this.choosing; this.draw(); } }, this.choosing ? 'Keep my team' : 'Change team')] : [],
+        extra: team ? [el('button', { class: 'btn small lv-change', type: 'button', onclick: () => { this.choosing = !this.choosing; this.draw(); } },
+          el('span', { class: 'l' }, this.choosing ? 'Keep my team' : 'Change team'), el('span', { class: 's' }, this.choosing ? 'Keep' : 'Team'))] : [],
+        chat: this.chatButton,
         leave: el('button', { class: 'btn small', type: 'button', onclick: () => this.leave() }, el('span', { class: 'l' }, 'Leave room'), el('span', { class: 's' }, 'Leave')),
       }));
     }

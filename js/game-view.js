@@ -673,19 +673,17 @@ export class GameView {
     const key = `${place}|${id}`, is = `${p.name}|${p.pic || ''}`, was = this.avatars.get(key);
     if (was?.is === is) return [was.node];
     const node = avatar(p, { onclick: place === 'board' ? () => this.hooks.onPicture?.(this.players.get(id)) : null });
-    if (place !== 'chat') this.avatars.set(key, { is, node });     // the chat needs one per line
+    this.avatars.set(key, { is, node });
     node.dataset.pid = id;
     return [node];
   }
   // Someone changed, hid or lost a picture: everywhere it's already shown. (The scoreboard is drawn after this.)
   redrawFaces() {
     this.avatars.clear();
-    for (const [place, sel] of [['chat', '#chat-log .avatar'], ['status', '#status .avatar']]) {
-      for (const a of document.querySelectorAll(sel)) if (this.players.has(a.dataset.pid)) a.replaceWith(...this.face(place, a.dataset.pid));
-    }
+    for (const a of document.querySelectorAll('#status .avatar')) if (this.players.has(a.dataset.pid)) a.replaceWith(...this.face('status', a.dataset.pid));
   }
 
-  on_chat(d) { this.addChat(d.name, d.text, false, d.pid); if (d.pid !== this.me) this.hooks.onChat?.(d); }
+  on_chat(d) { this.addChat(d.name, d.text); if (d.pid !== this.me) this.hooks.onChat?.(d); }
 
   on_empty() {
     stopSpeaking();
@@ -712,12 +710,15 @@ export class GameView {
     if (s.phase === 'revealed' && s.reveal) this.on_reveal(s.reveal);
   }
 
-  addChat(name, text, sys = false, pid = '') {
+  // No pictures here (owner, 2027-01-02). Live rooms' chat uses this too; host: the message is from a live room's host.
+  addChat(name, text, sys = false, host = false) {
     const log = $('#chat-log');
-    log.append(el('li', { class: sys ? 'sys' : '' }, sys ? text : [...this.face('chat', pid), el('b', {}, name), ' ', text]));
+    log.append(el('li', { class: sys ? 'sys' : '' }, sys ? text : [el('b', {}, name), host ? el('span', { class: 'chat-host' }, 'host') : '', ' ', text]));
     while (log.children.length > 200) log.firstChild.remove();
     log.scrollTop = log.scrollHeight;
   }
+
+  clearChat() { $('#chat-log').replaceChildren(); }
 
   // ── Pieces ─────────────────────────────────────────────────────────────
   setLamp(state, label, disabled) {

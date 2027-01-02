@@ -65,7 +65,7 @@ export class Reader {
   get keeps() { return !!this.live || this.settings.keepScore !== false; }
 
   // ── Hosting a live room ──────────────────────────────────────────────
-  // live: {host, link, leave, save, onPicture}; null when the room closes (the page's own game comes back).
+  // live: {host, link, leave, save, onPicture, chatButton}; null when the room closes (the page's own game comes back).
   setLive(live) {
     this.stopClock();
     this.live = live;
@@ -86,7 +86,7 @@ export class Reader {
     live.host.on('buzz', () => this.onBuzz());
     live.host.on('sys', text => { if (this.live === live) $('#rd-room .room-role').textContent = text; });
     $('#rd-room').replaceChildren(...roomBar({
-      code: live.host.code, link: live.link, role: 'Keep this tab open.',
+      code: live.host.code, link: live.link, role: 'Keep this tab open.', chat: live.chatButton,
       leave: el('button', { class: 'btn small', type: 'button', onclick: () => live.leave() }, el('span', { class: 'l' }, 'Close room'), el('span', { class: 's' }, 'Close')),
     }));
   }

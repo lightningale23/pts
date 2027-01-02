@@ -206,7 +206,7 @@ function ensureSolo() {
   updatePoolCount();
   $('#room-bar').hidden = true;
   $('#players-panel').hidden = true;
-  $('#chat-panel').hidden = true;
+  if (!state.live) $('#chat-panel').hidden = true;    // a live room's stays on its page
 }
 
 function stopSolo() {
@@ -388,9 +388,15 @@ async function createLive(was = null) {
   host.on('error', err => showBanner(err.message));
   host.on('ping', showHostPing);
   setPing(undefined, 'Hosting: no players yet');
+  const name = $('#lobby-name').value.trim() || store.get('lockout.name', '');
+  const save = () => store.set(key, { v: 1, code: host.code, at: Date.now(), ...room.toJSON() });
+  state.live.say = text => { host.chat(null, text, name); return true; };
+  openLiveChat($('#view-read .play-side'), $('#read-settings'));
+  liveChat(room.chat, true);
+  host.on('chat', m => { liveChat([m]); save(); });
   reader.setLive({
-    host, link: inviteLink(host.code), leave: () => confirmDialog('Close the room?', 'Everyone is sent out. You can open it again from the Rooms page, with the same score.', 'Close room', endLive),
-    save: () => store.set(key, { v: 1, code: host.code, at: Date.now(), ...room.toJSON() }),
+    host, chatButton: chatButton(), link: inviteLink(host.code), leave: () => confirmDialog('Close the room?', 'Everyone is sent out. You can open it again from the Rooms page, with the same score.', 'Close room', endLive),
+    save,
     onPicture: p => openPicture({ name: p.name, pic: p.pic, onChange: () => reader.draw(), onRemove: () => host.removePicture(p.id) }),
   });
   if (was && was.code !== host.code) showBanner(`The old code was still in use, so the room has a new one: ${host.code}.`);
@@ -401,6 +407,7 @@ function enterLive(client, msg, name) {
   state.pendingClient = null;
   $('#view-live') || $('#main').append(el('section', { id: 'view-live', class: 'view', hidden: true }));
   const page = new LivePlayer({
+    onChat: liveChat, chatButton: chatButton(),
     root: $('#view-live'), client, msg, link: inviteLink,
     who: () => ({ name, pid, pic: myPic(), key: sync.signedIn ? roomKey : null }),
     sound: () => state.settings.sound,
@@ -408,7 +415,8 @@ function enterLive(client, msg, name) {
     onPicture: p => openPicture({ name: p.name, pic: p.pic, mine: p.id === page.me, onChange: () => { page.playersSig = ''; page.draw(); } }),
     onEnd: message => { state.live = null; leftLive(message); },
   });
-  state.live = { role: 'player', page };
+  state.live = { role: 'player', page, say: text => page.chat(text) };
+  openLiveChat($('#view-live .play-side'));
   showLive();
 }
 
@@ -424,9 +432,37 @@ function endLive() {
 }
 function leftLive(message) {
   $('#ping').hidden = true;
-  setSheet(null);
+  closeChat();
   if (message) showBanner(message);
   if (location.hash === '#rooms') route();
+}
+// The chat is the same panel as in other rooms, moved to this room's page while it's open.
+const chatPanel = $('#chat-panel'), chatHome = chatPanel.parentElement;
+let chatSeen = null;      // the newest message here, so getting back in doesn't count the old ones as new
+function openLiveChat(side, before = null) {
+  side.insertBefore(chatPanel, before);
+  chatPanel.hidden = false;
+}
+function liveChat(list, all = false) {
+  if (all) view.clearChat();
+  const newest = Math.max(chatSeen ?? 0, ...list.map(m => m.n));
+  for (const m of list) {
+    view.addChat(m.name, m.text, false, m.host);
+    const mine = state.live?.role === 'host' ? m.host : m.id === (state.live?.page?.me ?? pid);
+    if (chatSeen !== null && m.n > chatSeen && !mine && !chatOpen()) chatUnread++;
+  }
+  chatSeen = newest;
+  drawChatButton();
+}
+// Any room is over: an empty chat, back on the practice page.
+function closeChat() {
+  chatPanel.hidden = true;
+  if (chatPanel.parentElement !== chatHome) chatHome.insertBefore(chatPanel, $('#settings-panel'));   // first: a player's page is already empty
+  view.clearChat();
+  if (lastSheet === 'players' || lastSheet === 'chat') lastSheet = 'settings';
+  chatUnread = 0;
+  chatSeen = null;
+  setSheet(null);
 }
 // The lobby: the last live room you hosted, if it can go on.
 function drawLastLive() {
@@ -553,17 +589,19 @@ let chatUnread = 0;
 const phoneLayout = () => matchMedia('(max-width: 820px)').matches;
 const chatOpen = () => document.body.dataset.sheet === 'chat' || !phoneLayout();
 function chatButton() {
-  return el('button', { class: 'btn small room-chat', id: 'room-chat', type: 'button', 'aria-expanded': 'false', onclick: () => setChatOpen(document.body.dataset.sheet !== 'chat') },
+  return el('button', { class: 'btn small room-chat', type: 'button', 'aria-expanded': 'false', onclick: () => setChatOpen(document.body.dataset.sheet !== 'chat') },
     'Chat', el('span', { class: 'chat-badge', hidden: true }));
 }
 function drawChatButton() {
   const n = chatUnread > 9 ? '9+' : String(chatUnread);
-  for (const badge of $$('.chat-badge, .menu-badge')) { badge.textContent = n; badge.hidden = !chatUnread; }
-  const b = $('#room-chat');
-  if (!b) return;
-  b.setAttribute('aria-label', chatUnread ? `Chat, ${chatUnread} new` : 'Chat');
-  b.setAttribute('aria-expanded', String(document.body.dataset.sheet === 'chat'));
+  const here = !$('.sheet-tab[data-sheet="chat"]').hidden;    // not on Practice while a live room is open
+  for (const badge of $$('.chat-badge, .menu-badge')) { badge.textContent = n; badge.hidden = !chatUnread || (!here && badge.matches('.menu-badge')); }
+  for (const b of $$('.room-chat')) {
+    b.setAttribute('aria-label', chatUnread ? `Chat, ${chatUnread} new` : 'Chat');
+    b.setAttribute('aria-expanded', String(document.body.dataset.sheet === 'chat'));
+  }
 }
+function goToChat() { if (phoneLayout()) setChatOpen(true); $('#chat-input').focus(); }
 function setChatOpen(open) { setSheet(open ? 'chat' : null); }
 
 // Phones: Settings, This session and, in a room, Players and Chat aren't under the game (so the
@@ -580,7 +618,7 @@ function setSheet(name) {
 let lastSheet = 'settings';
 $('#menu-btn').addEventListener('click', () => {
   if (document.body.dataset.sheet) { setSheet(null); return; }
-  setSheet(chatUnread && state.mode === 'room' ? 'chat' : lastSheet);
+  setSheet(chatUnread && (state.mode === 'room' || state.live) && !$('.sheet-tab[data-sheet="chat"]').hidden ? 'chat' : lastSheet);
 });
 for (const t of $$('.sheet-tab')) t.addEventListener('click', () => { lastSheet = t.dataset.sheet; setSheet(t.dataset.sheet); });
 $('#sheet-close').addEventListener('click', () => setSheet(null));
@@ -611,12 +649,8 @@ function endRoom(message) {
   Object.assign(state, { mode: 'solo', role: null, engine: null, source: null, host: null, client: null });
   $('#room-bar').hidden = true;
   $('#players-panel').hidden = true;
-  $('#chat-panel').hidden = true;
-  $('#chat-log').replaceChildren();
   showRoomTabs(false);
-  if (lastSheet === 'players' || lastSheet === 'chat') lastSheet = 'settings';
-  setChatOpen(false);
-  chatUnread = 0;
+  closeChat();
   $('#ping').hidden = true;
   if (message) showBanner(message);
   if (location.hash === '#rooms') route(); else location.hash = '#rooms';
@@ -1055,8 +1089,13 @@ function route() {
   const hosting = state.live?.role === 'host';
   if (r === 'read' && hosting) { location.replace('#rooms'); return; }   // the Read page is the live room's until it closes
   if (r !== 'read') reader.leave();
-  // the menu's Players and Chat are the room's (a live room has no chat)
-  for (const t of $$('.sheet-tab[data-room]')) t.hidden = hosting ? r !== 'rooms' || t.dataset.sheet === 'chat' : state.mode !== 'room' || r === 'read';
+  // The menu's Players and Chat are the room's. In a live room a player's page has the rest on it: only the chat opens there.
+  const playing = state.live?.role === 'player' && r === 'rooms';
+  for (const t of $$('.sheet-tab')) {
+    const room = t.matches('[data-room]');
+    t.hidden = playing ? t.dataset.sheet !== 'chat' : room && (state.live ? r !== 'rooms' : state.mode !== 'room' || r === 'read');
+  }
+  drawChatButton();
   // Leaving solo practice mid-question pauses the reading.
   if (r !== 'practice' && state.mode === 'solo' && state.engine?.phase === 'reading') state.engine.pause();
   // (?. here and in account.js: for a few minutes after an update these scripts can meet an older saved page)
@@ -1197,6 +1236,13 @@ function showBanner(text) {
 }
 
 // ── Keyboard ────────────────────────────────────────────────────────────
+// / in a live room: the chat (the rest of its keys are in js/reader.js and js/live.js)
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || !state.live || lastRoute !== 'rooms' || $('#dialog').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.matches('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();
+  goToChat();
+});
 document.addEventListener('keydown', e => {
   if ($('#view-play').hidden || $('#dialog').open) return;
   const t = e.target;
@@ -1213,7 +1259,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'r' && state.mode === 'solo' && view.phase === 'revealed') {
     const j = [...(view.judgments || [])].reverse().find(x => x && x.pid === 'me' && !x.correct);
     if (j) actions.override(j.index, true);
-  } else if (e.key === '/' && state.mode === 'room') { e.preventDefault(); setChatOpen(true); $('#chat-input').focus(); }
+  } else if (e.key === '/' && state.mode === 'room') { e.preventDefault(); goToChat(); }
 });
 
 // Touch shortcuts on the question (js/gestures.js): double tap = Next, swipe left = Skip (Next once the answer
@@ -1407,9 +1453,10 @@ function wireLobby() {
     e.preventDefault();
     const input = $('#chat-input');
     const text = input.value.trim();
+    if (text && state.live && !state.live.say(text)) return;   // the connection is lost: keep what was typed
     input.value = '';
     input.blur(); // back to the game, so space buzzes again
-    if (!text) return;
+    if (!text || state.live) return;
     if (state.role === 'player') state.client.send({ t: 'chat', text });
     else if (state.role === 'host') state.engine.chat(pid, text);
   });

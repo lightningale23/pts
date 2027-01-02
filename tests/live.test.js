@@ -171,3 +171,15 @@ test('the room can be opened again with its players, teams and score', () => {
   assert.equal(room.players.get('ann').side, 1);
   assert.equal(room.playerStats().get('ann').right, 1);
 });
+
+test('chat: trimmed, numbered, kept for people who join later, and only from people in the room', () => {
+  assert.equal(room.say('ann', '   '), null);
+  assert.equal(room.say('zed', 'hi'), null);
+  assert.deepEqual(room.say('ann', '  good luck '), { n: 1, id: 'ann', name: 'ANN', text: 'good luck' });
+  assert.deepEqual(room.say(null, 'starting', 'Toby'), { n: 2, id: null, name: 'Toby', text: 'starting', host: true });
+  assert.equal(room.say(null, 'x'.repeat(400)).text.length, 300);
+  for (let i = 0; i < 60; i++) room.say('bob', `m${i}`);
+  assert.equal(room.chat.length, 50);
+  make(JSON.parse(JSON.stringify(room.toJSON())));
+  assert.equal(room.say('bob', 'back').n, 64);
+});
