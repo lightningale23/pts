@@ -395,7 +395,9 @@ function drawButton() {
   const st = sync.state, name = st?.token ? st.me.username || st.me.google || '' : '';
   // It opens Stats, with the account a tab away; a device that was signed out needs the sign-in page.
   b.href = st && !st.token ? '#account' : '#stats';
-  $('#me-account').textContent = st?.token ? 'Account' : 'Sign in';
+  b.hidden = false;   // hidden in pages from before 2027-01-02
+  const tab = $('#me-account');
+  if (tab) tab.textContent = st?.token ? 'Account' : 'Sign in';
   b.classList.toggle('in', !!st?.token);
   b.dataset.sync = !st ? '' : !st.token ? 'out' : sync.status === 'offline' ? 'offline' : 'ok';
   const pic = st?.token ? st.me.pic || '' : '', letter = b.querySelector('.account-letter');
@@ -434,7 +436,7 @@ async function finishGoogle() {
 
 // Call before the first route(). onApplied({keys, stats}) runs when other devices' changes came in.
 export function initAccount({ onApplied, onChange }) {
-  if (!API) { $('#me-account').remove(); return; }
+  if (!API) { $('#me-account')?.remove(); return; }
   root = $('#account-root');
   takeGoogleReturn();
   sync.on('applied', onApplied);
