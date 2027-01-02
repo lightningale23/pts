@@ -227,7 +227,7 @@ doe/practice bank questions just yet, and make unrated questions just show it wi
   against the tournament sets (`q.doe`/`q.practice` stay out of the yardstick), so those don't move.
 - **Unrated questions show a gray NR**, "Not rated" on hover (owner, 2026-12-23; no model estimate on the site any more):
   `q.difficulty` is null once the ratings have loaded (`applyStored`; undefined before that = no badge), sets and rounds with none rated show NR too; left out by the Difficulty slider, last when sorting by difficulty. Now only new
-  imports (every question in the banks was rated as of 2026-12-30).
+  imports (every question in the banks was rated as of 2027-01-02).
 
 ## Visual bonuses
 
@@ -320,6 +320,8 @@ sets/rounds the mix note; `installDifficultyTips` (one `.diff-tip` for the page,
   **The versions are pinned** in `rate_cc.mjs` (`VERSION`): the plain name `sonnet` had moved to a newer version that rates the same
   questions 0.7 lower, so ~5,600 questions (2026-11-29/30, 12-23) came out ~0.3 too easy until they were redone on 2026-12-24. Before
   changing one, rate ~240 old questions with it and compare; the "hidden checks" bias a run prints should be about −0.4 (Sonnet) / −0.45 (Haiku).
+  **Where it runs**: anywhere `claude -p` is signed in. Project threads' cloud containers aren't (2027-01-02), so there use the owner's computer by
+  Remote Control, in a separate worktree; an ordinary cloud chat was signed in on 2026-12-24 (it did the ~47,800 DOE and practice ones). Try `claude -p` first.
   Long runs: `--ids FILE`, `--until TIME`, `--wait 3`; do blocks of ~4,000 and commit each (the cloud container sleeps when idle and
   kills the run). `claude -p --output-format stream-json --verbose` prints a `rate_limit_event` with the session and week used.
 - **Difficulty grid (owner, 2026-11-24; replaced the 80-question blind rating page of 2026-11-22):** `rate.html`
@@ -1091,7 +1093,7 @@ warns if an `index.html` edit it makes no longer matches. Rebuild after bank cha
   `data/visual-bonuses.csv` with pictures (see Visual bonuses).
 - 2027-01-01: everything still missing a picture, choice or equation is in the owner's doc "Questions to research by hand" (link in project memory).
   sbreader.org serves pictures the packets lack for LOST1 / LOST3 / SBL / SSBT (`data/img/<slug>/<n>.webp`), none for SBST, SBSTWO, NCB, Texas, Berkeley.
-  Five queue items got theirs that way and are in `data/visual-bonuses.csv` (`hzmyfc` `1n09ff6` `szwnkn` `10552zs` `w2b3nb`), not rated yet (NR).
+  Five queue items got theirs that way and are in `data/visual-bonuses.csv` (`hzmyfc` `1n09ff6` `szwnkn` `10552zs` `w2b3nb`).
 - **Drawn pictures** (owner, 2027-01-01: "for images that have enough information to be drawn and labeled by you, do that ... any online
   images that you are decently confident the question is referring to, you can also label and add those"): 38 pictures (7 hidden, 31 from the
   review queue) come from `importer/drawn_visuals/` (`plots.py`, `schematics.py`, `scenes.py`; `OUT=DIR/ python3 scenes.py`; needs matplotlib,
