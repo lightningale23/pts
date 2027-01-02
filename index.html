@@ -107,9 +107,6 @@
     <a class="icon-btn help-btn" id="help-btn" href="#help" title="Help" aria-label="Help">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 9a3.5 3.5 0 1 1 4.9 3.2c-.9.5-1.5 1.1-1.5 2.1v.5"/><circle cx="12" cy="18.6" r=".7" fill="currentColor"/></svg>
     </a>
-    <button class="icon-btn" id="theme-toggle" type="button" title="Switch light/dark theme" aria-label="Switch light/dark theme">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
-    </button>
   </header>
 
   <div id="banner" class="banner" hidden></div>
@@ -130,7 +127,7 @@
 
           <article class="stage" id="stage" data-subject="">
             <header class="qmeta">
-              <span class="subject-chip" id="q-subject">—</span>
+              <span class="subject-chip" id="q-subject"></span>
               <span class="qkind" id="q-kind"></span>
               <span class="qsource" id="q-source"></span>
               <span class="qdiff" id="q-diff" hidden></span>
@@ -151,7 +148,7 @@
               <!-- the whole question, invisible: holds its space so the buzzer doesn't move as words appear -->
               <div class="qtext qtext-ghost" id="q-ghost" aria-hidden="true"></div>
               <div class="qtext" id="q-text" aria-live="off">
-                <p class="empty-state" id="q-empty"><span class="keys-only">Press <kbd>N</kbd> or </span><span class="touch-only">Tap </span><b>Start</b><span class="touch-only"> (or double tap here)</span> to read the first question.</p>
+                <p class="empty-state" id="q-empty">Loading questions…</p>
               </div>
             </div>
 
@@ -184,7 +181,7 @@
                 </div>
               </div>
 
-              <footer class="controls">
+              <footer class="controls" data-now="idle">
                 <button class="btn primary" id="btn-next" type="button">Start <kbd>N</kbd></button>
                 <button class="btn" id="btn-giveup" type="button" hidden title="Show the answer without moving on (G)">Give up <kbd>G</kbd></button>
                 <button class="btn" id="btn-skip" type="button">Skip <kbd>S</kbd></button>
@@ -236,7 +233,7 @@
           <div class="panel rd-pick" id="rd-pick"></div>
           <article class="stage" id="rd-stage" data-subject="">
             <header class="qmeta">
-              <span class="subject-chip" id="rd-subject">Ready</span>
+              <span class="subject-chip" id="rd-subject"></span>
               <span class="qkind" id="rd-kind"></span>
               <span class="qsource" id="rd-source"></span>
               <span class="qdiff" id="rd-diff"></span>
@@ -275,30 +272,28 @@
     <!-- ───────── Rooms lobby ───────── -->
     <section id="view-rooms" class="view" hidden>
       <div class="narrow">
-        <h1>Rooms</h1>
-        <p class="lede">Play live with friends or your team. One person opens a room and shares its code; everyone else joins with it. pts can read the questions, or you can.</p>
+        <h1 class="sr-only">Rooms</h1>
         <div class="lobby">
-          <label class="field">Your name
-            <input id="lobby-name" maxlength="24" placeholder="e.g. Toby" autocomplete="off" autocorrect="off" spellcheck="false">
-          </label>
-          <!-- online --><p class="lobby-me" id="lobby-me"></p><!-- /online -->
+          <div class="lobby-who">
+            <!-- online --><p class="lobby-me" id="lobby-me"></p><!-- /online -->
+            <label class="field"><span class="sr-only">Your name</span>
+              <input id="lobby-name" maxlength="24" placeholder="Your name" autocomplete="off" autocorrect="off" spellcheck="false">
+            </label>
+          </div>
           <div class="lobby-cards">
             <div class="lobby-card lobby-join">
-              <h2>Join a room</h2>
-              <label class="field">Room code
-                <input id="lobby-code" maxlength="8" placeholder="ABCDE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+              <label class="field"><span class="sr-only">Room code</span>
+                <input id="lobby-code" maxlength="8" placeholder="Room code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
               </label>
               <button class="btn primary" id="lobby-join" type="button">Join room</button>
             </div>
             <div class="lobby-card">
-              <h2>Create a room</h2>
-              <p>pts reads the questions and checks typed answers, and you play too. It starts with the settings from your last room.</p>
-              <button class="btn primary" id="lobby-create" type="button">Create room</button>
+              <button class="btn" id="lobby-create" type="button">Create room</button>
+              <p>pts reads, everyone plays.</p>
             </div>
             <div class="lobby-card">
-              <h2>Start a live room</h2>
-              <p>You read the questions out loud, in person or on a call. Players join a team and buzz on their own devices; you rule on answers and run the clocks and the score.</p>
-              <button class="btn primary" id="lobby-live" type="button">Start live room</button>
+              <button class="btn" id="lobby-live" type="button">Start live room</button>
+              <p>You read out loud, everyone else buzzes on their own device.</p>
             </div>
           </div>
           <p class="lobby-again" id="lobby-again" hidden></p>
@@ -314,8 +309,8 @@
     <section id="view-questions" class="view" hidden>
       <div class="wide">
         <div class="db-head">
-          <h1>Questions</h1>
-          <p class="lede" id="db-count"></p>
+          <h1 class="sr-only">Questions</h1>
+          <p class="db-count" id="db-count" role="status"></p>
         </div>
         <form class="db-filters" id="db-filters" autocomplete="off">
           <div class="db-search">
@@ -324,13 +319,13 @@
             </label>
             <button class="btn" type="button" id="db-more" aria-expanded="false" aria-controls="db-filters">Filters</button>
           </div>
-          <label class="field">Subject <select id="db-subject"><option value="">All</option></select></label>
-          <label class="field">Subcategory <select id="db-subcat"><option value="">All</option></select></label>
-          <label class="field">Type
-            <select id="db-type"><option value="">All</option><option value="tossup">Toss-up</option><option value="bonus">Bonus</option><option value="visual">Visual bonus</option></select>
+          <label class="field"><span class="field-name">Subject</span> <select id="db-subject"><option value="">All subjects</option></select></label>
+          <label class="field"><span class="field-name">Subcategory</span> <select id="db-subcat"><option value="">All subcategories</option></select></label>
+          <label class="field"><span class="field-name">Type</span>
+            <select id="db-type"><option value="">All types</option><option value="tossup">Toss-up</option><option value="bonus">Bonus</option><option value="visual">Visual bonus</option></select>
           </label>
-          <label class="field">Set <select id="db-set"><option value="">All</option></select></label>
-          <label class="field">Round <select id="db-stage"><option value="">All</option></select></label>
+          <label class="field"><span class="field-name">Set</span> <select id="db-set"><option value="">All sets</option></select></label>
+          <label class="field"><span class="field-name">Round</span> <select id="db-stage"><option value="">All rounds</option></select></label>
           <div class="field diff-field" role="group" aria-labelledby="db-diff-label">
             <span class="diff-head"><span id="db-diff-label">Difficulty</span> <output id="db-diff-out" for="db-diff-lo db-diff-hi">Any</output></span>
             <div class="dual-range" id="db-diff">
@@ -341,7 +336,7 @@
             </div>
           </div>
           <div class="field sort-field">
-            <label for="db-sort">Sort by</label>
+            <label class="field-name" for="db-sort">Sort by</label>
             <span class="sort-row">
               <select id="db-sort">
                 <optgroup label="Packet order">
@@ -358,17 +353,18 @@
               <button class="btn small sort-next" type="button" id="db-sort-next" title="Next sort order (Shift-click: previous)" aria-label="Next sort order">⇅</button>
             </span>
           </div>
-          <div class="field check-field"><span>&nbsp;</span><button class="btn small" type="button" id="db-clear">Clear filters</button></div>
         </form>
         <div class="db-bar" id="db-bar">
           <p class="db-summary" id="db-summary" aria-live="polite"></p>
+          <button class="link-btn" type="button" id="db-clear" hidden>Clear filters</button>
+        </div>
+        <ol class="db-results" id="db-results"></ol>
+        <div class="db-foot">
+          <nav class="pager" id="db-pager" aria-label="Question pages"></nav>
           <label class="db-per">Per page
             <select id="db-per"><option>10</option><option>20</option><option>50</option><option>100</option></select>
           </label>
         </div>
-        <nav class="pager" id="db-pager-top" aria-label="Question pages"></nav>
-        <ol class="db-results" id="db-results"></ol>
-        <nav class="pager" id="db-pager" aria-label="Question pages"></nav>
       </div>
     </section>
 
@@ -388,197 +384,157 @@
     </section><!-- /online -->
 
     <!-- ───────── Help ─────────
-         Grouped into .help-part sections (data-label names the group in the "On this page" list,
-         helpContents in app.js). The "online" … "/online" comments mark parts the offline build drops. -->
+         A short start, then one .help-item per topic: closed until pressed, a few lines each. The "online" … "/online"
+         comments mark parts the offline build drops. -->
     <section id="view-help" class="view" hidden>
-      <div class="help-layout">
-      <nav class="help-toc" id="help-toc" aria-label="On this page"></nav>
-      <div class="prose help" id="help-body">
-        <header class="help-hero">
-          <h1>Help</h1>
-          <p class="lede">pts reads Science Bowl questions to you one word at a time, like a moderator. Buzz as soon as you know it, type your answer, and the site checks it.</p>
-          <ol class="help-steps">
-            <li><b>Start</b><span><span class="keys-only">Press <kbd>N</kbd> or </span><span class="touch-only">Tap </span><b>Start</b> on the Practice page.</span></li>
-            <li><b>Buzz</b><span><span class="keys-only">Press <kbd>Space</kbd></span><span class="touch-only">Tap the buzzer</span> the moment you know the answer.</span></li>
-            <li><b>Answer</b><span>Type it and press <kbd>Enter</kbd>. It's checked right away.</span></li>
-            <li><b>Next</b><span>Read the answer, then <span class="keys-only"><kbd>N</kbd></span><span class="touch-only">tap <b>Next</b></span> for another question.</span></li>
-          </ol>
-        </header>
+      <div class="help" id="help-body">
+        <h1 class="sr-only">Help</h1>
+        <p class="help-start"><span class="keys-only">Press <kbd>N</kbd> to start, <kbd>Space</kbd> to buzz, then type your answer and press <kbd>Enter</kbd>.</span><span class="touch-only">Tap <b>Start</b>, tap the buzzer when you know it, then type your answer.</span></p>
 
-        <section class="help-part" data-label="Practice">
-          <p class="help-part-label" aria-hidden="true">Practice</p>
-
-          <h2 id="help-playing">Playing a question</h2>
-          <p>Each question starts with its subject, type and format ("Physics, Toss-up, Short answer"), then the question appears one word at a time. Buzz whenever you like, even mid-sentence, and you have a few seconds to type your answer.</p>
-          <p class="tip"><b>Short forms</b> on the site: <b>Q</b> question, <b>TU</b> toss-up, <b>MC</b> multiple choice, <b>SA</b> short answer, <b>HS</b> high school, <b>MS</b> middle school, <b>DOE</b> Department of Energy, <b>ESS</b> Earth and Space, <b>CS</b> Computer Science.</p>
-          <ul>
-            <li><b>I was right</b> / <b>I was wrong</b>: if the checker got your answer wrong, fix the ruling and your score.</li>
-            <li><b>Give up</b> shows the answer and waits for you; <b>Skip</b> shows it and moves straight on.</li>
-            <li><b>Pause</b> stops the reading until you resume.</li>
-            <!-- online --><li><b>Search Google</b> (after the answer, and on the Questions and Saved pages) looks up the whole question, with its choices, in a new tab.</li><!-- /online -->
-          </ul>
-          <p>To change what you get, open <b>Settings</b> beside the question<span class="touch-only"> (the menu button at the top on phones)</span>. It has four tabs: <b>Reading</b> (on screen or read aloud, speed), <b>Questions</b> (subjects, subcategories, type, format), <b>Packets</b> (order, packets, rounds) and <b>Scoring</b> (timing and points). What's narrowing your questions shows at the bottom with how many match; tap a filter's ✕ to drop it. <b>Show the whole question at once</b> skips the word-by-word reading, and <b>Read the subject and type first</b> turns the lead-in off or on.</p>
-
-          <h2 id="help-keys-title">Keyboard</h2>
+        <details class="help-item"><summary><h2 id="help-keys-title">Keyboard</h2></summary><div>
           <div class="help-keys" id="help-keys">
             <div>
-              <h3>While practicing</h3>
+              <section data-page="practice"><h3>Practice</h3>
               <dl class="keys">
                 <dt><kbd>Space</kbd></dt><dd>Buzz</dd>
-                <dt><kbd>Enter</kbd></dt><dd>Submit your answer</dd>
-                <dt><kbd>N</kbd></dt><dd>Start, or next question</dd>
+                <dt><kbd>Enter</kbd></dt><dd>Submit</dd>
+                <dt><kbd>N</kbd></dt><dd>Start, next</dd>
                 <dt><kbd>G</kbd></dt><dd>Give up: show the answer</dd>
-                <dt><kbd>S</kbd></dt><dd>Skip this question</dd>
-                <dt><kbd>P</kbd></dt><dd>Pause or resume</dd>
+                <dt><kbd>S</kbd></dt><dd>Skip</dd>
+                <dt><kbd>P</kbd></dt><dd>Pause, resume</dd>
                 <dt><kbd>R</kbd></dt><dd>I was right</dd>
                 <dt><kbd>B</kbd></dt><dd>Save the question</dd>
                 <dt><kbd>Esc</kbd></dt><dd>Leave the answer box</dd>
-                <!-- online --><dt><kbd>/</kbd></dt><dd>Jump to the chat (rooms)</dd><!-- /online -->
-              </dl>
-            </div>
-            <div>
-              <h3>Questions page</h3>
+                <!-- online --><dt><kbd>/</kbd></dt><dd>Chat (rooms)</dd><!-- /online -->
+              </dl></section>
+              <section data-page="questions"><h3>Questions page</h3>
               <dl class="keys">
-                <dt><kbd>/</kbd></dt><dd>Jump to the search box</dd>
-                <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next page</dd>
-              </dl>
-              <h3>Read page</h3>
-              <dl class="keys">
-                <dt><kbd>N</kbd> <kbd>→</kbd></dt><dd>Start, or next question</dd>
-                <dt><kbd>←</kbd></dt><dd>Back</dd>
-                <dt><kbd>1</kbd> <kbd>2</kbd>…</dt><dd>That team got it right (<kbd>Shift</kbd>: neg)</dd>
-                <dt><kbd>Space</kbd></dt><dd>Start or stop the clock</dd>
-                <dt><kbd>S</kbd></dt><dd>Skip the bonus</dd>
-                <dt><kbd>U</kbd></dt><dd>Boss-up: read the bonus to everyone</dd>
-                <dt><kbd>H</kbd></dt><dd>Hide or show the menu and settings</dd>
-                <dt><kbd>A</kbd></dt><dd>Show or hide the answer, when it starts hidden</dd>
-                <dt><kbd>B</kbd></dt><dd>Save the question</dd>
-              </dl>
-              <!-- online --><h3>Hosting a live room</h3>
-              <dl class="keys">
-                <dt><kbd>Space</kbd></dt><dd>Start the clock: to buzz, to answer after a buzz, or for the bonus</dd>
-                <dt><kbd>Enter</kbd></dt><dd>Start, or next question</dd>
-                <dt><kbd>B</kbd></dt><dd>Read the bonus (a boss-up if nobody earned it)</dd>
-                <dt><kbd>H</kbd></dt><dd>Hide or show the menu and settings</dd>
-                <dt><kbd>C</kbd> <kbd>N</kbd> <kbd>I</kbd></dt><dd>Correct, neg, incorrect</dd>
-                <dt><kbd>X</kbd></dt><dd>Clear a buzz that doesn't count</dd>
-                <dt><kbd>O</kbd></dt><dd>Buzzers off or on</dd>
-                <dt><kbd>S</kbd> <kbd>←</kbd></dt><dd>Skip the bonus, go back</dd>
-                <dt><kbd>/</kbd></dt><dd>Jump to the chat (players too)</dd>
-              </dl><!-- /online -->
-              <h3>Anywhere</h3>
+                <dt><kbd>/</kbd></dt><dd>Search</dd>
+                <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous, next page</dd>
+              </dl></section>
+              <section data-page=""><h3>Anywhere</h3>
               <dl class="keys">
                 <dt><kbd>?</kbd></dt><dd>Show these keys</dd>
-              </dl>
+              </dl></section>
+            </div>
+            <div>
+              <section data-page="read"><h3>Read page</h3>
+              <dl class="keys">
+                <dt><kbd>N</kbd> <kbd>→</kbd></dt><dd>Start, next</dd>
+                <dt><kbd>←</kbd></dt><dd>Back</dd>
+                <dt><kbd>1</kbd> <kbd>2</kbd>…</dt><dd>That team is right (<kbd>Shift</kbd>: neg)</dd>
+                <dt><kbd>Space</kbd></dt><dd>Start or stop the clock</dd>
+                <dt><kbd>S</kbd></dt><dd>Skip the bonus</dd>
+                <dt><kbd>U</kbd></dt><dd>Boss-up</dd>
+                <dt><kbd>H</kbd></dt><dd>Hide the menu and settings</dd>
+                <dt><kbd>A</kbd></dt><dd>Show the answer, when hidden</dd>
+                <dt><kbd>B</kbd></dt><dd>Save the question</dd>
+              </dl></section>
+              <!-- online --><section data-page="live"><h3>Hosting a live room</h3>
+              <dl class="keys">
+                <dt><kbd>Space</kbd></dt><dd>Start the clock that's due</dd>
+                <dt><kbd>Enter</kbd></dt><dd>Start, next</dd>
+                <dt><kbd>C</kbd> <kbd>N</kbd> <kbd>I</kbd></dt><dd>Correct, neg, incorrect</dd>
+                <dt><kbd>B</kbd></dt><dd>Read the bonus, or a boss-up</dd>
+                <dt><kbd>X</kbd></dt><dd>Clear a buzz</dd>
+                <dt><kbd>O</kbd></dt><dd>Buzzers off or on</dd>
+                <dt><kbd>S</kbd> <kbd>←</kbd></dt><dd>Skip the bonus, go back</dd>
+                <dt><kbd>H</kbd></dt><dd>Hide the menu and settings</dd>
+                <dt><kbd>/</kbd></dt><dd>Chat (players too)</dd>
+              </dl></section><!-- /online -->
             </div>
           </div>
+        </div></details>
 
-          <h2 id="help-touch">Touch shortcuts</h2>
-          <p>On a phone or tablet, these work on the question itself (not on the buzzer or the buttons):</p>
+        <details class="help-item"><summary><h2 id="help-touch">Touch shortcuts</h2></summary><div>
+          <p>On the question itself:</p>
           <dl class="keys">
-            <dt><b>Double tap</b></dt><dd>Start, or next question</dd>
-            <dt><b>Swipe left</b></dt><dd>Skip this question (next question once the answer shows)</dd>
+            <dt><b>Double tap</b></dt><dd>Start, next</dd>
+            <dt><b>Swipe left</b></dt><dd>Skip, or next once the answer shows</dd>
             <dt><b>Swipe right</b></dt><dd>Give up: show the answer</dd>
-            <dt><b>Two-finger tap</b></dt><dd>Pause or resume</dd>
+            <dt><b>Two-finger tap</b></dt><dd>Pause, resume</dd>
           </dl>
-          <p>A short label on the question says what happened. <!-- online -->In rooms, only the host can skip, give up or pause, like the buttons.<!-- /online --> Turn them off in <b>Settings</b> → <b>Reading</b> → <b>Touch shortcuts</b>.</p>
+          <p>Turn them off in <b>Settings</b> → <b>Reading</b>.<!-- online --> In rooms, only the host can skip, give up or pause.<!-- /online --></p>
+        </div></details>
 
-          <h2 id="help-answering">Answering</h2>
-          <h3>Multiple choice</h3>
-          <p>Type the letter (<b>W</b>, <b>X</b>, <b>Y</b> or <b>Z</b>) or the option's text, as in real matches. This is strict: the text has to match the option (capitals, spaces and punctuation don't matter). A number option can be typed as any equal number in simple form (<b>0.5</b> for 1/2), but not as 2/4 or an expression.<span class="touch-only"> On a touch screen you can tap the letter buttons instead.</span></p>
-          <h3>Short answer</h3>
-          <p>Short answers lean toward accepting. Typos and plurals are fine, and so are lead-ins like "it's" or "the answer is", optional words in parentheses and the answer's listed alternates.</p>
+        <details class="help-item"><summary><h2 id="help-answering">What counts as right</h2></summary><div>
+          <p><b>Multiple choice</b> is strict: the letter, or the option's exact text. A number can be any equal number in simple form (0.5 for 1/2).</p>
+          <p><b>Short answer</b> is lenient: typos, plurals and "it's…" are fine, and so are the packet's listed alternates.</p>
           <div class="table-scroll">
             <table class="help-table examples">
-              <thead><tr><th>Answer</th><th>Also accepted</th></tr></thead>
+              <thead><tr><th>Answer</th><th>Also right</th></tr></thead>
               <tbody>
                 <tr><td>0.5</td><td><span class="typed">1/2</span> <span class="typed">5 x 10^-1</span></td></tr>
-                <tr><td>9.8</td><td><span class="typed">9.81</span> (more precise is fine)</td></tr>
-                <tr><td>√3⁄2</td><td><span class="typed">sqrt(3)/2</span> <span class="typed">√3/2</span> <span class="typed">0.866</span></td></tr>
-                <tr><td>ω/4</td><td><span class="typed">1/4 omega</span> <span class="typed">w/4</span> <span class="typed">0.25ω</span></td></tr>
+                <tr><td>9.8</td><td><span class="typed">9.81</span></td></tr>
+                <tr><td>√3⁄2</td><td><span class="typed">sqrt(3)/2</span> <span class="typed">0.866</span></td></tr>
+                <tr><td>ω/4</td><td><span class="typed">1/4 omega</span> <span class="typed">w/4</span></td></tr>
                 <tr><td>½mv²</td><td><span class="typed">1/2 mv^2</span></td></tr>
-                <tr><td>O horizon</td><td><span class="typed">O</span> (for "What soil horizon…")</td></tr>
-                <tr><td>Doppler effect</td><td><span class="typed">Doppler</span> (for "Name this effect")</td></tr>
+                <tr><td>Doppler effect</td><td><span class="typed">Doppler</span> for "Name this effect"</td></tr>
+                <tr><td>1 and 3</td><td><span class="typed">1, 3</span> <span class="typed">13</span> <span class="typed">31</span> <span class="typed">I and III</span></td></tr>
               </tbody>
             </table>
           </div>
-          <p>Math is compared by value, so any equal form works; decimals need at least 3 significant figures. Variables must match, though: <b>M/m</b> isn't m/M. Very short answers like element symbols must be exact, and a near miss that is really another term (troposphere for stratosphere, mitosis for meiosis) isn't forgiven as a typo.</p>
-          <h3>Lists and order</h3>
-          <p>For "select all that apply", type the numbers any way you like: <b>1 and 3</b>, <b>1, 3</b>, <b>13</b> or <b>31</b>, Roman numerals included (<b>13</b> works for "I and III"). When the answer is "all", typing every number counts too, and you can answer with the statements' names (<b>alpha, beta, gamma</b> for 1, 2, 3). For "order" or "rank" questions the order matters.<span class="touch-only"> On a touch screen, tap the number buttons under the answer box.</span></p>
-          <p class="tip">If a ruling is wrong, press <b>I was right</b> <span class="keys-only">(<kbd>R</kbd>)</span> and your score is fixed. If an answer key itself is wrong, please <b>Report</b> the question. Once a wrong key is fixed, the packet's old answer shows crossed out under the answer, with the reason it was changed.</p>
+          <ul>
+            <li>Decimals need 3 significant figures, and a math answer has to be worked out.</li>
+            <li>A near miss that's another term (mitosis for meiosis) is wrong, and so is the wrong order on "rank" questions.</li>
+            <li>Wrong ruling? Press <b>I was right</b><span class="keys-only"> (<kbd>R</kbd>)</span> or <b>I was wrong</b>. Your score is fixed.</li>
+            <li>When a packet's answer key was wrong and we fixed it, the old answer shows crossed out with the reason.</li>
+          </ul>
+        </div></details>
 
-          <h2 id="help-scoring">Scoring and timing</h2>
-          <p>The defaults follow the National Science Bowl. You can change each one on the <b>Scoring</b> tab of the settings.</p>
+        <details class="help-item"><summary><h2 id="help-scoring">Scoring and timing</h2></summary><div>
           <table class="help-table numbers">
             <tbody>
-              <tr><th scope="row">Correct toss-up</th><td class="pos">+4</td></tr>
-              <tr><th scope="row">Correct bonus</th><td class="pos">+10</td></tr>
-              <tr><th scope="row">Neg (wrong answer, buzzing before the question ends)</th><td class="neg">−4</td></tr>
-              <tr><th scope="row">Wrong answer after the question ends</th><td>0</td></tr>
-              <tr><th scope="row">Time to buzz after a toss-up</th><td>5 s</td></tr>
-              <tr><th scope="row">Time to answer after buzzing</th><td>7 s</td></tr>
-              <tr><th scope="row">Time for a bonus</th><td>20 s</td></tr>
-              <tr><th scope="row">Time for a visual bonus</th><td>30 s</td></tr>
+              <tr><th scope="row">Toss-up</th><td class="pos">+4</td></tr>
+              <tr><th scope="row">Bonus</th><td class="pos">+10</td></tr>
+              <tr><th scope="row">Neg: wrong before the question ends</th><td class="neg">−4</td></tr>
+              <tr><th scope="row">Wrong after it ends</th><td>0</td></tr>
+              <tr><th scope="row">To buzz</th><td>5 s</td></tr>
+              <tr><th scope="row">To answer</th><td>7 s</td></tr>
+              <tr><th scope="row">Bonus</th><td>20 s</td></tr>
+              <tr><th scope="row">Visual bonus</th><td>30 s</td></tr>
             </tbody>
           </table>
-          <p>In official matches a neg gives the other team 4 points; here it comes off your score instead. In mixed mode (below) bonuses are buzzed and scored like toss-ups, with the bonus time to buzz.</p>
+          <p>In official matches a neg gives the other team 4 points; here it comes off your score. Change any of these in <b>Settings</b> → <b>Scoring</b>.</p>
+        </div></details>
 
-          <h2 id="help-modes">Question modes</h2>
-          <p>Pick one under <b>Type</b> on the <b>Questions</b> tab of the settings.</p>
+        <details class="help-item"><summary><h2 id="help-modes">Choosing your questions</h2></summary><div>
+          <p>Settings are beside the question<span class="touch-only">, or behind the menu button at the top on phones</span>. What's narrowing your questions shows at the bottom; tap a filter's ✕ to drop it.</p>
           <ul>
-            <li><b>Mixed</b> (the default): toss-ups and bonuses shuffled together, every question a buzz-in race. Team games always use this.</li>
-            <li><b>Toss-ups, then bonuses</b>: get a toss-up right to earn its bonus, like a real round. In <b>Packet order</b> a bonus nobody earned is still read after its toss-up, for practice: anyone can answer it, for no points.</li>
-            <li><b>Toss-ups only</b> or <b>Bonuses only</b>.</li>
-            <li><b>Visual bonuses only</b>: just the bonuses with a picture.</li>
+            <li><b>Mixed</b>: toss-ups and bonuses shuffled, and you buzz on all of them.</li>
+            <li><b>Toss-ups, then bonuses</b>: get a toss-up right to earn its bonus. In packet order, a bonus nobody earned is still read, for no points.</li>
+            <li><b>DOE Qs</b> (the Department of Energy's own rounds) and <b>practice banks</b> (Mira Loma, scibowl.com, Stuyvesant, ScibowlDB) stay out until you tick them.<!-- online --> In a room, the host's settings count.<!-- /online --></li>
+            <li><b>Packets</b>: read all of them, only some, or all except some. Type "2025" in the search box and press <b>Tick all</b> to tick every 2025 set.</li>
+            <li><b>Rounds</b>: round robin (RR), or early, mid or late elimination (DE). For tournaments that only number their rounds it's an estimate. <b>Specific rounds</b> picks exact ones, like MIT 2025 Round 3.</li>
           </ul>
-          <p>Round stages are picked under <b>Rounds</b> on the <b>Packets</b> tab: <b>RR</b> (round robin, prelims, seeding) and <b>early</b>, <b>mid</b> and <b>late DE</b>, each tournament's elimination rounds split into thirds in order. Finals always count as late DE. For tournaments that only number their rounds (like MIT and Berkeley) it's an estimate: their first 5 rounds count as round robin.</p>
+        </div></details>
+
+        <details class="help-item"><summary><h2 id="help-read-aloud">Read aloud</h2></summary><div>
+          <p>Pick <b>Read aloud</b> in the settings and your device's voice reads the question. The text shows after the answer, with a mark where you buzzed.</p>
           <ul>
-            <li><b>Specific rounds</b> (under Rounds) lists each packet's rounds: pick some to read just those rounds, for example MIT 2025 Rounds 3 and 4 in packet order.</li>
-            <li><b>Packets</b>: read all of them, only the ones you tick, or all except the ones you tick. <b>Tick all</b> and <b>Untick all</b> work on the packets the search box shows (type "2025" to tick every 2025 set).</li>
+            <li>The time to buzz starts when the voice stops.</li>
+            <li>Voices installed on your device start faster than online ones.</li>
+            <li>On an iPhone, turn off silent mode.</li>
+            <!-- online --><li>In a room, the host picks the voice for everyone. A device without it uses its closest one, kept in step with the host's. Players can turn theirs off and read instead.</li><!-- /online -->
           </ul>
+        </div></details>
 
-          <h2 id="help-practice-banks">DOE rounds and practice question banks</h2>
-          <p>Solo practice and rooms leave these out unless you turn them on. They're always on the <b>Questions</b> page, and load when you open it or turn them on.</p>
+        <details class="help-item"><summary><h2 id="help-visual">Visual bonuses</h2></summary><div>
+          <p>Bonuses with a picture, like the handout in a real round. Click the picture to see it bigger. To leave them out, untick <b>Visual bonuses</b> in the settings.</p>
+          <p>Some packets never included the picture. <b>Image reconstructed by Claude</b> means AI drew it to match the question. <b>Real photo</b> means AI chose and labeled it; its author and license show with the answer.</p>
+        </div></details>
+
+        <details class="help-item"><summary><h2 id="help-browsing">The Questions page</h2></summary><div>
           <ul>
-            <li><b>DOE Qs</b>: Department of Energy questions, the official sample sets and old regional rounds, high school and middle school (sets starting with <b>DOE</b>).</li>
-            <li><b>Practice banks</b>: four big collections that weren't written for a tournament: Mira Loma, scibowl.com, Stuyvesant and ScibowlDB (sets starting with <b>Practice:</b>).</li>
+            <li>Click a question's set and round to see that whole round in order.</li>
+            <li>Every question has an ID, like <code>1qy21vz</code>. Search for it to find the question.</li>
+            <li><b>⇅</b> steps through the sort orders. Packet order is newest first.</li>
+            <li><b>↗</b> next to a set opens its original packets.</li>
           </ul>
-          <p>To play them, tick them on the settings' <b>Questions</b> tab. In a room, the host's setting counts.</p>
+        </div></details>
 
-          <h2 id="help-visual">Visual bonuses</h2>
-          <p>Some bonuses come with a picture, like the handout in a real round: a diagram, graph, structure or photo. It shows as soon as the bonus starts (in listen mode too) and stays up after the answer. Click it to see it bigger; <kbd>Esc</kbd> closes it.</p>
-          <ul>
-            <li>You get 30 seconds for a visual bonus, and in mixed mode 14 seconds to answer after you buzz on one (7 for other questions).</li>
-            <li>They're on by default. Untick <b>Visual bonuses</b> on the settings' <b>Questions</b> tab to leave them out; a toss-up whose bonus was visual then gets another bonus in the same subject.</li>
-            <li>On the <b>Questions</b> page, pick <b>Visual bonus</b> under Type to see only these.</li>
-            <li>Some packets never included the picture. “Image reconstructed by Claude” under one means AI drew it to match the question. “Real photo” means AI only chose and labeled it; its author and license are shown with the answer.</li>
-          </ul>
-
-          <h2 id="help-read-aloud">Read aloud</h2>
-          <p>Turn on <b>Read questions aloud</b> for listen mode, like a real round: your browser's built-in voice reads the question, choices included, and nothing shows on screen until the answer is revealed. Then the whole question appears, with a mark where you buzzed and the unread part dimmed.</p>
-          <ul>
-            <li>Buzz any time while it's read; the time to buzz starts when the voice stops.</li>
-            <li><b>Voice speed</b> sets how fast it talks (1× is the voice's normal pace). Voices differ by device; ones installed on your device start faster than online ones, so the default picks them.</li>
-            <li>Words are said as written. Pronunciation guides printed in a question ("Telencephalon [tell-en-SEH-fuh-lawn]") are skipped, so some voices may mispronounce rare terms.</li>
-          </ul>
-          <!-- online --><p><b>In a room</b>, the host turns it on and picks the voice and speed for everyone. Each device reads the question itself, with the host's voice if it has it, otherwise the closest one. Every device starts the question at the same moment and keeps to the host's voice sentence by sentence: a voice that gets ahead waits, one that falls behind talks a little faster until it's back in step. Voices talk at different speeds, so a different voice is sped up or slowed down to keep the host's pace (it learns after a few sentences). A player who turns the voice off sees the question instead.</p><!-- /online -->
-          <p class="tip">On an iPhone, turn off silent mode to hear the voice.</p>
-        </section>
-
-        <section class="help-part" data-label="Questions">
-          <p class="help-part-label" aria-hidden="true">Questions</p>
-
-          <h2 id="help-browsing">Browsing the question bank</h2>
-          <p>The <b>Questions</b> page lists every question. Filter by subject, subcategory, type (including visual bonuses), set, round or difficulty, or search for words in a question or answer.</p>
-          <ul>
-            <li><b>Sort by</b> orders the results. In packet order each packet runs from its first question to its last, with the newest packets first (or oldest first, or A–Z); or mix packets by difficulty or subject. The <b>⇅</b> button steps to the next order (Shift-click for the one before).</li>
-            <li>Pick a set and the <b>Round</b> filter lists its rounds (RR1, DE4, Finals 1…). Click a question's set and round ("MIT 2025, Round 3, #12") to see that whole round in order.</li>
-            <li>Every question has an ID, like <code>1qy21vz</code>. Type one in the search box to find that question, for example to send it to a friend.</li>
-            <li>Page with the numbered buttons, <b>Go to page</b> or <kbd>←</kbd> <kbd>→</kbd>; <b>Per page</b> sets how many show at once.</li>
-          </ul>
-
-          <h2 id="help-difficulty">Difficulty</h2>
-          <p>Almost every tournament question has a difficulty number, shown in gold like <b class="diff">4.37</b>. It says roughly how many teams at an average online invitational would get it right, with no other team buzzing and the usual time limits.</p>
+        <details class="help-item"><summary><h2 id="help-difficulty">Difficulty</h2></summary><div>
+          <p>The gold number says about how many teams at an average online invitational would get the question, with nobody else buzzing.</p>
           <dl class="diff-scale" aria-label="Difficulty and the share of teams that get the question">
             <div><dt class="diff">0</dt><dd>every team</dd></div>
             <div><dt class="diff">2</dt><dd>4 teams in 10</dd></div>
@@ -587,116 +543,95 @@
             <div><dt class="diff">7</dt><dd>1 in 25</dd></div>
             <div><dt class="diff">10</dt><dd>1 in 100</dd></div>
           </dl>
-          <p>A typical question is about 2.5, very few go past 8, and there's no top. A set's or round's number is the average of its questions, allowing for its mix: bonuses are usually harder than toss-ups and some subjects harder than others, so a set isn't rated harder just for having more bonuses or more Earth and Space.</p>
           <ul>
-            <li>In practice you see it after the question is read, with the set and round, so it can't affect when you buzz.</li>
-            <li>It's next to every rated question on the <b>Questions</b> and <b>Saved</b> pages, and next to sets and rounds in the filters and the list on the settings' <b>Packets</b> tab.</li>
-            <li>Hover over a number (tap it on a phone) to see its band, like <i>Tough</i>, and about how many teams it takes for one to get it, like 1 in 7.5.</li>
-            <li>On the Questions page, drag the two handles of the <b>Difficulty</b> slider to show a range (say 3 to 5, or 7 and up). Its columns show how many questions sit at each level.</li>
+            <li>A typical question is about 2.5. <b>NR</b> means not rated yet.</li>
+            <li>In practice it shows after the answer, so it can't give anything away.</li>
+            <li>A set's or round's number is its average, allowing for how many bonuses and which subjects it has.</li>
+            <li>An AI rated each question against examples at every level, not from anyone's answers. It's a guide, not a measurement.</li>
           </ul>
-          <p><b>How it's rated.</b> The number comes from the question itself, not from anyone's answers, so it's the same for everyone. Each question was rated by an AI reading it against example questions at every level of the scale. A rare answer you have to come up with yourself counts most; a routine calculation counts low however technical it looks, and a long question, a picture or a story setup doesn't make a question hard by itself. The few questions that haven't been rated yet show <b>NR</b>, not rated, and the Difficulty slider leaves them out. It's a good guide, not a measurement: a question can still be easy for you and rated hard.</p>
+        </div></details>
 
-          <h2 id="help-saved">Saved questions</h2>
-          <p>Press the star next to a question<span class="keys-only">, or <kbd>B</kbd> while practicing,</span> to save it. The <b>Saved</b> page lists them, where you can review them or practice just those. They're kept in this browser<!-- online -->, and in your <a href="#account">account</a> if you're signed in<!-- /online -->.</p>
-
-          <h2 id="help-download">Downloading questions</h2>
-          <p>Take questions with you: a printout, a Word file to study from, or flashcards.</p>
+        <details class="help-item"><summary><h2 id="help-saved">Save<!-- online -->, share, report<!-- /online --> and download</h2></summary><div>
           <ul>
-            <li><b>Download</b> is on the <b>Saved</b> page, next to <b>This session</b>'s Clear, and on your <b>Stats</b> page, behind the person button at the top (<b>Download Qs</b>: the ones you've played, today, this week, the last 100 or all of them, optionally just the ones you missed).</li>
-            <li>File types: <b>PDF</b> (opens the print dialog; pick <i>Save as PDF</i>), <b>Word</b> (.docx, pictures included), <b>Text</b>, <b>Spreadsheet</b> (.csv) and <b>Flashcards</b> (a question, a tab, the answer: import it into Quizlet or Anki).</li>
-            <li>Answers go under each question, in an answer key at the end (good for quizzing yourself), or nowhere. From This session and Stats you can include what you answered.</li>
+            <li><b>★</b><span class="keys-only"> (<kbd>B</kbd>)</span> saves a question to the Saved page, where you can practice just those.</li>
+            <!-- online --><li><b>Share</b> copies a link to the question, with the answer hidden.</li><!-- /online -->
+            <!-- online --><li><b>Report</b> a wrong key, garbled math or a bad ruling. It goes straight to the fix list.</li><!-- /online -->
+            <!-- online --><li><b>Search Google</b> looks up the whole question.</li><!-- /online -->
+            <li><b>Download</b> (on Saved, Stats and This session) makes a PDF, Word file, text, spreadsheet or flashcards for Quizlet and Anki. Answers go under each question, at the end, or nowhere.</li>
+            <!-- online --><li>On phones, these are in the <b>⋯</b> menu.</li><!-- /online -->
           </ul>
+        </div></details>
 
-          <!-- online --><h2 id="help-report">Reporting a problem</h2>
-          <p>Wrong answer key, garbled math, a missing picture, a bad ruling? Press <b>Report</b> on the question (after the answer, in <b>This session</b>, or on the Questions and Saved pages; on phones it's in the ⋯ menu there), pick what's wrong and add details if you like. Reports go straight to the site's fix list; the button then says <b>Reported ✓</b>.</p><!-- /online -->
-
-          <!-- online --><h2 id="help-share">Sharing a question</h2>
-          <p>Press <b>Share</b> next to Report to copy a link to the question. Whoever opens it sees that question on the Questions page, answer hidden until they open it.</p><!-- /online -->
-        </section>
-
-        <section class="help-part" data-label="Playing together">
-          <p class="help-part-label" aria-hidden="true">Playing together</p>
-
-          <h2 id="help-read">Reading to people in person</h2>
-          <p>The <b>Read</b> page is for the person reading the questions out loud, at a practice or a scrimmage. You see the whole question and its answer, with what else to accept; everyone else just listens and buzzes in the room.</p>
+        <details class="help-item"><summary><h2 id="help-read">Reading to people in person</h2></summary><div>
+          <p>The <b>Read</b> page is for whoever reads out loud: it shows the whole question and its answer, and keeps score.</p>
           <ul>
-            <li><b>A packet</b> reads one packet in order: pick the packet and, if you like, one round. The <b>Question</b> list jumps to any question. <b>Random</b> draws from every packet, or the ones you pick in the settings.</li>
-            <li>To read only some subjects, press <b>Subjects</b> next to the packet. Pick a subject to read all of it, then pick any of its subcategories to read only those. A bonus from a subject or subcategory you didn't pick is left out too.</li>
-            <li>Press <b>Right</b>, <b>Neg</b> or <b>Wrong</b> under a team and the score is kept for you. Press it again to take it back, or go <b>Back</b> to fix an earlier question.</li>
-            <li>Whoever gets the toss-up gets its bonus next. <b>Boss-up</b> skips to the bonus and reads it to everyone, for a toss-up's points, negs included. To read only boss-ups, pick <b>Boss-ups only</b> under <b>Questions</b> in the settings.</li>
-            <li><b>Timer</b> counts down the time to buzz, or the time for a bonus, with a sound at the end. Long clocks also tick when 5 seconds are left.</li>
-            <li>Press a score to correct it. Press a team's name to rename it, or to add more teams or single players.</li>
-            <li><b>Questions read</b> shows how each one went, in order: <b>A −4 → B 0</b> means A negged, then B was wrong. TU is a toss-up, B a bonus, BU a boss-up. Press one to go back to it.</li>
-            <!-- online --><li><b>Share list</b> copies a link that shows the packet as a plain list, with answers.</li><!-- /online -->
+            <li>Read <b>a packet</b> in order, or <b>random</b> questions. <b>Subjects</b> narrows either one.</li>
+            <li>Press <b>Right</b>, <b>Neg</b> or <b>Wrong</b> under a team; press again to take it back. Press a score to correct it, or a team's name to rename it or add teams.</li>
+            <li>Whoever gets the toss-up gets its bonus. <b>Boss-up</b> reads the bonus to everyone, for a toss-up's points.</li>
+            <li><b>Questions read</b> shows who did what, in order: TU is a toss-up, B a bonus, BU a boss-up. Press one to go back to it.</li>
+            <!-- online --><li><b>Share list</b> copies a link to the packet as a plain list, with answers.</li><!-- /online -->
             <li>The eye button hides the menu and settings.</li>
+            <li>The game stays on this device, and nothing counts in your stats.</li>
           </ul>
-          <p>This page has its own settings, with the same subjects, types and filters as practice, plus bigger text, hiding the answer until you ask for it, turning the score off, and giving a neg's points to the other team. The game is kept on this device, so closing the page doesn't lose the score. Questions you read don't count in your stats, but <b>Skip Qs I've already read or heard</b> leaves them out.</p>
+        </div></details>
 
-          <!-- online --><p>To have people buzz on their own devices while you read, start a <b>live room</b> instead (below).</p><!-- /online -->
-
-          <!-- online --><h2 id="help-live">Live rooms</h2>
-          <p>A live room is for a person reading the questions out loud, in person or on a call, with everyone else's phone or laptop as a buzzer. Press <b>Start live room</b> on the <b>Rooms</b> page and share the code. Players join with it like any room, then pick a team or play on their own.</p>
+        <!-- online --><details class="help-item"><summary><h2 id="help-live">Live rooms: you read, they buzz</h2></summary><div>
+          <p>Press <b>Start live room</b> on the <b>Rooms</b> page and share the code. Everyone else's phone or laptop becomes a buzzer.</p>
           <ul>
-            <li><b>The host</b> gets the Read page: the whole question and its answer, which only they see. Whoever buzzes first shows up at once; press <b>Correct</b>, <b>Neg</b> or <b>Incorrect</b>. After a wrong answer that team is out and the others can buzz. Whoever gets the toss-up gets its bonus.</li>
-            <li><b>Players</b> see the buzzer, the clock, every score and who buzzed on each question. A question's text and answer show in that list once the host moves on. Pictures of visual bonuses show on everyone's screen.</li>
-            <li><b>Clocks</b>: the host starts them, and they run on every device. Players get 5 seconds to buzz, 2 to answer after buzzing and 20 for a bonus. When the time to buzz runs out the buzzers turn off; starting it again turns them back on. Change the times under <b>Scoring</b> in the room settings, where the time to answer can also start by itself on a buzz.</li>
-            <li><b>Fixing things</b>: press a score to type a new one. Press a question under <b>Who buzzed</b> to go back and change its ruling. <b>Rule by hand</b> marks a team without a buzz. <b>Move or remove</b> changes players' teams.</li>
-            <li><b>Chat</b>: everyone in the room can write, the host too. On a phone it opens with the <b>Chat</b> button at the top.</li>
-            <li>The first buzz is the one pressed first, even if that player's connection is slower. Anyone close behind is listed with how late they were.</li>
-            <li>If a phone goes to sleep or loses its connection, it gets back in by itself with the same team and score. If the host's page closes, <b>Open it again</b> on the Rooms page brings the room back with the same code and score.</li>
+            <li><b>The host</b> sees the question and who buzzed first, then presses <b>Correct</b>, <b>Neg</b> or <b>Incorrect</b>. A wrong team is out and the others can buzz.</li>
+            <li><b>Players</b> see the buzzer, the clock and the scores. A question's text and answer show once the host moves on.</li>
+            <li>The host starts each clock: 5 seconds to buzz, 2 to answer, 20 for a bonus. Change them under <b>Scoring</b>.</li>
+            <li>Fix a ruling by pressing the question under <b>Who buzzed</b>. <b>Rule by hand</b> marks a team without a buzz.</li>
+            <li>The first press wins, even on a slower connection.</li>
+            <li>A phone that drops off comes back by itself. If the host's page closes, <b>Open it again</b> on the Rooms page brings everything back.</li>
           </ul>
+        </div></details>
 
-          <h2 id="help-rooms">Rooms where pts reads</h2>
-          <p>Rooms connect browsers directly, so you don't need an account. Create a room and share its code; friends join with it on the <b>Rooms</b> page.</p>
-          <p>With an <a href="#account">account</a> you can add a <b>picture or GIF</b> that everyone in the room sees next to your name. If you leave and rejoin the same room on another device, you get your score back. Tap someone's picture to see it bigger or hide it; the host can remove it for everyone.</p>
+        <details class="help-item"><summary><h2 id="help-rooms">Rooms where pts reads</h2></summary><div>
+          <p>Press <b>Create room</b> and share the code. Friends join with it on the <b>Rooms</b> page.</p>
           <ul>
-            <li>The person who creates the room runs it. If they close their tab, the room ends.</li>
-            <li>Turn on <b>Teams (A vs B)</b> to play team against team: every question is buzz-in, and a wrong answer locks out the whole team.</li>
-            <li>Your hosting settings are remembered for your next room; your solo settings stay separate.</li>
+            <li>The host's tab runs the game: if it closes, the room ends.</li>
+            <li><b>Teams (A vs B)</b>: a wrong answer locks out the whole team.</li>
+            <li>With an <a href="#account">account</a> you can add a picture, and rejoining keeps your score. Tap a picture to hide it; the host can remove it for everyone.</li>
+            <li><b>Can't connect?</b> Some school networks and VPNs block rooms. Try a phone hotspot.</li>
           </ul>
-          <p class="tip"><b>Can't connect?</b> School Wi-Fi, VPNs like Cloudflare WARP and managed Chromebooks block direct connections, so rooms switch to a relay server on their own. If joining still fails with "this device couldn't connect to the host", the network blocks the relay too: try a phone hotspot or a home network.</p><!-- /online -->
+        </div></details><!-- /online -->
 
-          <h2 id="help-osb">Science Bowl and Ocean Science Bowl</h2>
-          <p>The <b>SB / OSB</b> switch at the top picks the competition. <b>SB</b> (the default) is the National Science Bowl bank. <b>OSB</b> is the National Ocean Sciences Bowl bank, with its own subjects (biology, chemistry, geology, physical oceanography, technology, social sciences and geography) and scoring: 4 points a toss-up, 6 a bonus, −4 for a neg.</p>
-          <p>Each competition keeps its own settings and stats. Some OSB toss-ups are in quiz bowl style: long, starting hard and getting easier, so buzz as soon as you know it.<!-- online --> In a room everyone plays the host's competition, so switch before creating or joining one.<!-- /online --></p>
-        </section>
+        <details class="help-item"><summary><h2 id="help-osb">SB and OSB</h2></summary><div>
+          <p>The switch at the top picks the National Science Bowl or the National Ocean Sciences Bowl, which has its own subjects and scoring (toss-up 4, bonus 6, neg −4). Each keeps its own settings and stats.<!-- online --> In a room, everyone plays the host's.<!-- /online --></p>
+        </div></details>
 
-        <section class="help-part" data-label="About">
-          <p class="help-part-label" aria-hidden="true">About</p>
-
-          <!-- online --><h2 id="help-account">Accounts and syncing</h2>
-          <p>Press the person button at the top for your stats, then <b>Sign in</b>. Sign in to the same <a href="#account">account</a> on your phone, laptop or any other device and they all have the same stats, saved questions, settings, room name, picture and theme. An account is optional; everything works without one.</p>
+        <!-- online --><details class="help-item"><summary><h2 id="help-account">Accounts</h2></summary><div>
+          <p>Optional. Sign in with the person button at the top, and your stats, saved questions, settings and picture are the same on every device.</p>
           <ul>
-            <li>Make one with a username and password (no email needed)<span data-google hidden>, or with your Google account: you still pick a username, and your picture starts as your Google one</span>. With a password, write down the <b>recovery code</b> you get: it's the way back in if you forget your password.</li>
-            <li>Your account page lists the questions you've reported and whether they've been fixed.</li>
-            <li>What you did on a device before signing in joins your account. If the account already has data, you're asked first.</li>
-            <li>Changes reach your other open devices within a few seconds. Without internet they wait, then sync when you're back online.</li>
-            <li>The read-aloud voice is picked on each device, since devices have different voices.</li>
+            <li>Sign up with a username and password, no email<span data-google hidden>, or with Google</span>. Write down the <b>recovery code</b>: it's the only way back in if you forget the password.</li>
+            <li>What's on this device joins your account. If the account already has data, you're asked first.</li>
             <li>On a shared computer, use <b>Sign out and clear this device</b>.</li>
-            <li><b>Reset stats</b> while signed in resets them on every device. <a href="privacy.html">What's kept about you</a>, and how to delete it.</li>
-          </ul><!-- /online -->
+            <li>Your account page shows whether the questions you reported were fixed.</li>
+            <li><a href="privacy.html">What's kept about you</a>, and how to delete it.</li>
+          </ul>
+        </div></details>
 
-          <!-- online --><h2 id="help-offline">Without internet</h2>
+        <details class="help-item"><summary><h2 id="help-offline">Without internet</h2></summary><div>
           <p id="offline-status" class="offline-status" role="status">Checking whether pts is saved for offline use…</p>
-          <p>Once pts has loaded with internet, it keeps working without it: practice, every setting, both question banks, visual bonuses, saved questions and stats. Rooms, Report, Search Google and the online badge need a connection. Each time you open pts online it picks up new questions on its own.</p>
-          <p><b>iPhone or iPad:</b> open pts in Safari, tap Share → <b>Add to Home Screen</b>, then open it once from the new icon while you have internet so it can save everything (about 45 MB); the line above says when it's done. After that it works anywhere, even in airplane mode. The home-screen app keeps its own stats and saved questions, separate from Safari's, unless you sign in to the same account in both.</p><!-- /online -->
+          <p>After one visit, everything except rooms, reports and accounts works without internet.</p>
+          <p><b>iPhone or iPad:</b> in Safari, tap Share → <b>Add to Home Screen</b>, then open it once with internet (about 45 MB). It keeps its own stats unless you sign in.</p>
+        </div></details><!-- /online -->
 
-          <h2 id="help-source-title">Where the questions come from</h2>
+        <details class="help-item"><summary><h2 id="help-source-title">Where the questions come from</h2></summary><div>
           <p id="help-source">Loading questions…</p>
-          <p>A number or year in <span class="set-added">blue</span>, like BASH <span class="set-added">2025</span>, is one we added to the set's name: which edition of the tournament it was, or the year it was held.<!-- online --> <b>Packets ↗</b> next to a set opens its original packets, for the sets that have them online.<!-- /online --></p>
-          <p><button class="btn" id="reload-questions" type="button">Reload questions now</button></p>
+          <p>A year or number in <span class="set-added">blue</span>, like BASH <span class="set-added">2025</span>, is one we added to the set's name.</p>
+          <p><button class="btn small" id="reload-questions" type="button">Reload questions</button></p>
+        </div></details>
 
-          <h2 id="help-about">About pts</h2>
-          <p>The name <b>pts</b> comes from Priya, Toby and Stephanie.</p>
-          <!-- online --><p>The green badge in the top bar is how many people have pts open right now, you included. Tabs in the same browser, devices signed in to the same account, and devices on the same internet connection count once, so a whole school or home on one network may count as one. A tab left in the background stops counting after 5 minutes at most.</p><!-- /online -->
+        <details class="help-item"><summary><h2 id="help-about">About pts</h2></summary><div>
+          <p>The name comes from Priya, Toby and Stephanie.</p>
+          <p><b>Short forms:</b> <b>Q</b> question, <b>TU</b> toss-up, <b>MC</b> multiple choice, <b>SA</b> short answer, <b>HS</b> and <b>MS</b> high and middle school, <b>DOE</b> Department of Energy, <b>ESS</b> Earth and Space, <b>CS</b> Computer Science.</p>
+          <!-- online --><p>The green badge at the top is how many people have pts open now. Devices on one network count once, so a whole school may be one.</p><!-- /online -->
+        </div></details>
 
-          <details class="changelog" id="changelog">
-            <summary>Changelog</summary>
-            <div class="changelog-body"></div>
-          </details>
-          <p class="secret-hint">psst… a cheat code from 1986 still works on this page</p>
-        </section>
-      </div>
+        <details class="help-item" id="changelog"><summary><h2>Changelog</h2></summary><div class="changelog-body"></div></details>
+        <p class="secret-hint">psst… a cheat code from 1986 still works on this page</p>
       </div>
     </section>
   </main>

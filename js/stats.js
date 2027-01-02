@@ -1,9 +1,10 @@
 import { sourceText, sourceNodes, packetsLink } from './sets.js';
-import { el, qs, store, pct, timeAgo, changes } from './util.js';
+import { el, store, pct, timeAgo, changes } from './util.js';
 import { SUBJECT_ORDER, SUBJECT_SHORT } from './questions.js';
 
 const KEY = 'lockout.stats.v1';
 const MAX = 8000;
+const RECENT = 10;   // results listed before Show more
 let kept = { text: null, list: null };
 
 // Results are stored in this browser (localStorage) and, when signed in, in the account too (js/sync.js).
@@ -98,21 +99,20 @@ function sourceOf(r, lookup) {
   return { set, round, num };
 }
 
-export function renderStats(root, { onPracticeMissed, onReset, onDownload, missedCount, where = null, comp = 'sb', compName = '', lookup = null }) {
+export function renderStats(root, { onPracticeMissed, onReset, onDownload, missedCount, comp = 'sb', compName = '', lookup = null }) {
   // Results from the other competition (Science Bowl / Ocean Science Bowl) are kept but not shown here.
   const recs = Stats.all().filter(r => (r.comp || 'sb') === comp);
-  const actions = el('div', { class: 'actions' },
+  const title = el('h1', { class: 'sr-only' }, compName ? `Stats: ${compName}` : 'Stats');
+  const actions = el('div', { class: 'page-bar' },
     el('button', { class: 'btn primary', type: 'button', disabled: !missedCount, onclick: onPracticeMissed },
-      `Practice missed Qs (${missedCount})`),
-    onDownload ? el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: onDownload, title: 'The questions you played, as a PDF, Word, text or spreadsheet file' }, 'Download Qs') : null,
-    el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: () => exportCsv(recs) }, 'Export CSV'),
-    el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: onReset }, 'Reset stats'));
+      `Practice missed (${missedCount})`),
+    onDownload ? el('button', { class: 'btn', type: 'button', disabled: !recs.length, onclick: onDownload, title: 'The questions you played, as a PDF, Word, text or spreadsheet file' }, 'Download') : null);
 
   if (!recs.length) {
     root.replaceChildren(
-      el('div', { class: 'stats-top' }, el('h1', {}, compName ? `Stats: ${compName}` : 'Stats'), actions),
+      title,
       el('div', { class: 'stats-empty' },
-        el('p', {}, 'Your results show up here after you answer a few questions.'),
+        el('p', {}, 'No results yet.'),
         el('a', { class: 'btn primary', href: '#practice' }, 'Start practicing')));
     return;
   }
@@ -129,15 +129,15 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
     figure(all.negs, 'negs', all.tuAttempted ? `${pct(all.negs, all.tuAttempted)}% of buzzes` : ''),
     figure(all.bonus ? `${pct(all.bonusCorrect, all.bonus)}%` : '—', 'bonus conversion', `${all.bonusCorrect} of ${all.bonus}`));
 
+  const WHAT = { correct: '', incorrect: ' (after the question was read)', neg: ' (wrong after buzzing early)' };
   // Toss-up attempts: correct, wrong after the question was read, and negs.
   const parts = [['correct', 'Correct', all.tuCorrect], ['incorrect', 'Wrong', all.tuWrong], ['neg', 'Negs', all.negs]];
   const attempts = all.tuAttempted ? el('section', { class: 'stat-card' },
     el('div', { class: 'stat-card-head' }, el('h2', {}, 'TU attempts'), el('span', {}, `${all.tuAttempted} buzzes`)),
     el('div', { class: 'stack-bar', role: 'img', 'aria-label': parts.map(([, l, n]) => `${l} ${n}`).join(', ') },
-      parts.filter(([, , n]) => n).map(([k, l, n]) => el('i', { class: k, style: `flex:${n}`, title: `${l}: ${n} (${pct(n, all.tuAttempted)}%)` }))),
-    el('div', { class: 'stack-legend' }, parts.map(([k, l, n]) => el('span', {}, el('i', { class: k }), `${l} `, el('b', {}, n),
-      el('small', {}, ` ${pct(n, all.tuAttempted)}%`)))),
-    el('p', { class: 'stat-note' }, 'Wrong: answered after the question was read. Negs: wrong after buzzing early, which costs points.')) : null;
+      parts.filter(([, , n]) => n).map(([k, l, n]) => el('i', { class: k, style: `flex:${n}`, title: `${l}${WHAT[k]}: ${n} (${pct(n, all.tuAttempted)}%)` }))),
+    el('div', { class: 'stack-legend' }, parts.map(([k, l, n]) => el('span', { title: l + WHAT[k] }, el('i', { class: k }), `${l} `, el('b', {}, n),
+      el('small', {}, ` ${pct(n, all.tuAttempted)}%`))))) : null;
 
   const bySubject = new Map();
   for (const r of recs) { if (!bySubject.has(r.subject)) bySubject.set(r.subject, []); bySubject.get(r.subject).push(r); }
@@ -168,19 +168,18 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
   // Where in the question correct buzzes come, per subject (earlier is better).
   const buzzRows = subjects.map(name => ({ name, s: summarize(bySubject.get(name)) })).filter(x => x.s.avgBuzz != null);
   const buzzCard = buzzRows.length ? el('section', { class: 'stat-card' },
-    el('div', { class: 'stat-card-head' }, el('h2', {}, 'Buzz point by subject'), el('span', {}, 'share of the question read on correct buzzes · earlier is better')),
+    el('div', { class: 'stat-card-head' }, el('h2', {}, 'Buzz point by subject'), el('span', {}, 'how much was read when you were right')),
     el('div', { class: 'buzz-rows' }, buzzRows.map(({ name, s }) => {
       const v = Math.round(s.avgBuzz * 100);
       return el('div', { class: 'buzz-row', style: `--c:${subjVar(name)}` },
         el('span', { class: 'buzz-name', title: name }, el('span', { class: 'subject-dot' }), short(name)),
         el('div', { class: 'bar buzz-bar' }, el('i', { style: `width:${v}%` }),
           all.avgBuzz != null ? el('b', { class: 'avg-mark', style: `left:${Math.round(all.avgBuzz * 100)}%`, title: `Your average: ${Math.round(all.avgBuzz * 100)}%` }) : null),
-        el('span', { class: 'buzz-val' }, `${v}%`, el('small', {}, ` (${s.buzzes})`)));
-    })),
-    el('p', { class: 'stat-note' }, 'The line marks your average across all subjects. Numbers in parentheses are correct buzzes.')) : null;
+        el('span', { class: 'buzz-val' }, `${v}%`, el('small', { title: 'Correct buzzes' }, ` (${s.buzzes})`)));
+    }))) : null;
 
   const label = { correct: 'Correct', incorrect: 'Wrong', neg: 'Neg', dead: 'Not buzzed', skipped: 'Skipped', none: 'Someone else' };
-  const recent = el('ol', { class: 'history-list' }, recs.slice(-40).reverse().map(r => { const from = sourceOf(r, lookup), src = sourceText(from); return el('li', {},
+  const recent = el('ol', { class: 'history-list' }, recs.slice(-40).reverse().map((r, i) => { const from = sourceOf(r, lookup), src = sourceText(from); return el('li', { hidden: i >= RECENT },
     el('details', {}, el('summary', {},
       el('span', { class: `res ${r.result}` }),
       el('span', { class: 'sum' }, el('b', { title: r.subject }, short(r.subject)), src ? el('span', { class: 'src' }, sourceNodes(from)) : null, el('span', { class: 'qt' }, r.qtext ? r.qtext.slice(0, 120) : r.qid)),
@@ -190,15 +189,18 @@ export function renderStats(root, { onPracticeMissed, onReset, onDownload, misse
       r.answer ? el('p', {}, 'Answer: ', el('span', { class: 'ans' }, r.answer)) : null,
       el('p', { class: 'meta' }, [src, r.type === 'bonus' ? 'Bonus' : 'Toss-up', r.mode === 'room' ? 'room' : 'solo'].filter(Boolean).join(', '), ' ', packetsLink(from.set))))); }));
 
+  const more = recent.children.length > RECENT ? el('button', { class: 'btn small', type: 'button', onclick: e => { for (const li of recent.children) li.hidden = false; e.target.remove(); } }, `Show ${recent.children.length - RECENT} more`) : null;
   root.replaceChildren(
-    el('div', { class: 'stats-top' }, el('h1', {}, compName ? `Stats: ${compName}` : 'Stats'), el('p', { class: 'lede', style: 'margin:0' }, `${all.points} points across ${qs(recs.length)}, `, where || 'saved in this browser.'), actions),
+    title, actions,
     figures,
     ...(attempts ? [attempts] : []),
     el('h2', { style: 'margin-bottom:8px' }, 'By subject'),
     table,
     ...(buzzCard ? [buzzCard] : []),
-    el('h2', { style: 'margin-bottom:8px' }, 'Recent Qs'),
-    recent);
+    el('h2', { style: 'margin-bottom:8px' }, 'Recent'),
+    recent, el('div', { class: 'stats-foot' }, more,
+      el('button', { class: 'link-btn', type: 'button', onclick: () => exportCsv(recs) }, 'Export CSV'),
+      el('button', { class: 'link-btn', type: 'button', onclick: onReset }, 'Reset stats')));
 }
 
 function exportCsv(recs) {

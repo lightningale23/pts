@@ -2,10 +2,10 @@ import { CONFIG } from './config.js';
 import { $, $$, el, escapeHtml, qs, store, randomCode, timeAgo, grabSlider, whenIdle, breathe } from './util.js';
 import { loadQuestions, loadExtras, isDoeFile, extrasAllowed, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
 import { GameEngine } from './engine.js';
-import { GameView, starButton, visualFigure, reportButton, shareButton, googleButton, packetAnswerLine, pictureCreditLine } from './game-view.js';
+import { GameView, starButton, visualFigure, reportButton, shareButton, googleButton, moreActions, packetAnswerLine, pictureCreditLine } from './game-view.js';
 import { Bookmarks } from './bookmarks.js';
 import { STAGE_LABEL, comparePacketOrder } from './rounds.js';
-import { SettingsPanel, loadSettings, saveSettings, loadRoomSettings, saveRoomSettings, DEFAULTS, useCompetition } from './settings.js';
+import { SettingsPanel, loadSettings, saveSettings, loadRoomSettings, saveRoomSettings, DEFAULTS, useCompetition, useTheme } from './settings.js';
 import { Stats, renderStats } from './stats.js';
 import { RoomHost, RoomClient } from './net.js';
 import { describeVoice, speechRate } from './speech.js';
@@ -186,7 +186,7 @@ function updatePoolCount() {
   const noun = mode === 'bonus' ? 'bonuses' : mode === 'visual' ? 'visual bonuses' : mode === 'mixed' ? 'Qs' : 'toss-ups';
   const f = s.settings.filters, loading = f.savedOnly ? extrasLoading() : extrasLoading().filter(k => f[k]);
   const more = loading.length ? ` Loading ${extrasName(loading)}…` : '';
-  panel.setPoolCount((s.size ? `${s.size.toLocaleString()} ${noun} match.` : more ? '' : `No ${noun} match.`) + more);
+  panel.setPoolCount((s.size ? `${s.size.toLocaleString()} ${noun} ` : more ? '' : `No ${noun} match.`) + more);
 }
 
 // ── Solo ────────────────────────────────────────────────────────────────
@@ -219,25 +219,25 @@ function stopSolo() {
 // ── Rooms ───────────────────────────────────────────────────────────────
 function summaryLines(s) {
   const f = s.filters;
-  const typeLabel = { mixed: 'Mixed toss-ups and bonuses, all buzz-in', tb: 'Toss-ups with bonuses', tossup: 'Toss-ups only', bonus: 'Bonuses only', visual: 'Visual bonuses only' }[s.typeMode];
+  const typeLabel = { mixed: 'Mixed: buzz on everything', tb: 'Toss-ups, then bonuses', tossup: 'Toss-ups only', bonus: 'Bonuses only', visual: 'Visual bonuses only' }[s.typeMode];
   return [
-    `${COMPS[state.comp].name} Qs`,
-    s.instant ? 'Whole question shown at once' : `Reading at ${s.wpm} wpm`,
-    subjectSummary(f),
+    COMPS[state.comp].name,
+    s.readAloud ? '' : s.instant ? 'Whole question at once' : `${s.wpm} wpm`,
+    f.subjects.length || f.subcats?.length ? subjectSummary(f) : '',
     typeLabel + (f.formats.length === 1 ? (f.formats[0] === 'mc' ? ', MC only' : ', SA only') : ''),
-    packetSummary(f),
-    f.stages?.length ? `Rounds: ${f.stages.map(k => STAGE_LABEL[k]).join(', ')}` : (f.rounds?.length ? '' : 'All rounds'),
+    packetSummary(f) === 'All packets' ? '' : packetSummary(f),
+    f.stages?.length ? `Rounds: ${f.stages.map(k => STAGE_LABEL[k]).join(', ')}` : '',
     f.rounds?.length ? `Specific rounds: ${f.rounds.map(k => { const i = k.indexOf('|'), r = k.slice(i + 1); return `${setName(k.slice(0, i))} ${/^\d+$/.test(r) ? `Round ${r}` : r}`; }).join(', ')}` : '',
-    state.facets.visuals && s.typeMode !== 'visual' ? (f.visuals === false ? 'No visual bonuses' : 'Visual bonuses on (with their pictures)') : '',
+    state.facets.visuals && s.typeMode !== 'visual' ? (f.visuals === false ? 'No visual bonuses' : '') : '',
     f.doe && state.facets.offers?.doe ? 'DOE Qs included' : '',
     f.practice && state.facets.offers?.practice ? 'Practice banks included' : '',
     s.typeMode === 'mixed'
-      ? `Scoring: +${s.tossupPts} per Q, −${s.interruptPenalty} per neg`
-      : `Scoring: +${s.tossupPts} toss-up, +${s.bonusPts} bonus, −${s.interruptPenalty} per neg`,
-    s.teams ? 'Teams on (A vs B)' : 'Every player for themselves',
+      ? `+${s.tossupPts} per Q, −${s.interruptPenalty} per neg`
+      : `+${s.tossupPts} toss-up, +${s.bonusPts} bonus, −${s.interruptPenalty} per neg`,
+    s.teams ? 'Teams: A vs B' : '',
     s.readAloud
-      ? `Read aloud by ${describeVoice(s.voiceURI)?.name || 'the default voice'} at ${speechRate(s.voiceRate).toFixed(1)}×, for everyone; no text until the answer`
-      : 'Questions are shown on screen, not read aloud',
+      ? `Read aloud by ${describeVoice(s.voiceURI)?.name || 'the default voice'} at ${speechRate(s.voiceRate).toFixed(1)}×`
+      : '',
   ].filter(Boolean);
 }
 
@@ -317,6 +317,7 @@ async function createRoom(name) {
 
 async function joinRoom(code, name) {
   setLobbyStatus('Connecting…');
+  if ($('#banner')) $('#banner').hidden = true;   // what it says is about an earlier room
   const client = new RoomClient();
   state.sentLag = undefined;
   state.playerPersonal = { sound: state.settings.sound, voiceOn: true, voiceURI: state.settings.voiceURI, voiceRate: state.settings.voiceRate };
@@ -472,7 +473,7 @@ function drawLastLive() {
   box.hidden = !was;
   if (!was) return;
   const game = new ReaderGame(was.game);
-  box.replaceChildren(el('span', {}, `Your last live room, ${was.code}: ${game.sides.slice(0, 4).map(s => `${s.name} ${game.score(s.id)}`).join(', ')}${game.sides.length > 4 ? '…' : ''} (${timeAgo(was.at)}).`),
+  box.replaceChildren(el('span', {}, `Last live room, ${was.code}: ${game.sides.slice(0, 4).map(s => `${s.name} ${game.score(s.id)}`).join(', ')}${game.sides.length > 4 ? '…' : ''} (${timeAgo(was.at)}).`),
     el('button', { class: 'btn small', type: 'button', onclick: () => { if (canHost()) createLive(was); } }, 'Open it again'));
 }
 function canHost() {
@@ -507,8 +508,8 @@ function drawLobbyMe() {
   const name = $('#lobby-name').value.trim() || store.get('lockout.name', '');
   const link = text => el('a', { href: '#account' }, text);
   box.replaceChildren(avatar({ name, pic: myPic() }), el('span', {}, ...(!sync.signedIn
-    ? [link('Sign in'), ' to play with a picture, and to get your score back if you rejoin on another device.']
-    : myPic() ? ['Other players see your picture. ', link('Change it')] : [link('Add a picture'), ' for other players to see.'])));
+    ? [link('Sign in'), ' to add a picture']
+    : [link(myPic() ? 'Change picture' : 'Add a picture')])));
 }
 
 function inviteLink(code) {
@@ -526,9 +527,9 @@ function renderRoomBar() {
   const myTeam = state.role === 'host' ? (state.engine.players.get(pid)?.team || '') : (view.myTeam || '');
   // long and short labels: phones show the short one (CSS), so the bar is one line
   const label = (long, short) => [el('span', { class: 'l' }, long), el('span', { class: 's' }, short)];
-  const copyBtn = el('button', { class: 'btn small room-copy', type: 'button', title: 'Copy a link that opens this room' }, label('Copy invite link', 'Invite'));
+  const copyBtn = el('button', { class: 'btn small room-copy', type: 'button', title: 'Copy a link that opens this room' }, 'Invite');
   copyBtn.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(inviteLink(code)); copyBtn.replaceChildren(...label('Link copied', 'Copied')); }
+    try { await navigator.clipboard.writeText(inviteLink(code)); copyBtn.textContent = 'Link copied'; }
     catch { prompt('Copy this link:', inviteLink(code)); }
   });
   const teamSel = teamsOn ? el('label', {}, 'Team ', el('select', {
@@ -539,9 +540,9 @@ function renderRoomBar() {
     },
   }, ['', 'A', 'B'].map(t => el('option', { value: t, selected: t === myTeam }, t ? `Team ${t}` : 'Pick a team')))) : null;
   bar.replaceChildren(...[
-    el('span', { class: 'muted room-label' }, 'Room'), el('span', { class: 'room-code', title: 'Room code' }, code),
+    el('span', { class: 'room-code', title: 'Room code' }, code),
     copyBtn,
-    el('span', { class: 'muted room-role' }, state.role === 'host' ? "You're the host. Keep this tab open." : 'Connected'),
+    el('span', { class: 'muted room-role' }, state.role === 'host' ? 'Keep this tab open.' : ''),
     teamSel,
     el('span', { class: 'spacer' }),
     chatButton(),
@@ -672,7 +673,7 @@ function initDb() { $('#db-subject').value = ''; fillDb(); }
 // The filters' lists; what's picked is kept (the DOE rounds and practice banks arrive after the rest).
 function fillDb() {
   const subj = $('#db-subject'), prev = subj.value;
-  subj.replaceChildren(el('option', { value: '' }, 'All'), ...state.facets.subjects.map(([s, n]) => el('option', { value: s }, `${s} (${n})`)));
+  subj.replaceChildren(el('option', { value: '' }, 'All subjects'), ...state.facets.subjects.map(([s, n]) => el('option', { value: s }, `${s} (${n})`)));
   subj.value = [...subj.options].some(o => o.value === prev) ? prev : '';
   fillDbSubcats();
   fillDbSets();
@@ -681,14 +682,14 @@ function fillDb() {
 }
 function drawDbCount() {
   const loading = extrasLoading();
-  $('#db-count').textContent = `${state.questions.length.toLocaleString()} ${Object.keys(COMPS).length > 1 ? COMPS[state.comp].short + ' ' : ''}Qs in the bank.${loading.length ? ` Loading ${extrasName(loading)}…` : ''}`;
+  $('#db-count').textContent = loading.length ? `Loading ${extrasName(loading)}…` : '';   // how many there are is above the results
 }
 
 // Set filter: every set with its size and, once rated, its difficulty. The choice is kept.
 function fillDbSets() {
   const sets = $('#db-set'), prev = sets.value;
   const setDiff = s => (state.ratings ? ` · ${state.ratings.sets.has(s) ? formatDifficulty(state.ratings.sets.get(s)) : NOT_RATED}` : '');
-  sets.replaceChildren(el('option', { value: '' }, 'All'), ...state.facets.sets.map(([s, n]) => el('option', { value: s }, `${setName(s)} · ${qs(n)}${setDiff(s)}`)));
+  sets.replaceChildren(el('option', { value: '' }, 'All sets'), ...state.facets.sets.map(([s, n]) => el('option', { value: s }, `${setName(s)} · ${qs(n)}${setDiff(s)}`)));
   sets.value = [...sets.options].some(o => o.value === prev) ? prev : '';
 }
 
@@ -698,7 +699,7 @@ function fillDbSubcats() {
   const sel = $('#db-subcat'), prev = sel.value, subject = $('#db-subject').value;
   const groups = (state.facets.subcats || []).filter(([s]) => !subject || s === subject);
   const opts = (s, list) => list.map(([name, n]) => el('option', { value: subcatKey(s, name) }, `${name} (${n.toLocaleString()})`));
-  sel.replaceChildren(el('option', { value: '' }, 'All'),
+  sel.replaceChildren(el('option', { value: '' }, 'All subcategories'),
     ...(subject ? groups.flatMap(([s, list]) => opts(s, list)) : groups.map(([s, list]) => el('optgroup', { label: s }, opts(s, list)))));
   sel.value = [...sel.options].some(o => o.value === prev) ? prev : '';
   sel.closest('label').hidden = !groups.length;
@@ -712,10 +713,10 @@ function fillDbRounds() {
   const opt = (value, text) => el('option', { value }, text);
   const stageOpts = list => list.map(([k, label, n]) => opt(`s:${k}`, `${label} (${n.toLocaleString()})`));
   if (!set) {
-    sel.replaceChildren(opt('', 'All'), ...stageOpts(state.facets.stages || []));
+    sel.replaceChildren(opt('', 'All rounds'), ...stageOpts(state.facets.stages || []));
   } else {
     const { stages, rounds } = setRounds(state.questions, set);
-    sel.replaceChildren(opt('', 'All'),
+    sel.replaceChildren(opt('', 'All rounds'),
       el('optgroup', { label: 'Stage' }, stageOpts(stages)),
       el('optgroup', { label: 'Round' }, rounds.map(([r, n]) => {
         const d = state.ratings?.rounds.get(roundKey(set, r));
@@ -798,7 +799,7 @@ function renderDb() {
       el('span', { class: 'head' },
         el('span', { class: 'subj' }, q.subject),
         q.subcat ? el('span', { class: 'subcat' }, q.subcat) : null),
-      el('span', { class: 'where' }, kindLabel(q), sourceLink(q), packetsLink(q.set)),
+      el('span', { class: 'where' }, kindLabel(q), sourceLink(q), packetsLink(q.set, true)),
       difficultyBadge(q.difficulty),
       starButton(q)),
     q.image ? visualFigure(q) : null,
@@ -827,8 +828,8 @@ function renderDb() {
   const on = [subject, subcat, type, set, roundSel, diff].filter(Boolean).length;
   $('#db-more')?.replaceChildren('Filters', ...(on ? [' ', el('span', { class: 'n' }, on)] : []));
   $('#db-per').value = String(db.per);
-  $('#db-pager-top').replaceChildren(...pagerControls(pages, 'top'));
-  $('#db-pager').replaceChildren(...pagerControls(pages, 'bottom'));
+  $('#db-clear').hidden = !on && !term;
+  $('#db-pager').replaceChildren(...pagerControls(pages));
   if (focusAt >= 0) $(`#db-results [data-qid="${CSS.escape(focus)}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
 }
 
@@ -941,34 +942,9 @@ function cardActions(q, where, size) {
 
 // The bottom of a card: the answer with the buttons on the same line; on phones a ⋯ button, whose menu holds all of a card's buttons.
 function cardFoot(q, where, answer) {
-  const more = el('button', { class: 'more-btn', type: 'button', title: 'More', 'aria-label': 'More', 'aria-expanded': 'false', onclick: () => toggleCardMenu(more, q, where) }, '⋯');
-  return el('div', { class: 'card-foot' }, answer, el('div', { class: 'actions' }, idLabel(q), cardActions(q, where, 'tiny')), more);
+  return el('div', { class: 'card-foot' }, answer,
+    ...moreActions(size => [...(size === 'tiny' ? [idLabel(q)] : []), ...cardActions(q, where, size)].filter(Boolean), () => [packetsLink(q.set), idLabel(q)].filter(Boolean)));
 }
-
-let cardMenu = null;   // the open one: { menu, btn }
-function closeCardMenu() {
-  if (!cardMenu) return;
-  cardMenu.menu.remove();
-  cardMenu.btn.setAttribute('aria-expanded', 'false');
-  cardMenu = null;
-}
-function toggleCardMenu(btn, q, where) {
-  const wasOpen = cardMenu?.btn === btn;
-  closeCardMenu();
-  if (wasOpen) return;
-  const menu = el('div', { class: 'card-menu', role: 'group', 'aria-label': 'More' },
-    cardActions(q, where, 'small'), packetsLink(q.set), idLabel(q));
-  // Anything but Share (it says "Link copied") closes it. Capture: these buttons stop their clicks from going further.
-  menu.addEventListener('click', e => { if (e.target.closest('a, button:not(.share-btn)')) setTimeout(closeCardMenu); }, true);
-  btn.after(menu);
-  btn.setAttribute('aria-expanded', 'true');
-  cardMenu = { menu, btn };
-  // No room under it (the tab bar is down there): open upward.
-  const floor = innerHeight - (document.querySelector('.tabs')?.offsetHeight || 0);
-  menu.classList.toggle('up', menu.getBoundingClientRect().bottom > floor - 8);
-}
-document.addEventListener('pointerdown', e => { if (cardMenu && !e.target.closest('.card-menu, .more-btn')) closeCardMenu(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && cardMenu) { cardMenu.btn.focus(); closeCardMenu(); } });
 
 function sourceLink(q) {
   if (!q.set) return el('span', { class: 'src' }, sourceNodes(q));
@@ -1015,7 +991,7 @@ function goToPage(p, where) {
   if (where !== 'keep') $('#db-bar').scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 
-function pagerControls(pages, where) {
+function pagerControls(pages) {
   if (pages <= 1) return [];
   const cur = db.page;
   const btn = (label, page, attrs = {}) => el('button', {
@@ -1027,24 +1003,20 @@ function pagerControls(pages, where) {
       class: `btn small page${n === cur ? ' current' : ''}`, type: 'button',
       'aria-label': `Page ${n + 1}`, 'aria-current': n === cur ? 'page' : null,
       onclick: () => goToPage(n) }, (n + 1).toLocaleString()));
-  const jump = el('form', { class: 'jump', onsubmit: e => {
+  const jump = pages < 8 ? null : el('form', { class: 'jump', onsubmit: e => {
     e.preventDefault();
     const v = parseInt(e.target.elements.page.value, 10);
     if (v) goToPage(v - 1);
   } },
-    el('label', {}, 'Go to page ',
-      el('input', { name: 'page', type: 'number', min: 1, max: pages, inputmode: 'numeric', placeholder: String(cur + 1), 'aria-label': `Page number, 1 to ${pages}` })),
-    el('span', {}, ` of ${pages.toLocaleString()}`),
+    el('input', { name: 'page', type: 'number', min: 1, max: pages, inputmode: 'numeric', placeholder: 'Page', 'aria-label': `Page number, 1 to ${pages}` }),
     el('button', { class: 'btn small', type: 'submit' }, 'Go'));
   return [
     el('div', { class: 'pages' },
-      btn('« First', 0, { 'aria-label': 'First page', disabled: cur === 0 }),
-      btn('‹ Prev', cur - 1, { 'aria-label': 'Previous page', disabled: cur === 0 }),
+      btn('‹', cur - 1, { 'aria-label': 'Previous page', disabled: cur === 0 }),
       ...nums,
-      btn('Next ›', cur + 1, { 'aria-label': 'Next page', disabled: cur >= pages - 1 }),
-      btn('Last »', pages - 1, { 'aria-label': 'Last page', disabled: cur >= pages - 1 })),
+      btn('›', cur + 1, { 'aria-label': 'Next page', disabled: cur >= pages - 1 })),
     jump,
-  ];
+  ].filter(Boolean);
 }
 
 // ── Saved (bookmarked) questions ─────────────────────────────────────────
@@ -1060,32 +1032,27 @@ function drawSaved() {
       if (state.mode === 'solo' && state.engine) { renderPanel(state.settings); reconfigureSource(); }
       location.hash = '#practice';
     },
-  }, `Practice saved Qs (${items.length})`);
+  }, `Practice these (${items.length})`);
   const download = el('button', {
     class: 'btn', type: 'button', disabled: !items.length, title: 'Save these questions as a PDF, Word, text or spreadsheet file',
     onclick: () => openExport({ title: 'Saved questions', file: 'pts-saved', sets: [{ label: 'Saved', items: items.map(x => ({ q: x.q })) }] }),
   }, 'Download');
   const clearAll = el('button', {
-    class: 'btn', type: 'button', disabled: !items.length,
+    class: 'link-btn', type: 'button',
     onclick: () => confirmDialog('Remove all bookmarks?', sync.signedIn ? 'This clears every saved question in your account, on all your devices.' : 'This clears every saved question in this browser.', 'Remove all', () => Bookmarks.clear()),
   }, 'Remove all');
-  const head = el('div', { class: 'saved-head' },
-    el('h1', {}, 'Saved'),
-    el('p', { class: 'lede', style: 'margin:0' }, items.length
-      ? `${qs(items.length)}, saved in this browser.`
-      : 'Questions you bookmark show up here.'),
-    el('div', { class: 'actions' }, practice, download, clearAll));
+  const title = el('h1', { class: 'sr-only' }, 'Saved'), head = el('div', { class: 'page-bar' }, practice, download, clearAll);
   if (!items.length) {
-    root.replaceChildren(head, el('div', { class: 'stats-empty' },
-      el('p', {}, el('span', { class: 'keys-only' }, 'Press the star next to a question, or the B key while practicing,'), el('span', { class: 'touch-only' }, 'Tap the star next to a question'), ' to save it for later.'),
+    root.replaceChildren(title, el('div', { class: 'stats-empty' },
+      el('p', {}, 'Star a question', el('span', { class: 'keys-only' }, ' (or press B)'), ' to save it here.'),
       el('a', { class: 'btn primary', href: '#practice' }, 'Start practicing')));
     return;
   }
-  root.replaceChildren(head, el('ol', { class: 'db-results' }, items.map(({ b, q }) => el('li', { class: 'db-item', dataset: { subject: q.subject } },
+  root.replaceChildren(title, head, el('ol', { class: 'db-results' }, items.map(({ b, q }) => el('li', { class: 'db-item', dataset: { subject: q.subject } },
     el('div', { class: 'top' },
       el('span', { class: 'head' },
         el('span', { class: 'subj' }, q.subject)),
-      el('span', { class: 'where' }, kindLabel(q), el('span', { class: 'src' }, sourceNodes(q, `saved ${new Date(b.ts).toLocaleDateString()}`)), packetsLink(q.set)),
+      el('span', { class: 'where' }, kindLabel(q), el('span', { class: 'src' }, sourceNodes(q, `saved ${new Date(b.ts).toLocaleDateString()}`)), packetsLink(q.set, true)),
       difficultyBadge(state.byId?.get(q.id)?.difficulty),
       starButton(q)),
     q.image ? visualFigure({ ...q, notes: state.byId?.get(q.id)?.notes || q.notes }) : null,
@@ -1243,8 +1210,6 @@ function drawStats() {
       location.hash = '#practice';
     },
     onDownload: downloadPast,
-    where: !accountsOn() ? null : sync.signedIn ? 'synced with your account.'
-      : el('span', {}, 'saved in this browser. ', el('a', { href: '#account' }, 'Sign in'), ' to have them on all your devices.'),
     onReset() {
       confirmDialog('Reset all stats?', sync.signedIn ? 'This deletes every saved result in your account, on all your devices. It can’t be undone.' : 'This deletes every saved result in this browser. It can’t be undone.', 'Reset stats', () => { Stats.clear(); drawStats(); });
     },
@@ -1350,6 +1315,11 @@ document.addEventListener('keydown', e => {
   const d = $('#dialog');
   const keys = $('#help-keys').cloneNode(true);
   keys.id = '';
+  // only this page's keys, when it has some
+  const page = { rooms: state.live ? 'live' : 'practice', read: state.live ? 'live' : 'read' }[document.body.dataset.route] || document.body.dataset.route;
+  const here = keys.querySelectorAll('[data-page]');
+  if ([...here].some(x => x.dataset.page === page)) for (const x of here) if (x.dataset.page && x.dataset.page !== page) x.remove();
+  for (const col of [...keys.children]) if (!col.children.length) col.remove();
   d.replaceChildren(el('h2', {}, 'Keyboard shortcuts'), keys,
     el('div', { class: 'actions' }, el('button', { class: 'btn primary', type: 'button', onclick: () => d.close() }, 'Close')));
   d.showModal();
@@ -1422,64 +1392,7 @@ const secretOn = () => store.get(SECRET_KEY, false) === true;
   }, { passive: true });
 }
 
-// Help: an "On this page" list beside the text (big screens), grouped like the page's .help-part
-// sections, marking the section in view; on small screens a "Jump to a section" menu instead.
-function helpContents() {
-  const nav = $('#help-toc');
-  if (!nav) return;
-  const go = h => {
-    if (h.tagName === 'SUMMARY') h.parentElement.open = true;
-    h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  };
-  const items = [];   // [heading, button]
-  const groups = $$('#help-body .help-part').map(part => ({
-    label: part.dataset.label,
-    heads: $$('h2, .changelog > summary', part).map(h => {
-      const b = el('button', { type: 'button' }, h.textContent.trim());
-      b.addEventListener('click', () => go(h));
-      items.push([h, b]);
-      return [h, b];
-    }),
-  })).filter(g => g.heads.length);
-  const jump = el('select', { class: 'help-jump', 'aria-label': 'Jump to a section' },
-    el('option', { value: '' }, 'Jump to a section…'),
-    groups.map(g => el('optgroup', { label: g.label },
-      g.heads.map(([h, b]) => el('option', { value: String(items.findIndex(it => it[1] === b)) }, h.textContent.trim())))));
-  jump.addEventListener('change', () => {
-    const it = items[+jump.value];
-    jump.value = '';
-    if (it) go(it[0]);
-  });
-  nav.replaceChildren(el('h2', {}, 'On this page'), jump,
-    ...groups.map(g => el('div', { class: 'toc-group' }, el('h3', {}, g.label), el('ol', {}, g.heads.map(([, b]) => el('li', {}, b))))));
-  const mark = () => {
-    if ($('#view-help').hidden || !items.length) return;
-    // the last heading above the top third of the window
-    let cur = items[0];
-    for (const it of items) if (it[0].getBoundingClientRect().top < innerHeight / 3) cur = it;
-    for (const [, b] of items) b.setAttribute('aria-current', String(b === cur[1]));
-  };
-  addEventListener('scroll', mark, { passive: true });
-  addEventListener('hashchange', () => requestAnimationFrame(mark));
-  mark();
-}
-
 // ── Wiring ──────────────────────────────────────────────────────────────
-function useTheme() {
-  const saved = store.get('lockout.theme', null);
-  if (saved) document.documentElement.dataset.theme = saved; else delete document.documentElement.dataset.theme;
-}
-function initTheme() {
-  useTheme();
-  $('#theme-toggle').addEventListener('click', () => {
-    const cur = document.documentElement.dataset.theme ||
-      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    const next = cur === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    store.set('lockout.theme', next);
-  });
-}
-
 function wireLobby() {
   const nameOk = () => {
     const name = $('#lobby-name').value.trim();
@@ -1565,7 +1478,6 @@ function wireDb() {
 
 setupChangelog($('#changelog'));
 $('#chat-close').addEventListener('click', () => setChatOpen(false));
-helpContents();
 startPresence($('#online'));
 
 // How hard terms are said when questions are read aloud (data/pronunciations.csv), if on.
@@ -1820,7 +1732,7 @@ function onSynced({ keys, stats }) {
 function boot() {
   $('#site-name').textContent = CONFIG.siteName;
   renderCompSwitch();
-  initTheme();
+  useTheme();
   installDifficultyTips();
   wireLobby();
   wireDb();

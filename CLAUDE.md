@@ -448,18 +448,33 @@ has a Subcategory dropdown.
 - When fixing a wrong ruling, add a test to `tests/checker.test.js` and re-run
   `check_answers.mjs` on both banks.
 
+## Keep it uncluttered
+
+Owner, 2027-01-02: "Declutter the entire site doing whatever you deem necessary and effective" (a friend: the text is too long). What was decided
+then, for anything new too:
+- No visible page titles (the tab says it): `h1.sr-only`. No sentence that explains a control: that goes in its `title` or in Help. No count twice.
+- A control that does nothing right now is hidden, not grayed out. Practice's buttons go by `.controls[data-now]` (`idle` Start | `playing` all |
+  `shown` Next | `bonus` Bonus, Skip; set in `js/game-view.js`). Lists with nothing in them hide (`.history`, "Who buzzed").
+- Extras per question (Search Google, Share, Report) come from `moreActions(make, menu)` in `js/game-view.js`: small buttons in a row on big screens,
+  one ⋯ menu on phones. Used by the answer in Practice and Read and by question cards.
+- A dropdown says what it is in its first option ("All subjects"); its label is for screen readers. A page's buttons are one `.page-bar` at the top,
+  rarely used ones (Export CSV, Reset stats, Remove all) are links.
+- Features may move but don't disappear: check that before hiding something.
+
 ## Short wording
 
 Owner, 2027-01-02: "use acronyms for long words when appropriate (like Qs for questions when selecting a set)". On menus, buttons, chips, counts
 and summaries: Qs (`qs(n)` in `js/util.js`), MC / SA, HS / MS, DOE, wpm, subcats; TU on Stats; `SUBJECT_SHORT` in one-line lists. Put the full word in a
-`title`, and a new short form in Help → Playing a question → Short forms. Spelled out on purpose: page and tab names, sentences,
+`title`, and a new short form in Help → About pts. Spelled out on purpose: page and tab names, sentences,
 downloads, and the header of the question being read (it's what gets said out loud).
 
 ## Settings panel
 
+The panel's heading is for screen readers; explanations are `title`s. Theme (Auto / Light / Dark, `themeRow`/`useTheme`) is at the end of Reading, in both
+panels and a room player's summary. How many questions a chip has is in its `title`.
 Owner, 2026-11-30 ("a long list you have to scroll"): `SettingsPanel.render` (`js/settings.js`) is four tabs, each short:
 **Reading** (On screen / Read aloud segmented control, reading speed or voice + voice speed, subject-and-type lead-in,
-sound effects), **Questions** (subjects + subcategories, type as radio chips with a one-line hint, format, level, visual
+sound effects), **Questions** (subjects + subcategories, type as radio chips, format and level side by side, visual
 bonuses, missed / unheard / saved), **Packets** (order, All / Only these / All except + tick list, stages, specific rounds),
 **Scoring** (times and points with units, Teams in rooms, "Back to the standard rules" = `compDefaults()` for `RULE_KEYS`).
 Chip rows where none picked = all get an explicit **All** chip (`pickChips`). The open tab is kept in `pts.settingsTab.v1`
@@ -846,13 +861,13 @@ Owner asked (2026-11-22) for consistent locations on phones and a top bar that d
 - Text boxes are at least 16px on phones, or an iPhone zooms the page in when one is tapped.
 - Key hints (`kbd`) in buttons are hidden on touch screens; `.keys-only`/`.touch-only` spans pick "Press N" vs "Tap".
 - Questions page (owner, 2027-01-02: "make a compact version of the question viewer for mobile devices"): only the search box and a **Filters**
-  button (`#db-more`, with how many are on) show; it opens the filters, a two-column grid, and Per page (`#db-filters.open`). No page
-  buttons above the results, only below. Changing tabs scrolls to the top (`route`).
+  button (`#db-more`, with how many are on) show; it opens the filters, a two-column grid (`#db-filters.open`). Page buttons and Per page
+  are below the results only, on every screen size. Changing tabs scrolls to the top (`route`).
 - Question cards (Questions and Saved pages; owner, 2026-11-23: "standardize"): the header is `.head` (subject,
   subcategory) and `.where` (type, source), `display: contents` on big screens, where the header is always one line and the ID, Read this one,
   Search Google, Share and Report are small buttons at the right end of the Show answer line (owner, 2027-01-02: less height, and the header shouldn't wrap). On phones
   `.db-item` is a grid placed by `order`: subject, subcategory … difficulty ★ / type, source / question… / Show answer … ⋯. Everything else (Read this one,
-  Search Google, Share, Report, Packets, the ID) is in the ⋯ menu (`cardFoot` / `toggleCardMenu` in `js/app.js`; owner, 2027-01-02: the buttons made it
+  Search Google, Share, Report, Packets, the ID) is in the ⋯ menu (`cardFoot` in `js/app.js`, `moreActions`; owner, 2027-01-02: the buttons made it
   clunky, don't put them back on the card). `cardActions` is the one list of buttons for both.
 - Panel instead of scrolling (owner, 2026-11-23: "don't let the question tab scroll to the settings"): on phones the
   page ends with the stage. Settings, This session (`.history`) and, in rooms, Players and Chat are `display: none` and
@@ -867,7 +882,7 @@ Owner asked (2026-11-22) for consistent locations on phones and a top bar that d
   `.s` instead of `.l`); the stage is 64px shorter so the room bar stays on screen. The room bar's Chat button opens the
   panel on Chat (`setChatOpen`); `.chat-badge` (there and on the Chat tab) and `.menu-badge` count messages from others
   while the chat is closed (`chatUnread`), and the menu button opens on Chat when there are some. A player (only Next)
-  gets the score beside Next.
+  gets the score beside Next; everyone else sees it there once the answer shows.
 - Listen-mode notes (voice off, no read-aloud, another voice than the host's) are one small line `#q-note` (`note()` in
   `js/game-view.js`), not the status line under the buzzer. A room player whose device can't play the voice follows the
   host's: the engine sends `spoken` {at} whenever `listenAt` moves (`on_spoken`, `following`), the ghost holds the space,
@@ -881,7 +896,7 @@ Owner, 2027-01-02: "move the help and stats page somewhere else (stats can be sh
 Five tabs: Practice, Read, Rooms, Questions, Saved; don't add Stats or Help back. The person button (`#account-btn`) opens `#stats`,
 signed in or not (`#account` when the server signed the device out); `#me-tabs` (Stats | Account, "Sign in" when signed out) sits above
 both pages, which keep their own routes. Help is the ? button (`#help-btn`); at ≤ 560px there's no room for it, so Help is a third tab in
-`#me-tabs`. In a room at ≤ 400px the theme button is what's hidden. Without accounts (offline copy) `initAccount` removes the Account tab.
+`#me-tabs`. The theme button went to Settings → Reading (2027-01-02). Without accounts (offline copy) `initAccount` removes the Account tab.
 `body[data-route]` is the open page.
 
 ## Desktop layout
@@ -891,23 +906,20 @@ Owner asked (2026-11-22) for a better desktop experience after the phone work:
   side padding lines it up with that column. Rooms stays `.narrow` (760px, centered).
 - The question box (`.qtext`) is at least 7 lines tall (`min(11.2em, 34vh)`, 85% of SB questions fit), so the
   buzzer is in the same place from one question to the next; longer questions still push it down.
-- Questions page filters: a 4-column grid at ≥ 821px (Search | Subject | Subcategory; Type | Set | Round | Sort;
-  Difficulty | Clear filters); `/` focuses the search box there.
-- Help page (owner, 2026-11-23: "more readable, more polished"): a hero with 4 quick-start cards, then `.help-part`
-  groups (Practice, Questions, Playing together, About; `data-label`) of short `h2` sections with lists, `.help-table`s,
-  the `.diff-scale` grid and `.tip` callouts; keep new help in that style (short paragraphs, no walls of text).
-  `helpContents` (`js/app.js`) builds the grouped "On this page" list (`#help-toc`, sticky, ≥ 961px) from each part's
-  `h2`s (plus the Changelog); buttons, not `#` links (the hash is the route), section in view marked; ≤ 960px it's a
-  "Jump to a section" `<select>` instead.
+- Questions page filters: two rows at ≥ 821px (Search | Subject | Subcategory; Type | Set | Round | Sort; Difficulty beside both), then the count with
+  Clear filters (shown only when something is on); `/` focuses the search box there.
+- Help page (2027-01-02, it was 19,000 px tall on a phone): one line on how to play, then a flat list of topics, each a closed
+  `<details class="help-item">` of a few lines; keep new help that short and put it in the topic it belongs to. Touch shortcuts show only
+  on touch screens, Keyboard not on phones. Code uses the IDs `help-keys`, `offline-status`, `help-source`, `reload-questions`, `changelog`.
 - Sliders (owner, 2026-11-23: heads too small to grab): `grabSlider(area, inputs)` in `js/util.js` makes the whole slider
   take the pointer (the inputs have `pointer-events: none`): click/tap moves the head there, drag anywhere moves it, two
   heads → the nearer one; on touch a drag starts only when it goes sideways (vertical swipes scroll). Used by Settings'
   reading/voice speed (`slider()` in `js/settings.js`, `.slider`, track filled to `--fill`) and the Difficulty range
   (`#db-diff`). `--thumb` on the area must equal the head's CSS width (it sets where values fall).
-- `?` on any page (not while typing) opens the Help page's key lists (`#help-keys`) in `#dialog`.
+- `?` on any page (not while typing) opens the Help page's key lists (`#help-keys`) in `#dialog`, only the ones for that page (`section[data-page]`).
 - Online-only help (Search Google, the chat key, Rooms, Report, Without internet, the badge, room read-aloud) sits between
-  `<!-- online -->` and `<!-- /online -->` comments; `offline/build.mjs` drops those and adds "This offline copy"
-  before `#help-source-title`. Mark new online-only help the same way.
+  `<!-- online -->` and `<!-- /online -->` comments; `offline/build.mjs` drops those and adds a "This offline copy" topic
+  before `#help-source-title`'s. Mark new online-only help the same way.
 
 ## Select-all and ordering questions on touch screens
 

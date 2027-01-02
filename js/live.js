@@ -19,12 +19,12 @@ export const points = (n, signed = false) => `${signed && n > 0 ? '+' : ''}${n}`
 // The line at the top, for host and players: the code, the invite link, and a way out.
 export function roomBar({ code, link, role, extra = [], chat = null, leave }) {
   const label = (long, short) => [el('span', { class: 'l' }, long), el('span', { class: 's' }, short)];
-  const copy = el('button', { class: 'btn small room-copy', type: 'button', title: 'Copy a link that opens this room' }, label('Copy invite link', 'Invite'));
+  const copy = el('button', { class: 'btn small room-copy', type: 'button', title: 'Copy a link that opens this room' }, label('Invite', 'Invite'));
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(link); copy.replaceChildren(...label('Link copied', 'Copied')); }
     catch { prompt('Copy this link:', link); }
   });
-  return [el('span', { class: 'muted room-label' }, 'Live room'), el('span', { class: 'room-code', title: 'Room code' }, code), copy,
+  return [el('span', { class: 'room-code', title: 'Room code' }, code), copy,
     role ? el('span', { class: 'muted room-role' }, role) : null, ...extra, el('span', { class: 'spacer' }), chat, leave].filter(Boolean);
 }
 
@@ -336,7 +336,7 @@ export class LivePlayer {
       el('span', {}, t.name), el('b', {}, points(t.score)))));
     const q = st.q;
     ui.stage.dataset.subject = q?.subject || '';
-    ui.q.replaceChildren(el('span', { class: 'subject-chip' }, q ? q.subject : st.done ? 'Finished' : 'Ready'),
+    ui.q.replaceChildren(el('span', { class: 'subject-chip' }, q ? q.subject : st.done ? 'Finished' : ''),
       el('span', { class: 'qkind' }, q ? `${q.label}, ${q.mc ? 'multiple choice' : 'short answer'}` : ''));
     const image = q?.image && IMAGE.test(q.image) ? q.image : '';
     if (image !== this.image) {
@@ -406,7 +406,7 @@ export class LivePlayer {
     if (sig === this.historySig) return;
     this.historySig = sig;
     const open = new Set([...this.ui.history.querySelectorAll('details[open]')].map(d => d.dataset.id));
-    this.ui.history.replaceChildren(...(list.length ? groupRows(list).map(g => el('li', { class: 'lv-row' }, g.map(r => historyRow(r, st.teams, name, open.has(r.id))))) : [el('li', { class: 'lv-none' }, 'Nothing yet.')]));
+    this.ui.history.replaceChildren(...(list.length ? groupRows(list).map(g => el('li', { class: 'lv-row' }, g.map(r => historyRow(r, st.teams, name, open.has(r.id))))) : []));
   }
 }
 
@@ -434,5 +434,5 @@ export function playerGroups(st, { me = null, onPicture = null, tools = null } =
   const groups = [...st.teams.filter(t => !t.solo).map(t => [t.name, st.players.filter(p => p.side === t.id)]),
     ['On their own', st.players.filter(p => st.teams.find(t => t.id === p.side)?.solo)], ['Picking a team', st.players.filter(p => p.side == null)]].filter(([, list]) => list.length);
   if (!groups.length) return [el('p', { class: 'lv-none' }, 'Nobody has joined yet.')];
-  return [el('p', { class: 'lv-legend' }, 'Correct / neg / incorrect, points'), ...groups.map(([name, list]) => el('div', { class: 'lv-group' }, el('h3', {}, name), el('ul', {}, list.map(row))))];
+  return groups.map(([name, list]) => el('div', { class: 'lv-group' }, el('h3', {}, name), el('ul', {}, list.map(row))));
 }

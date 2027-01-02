@@ -8,7 +8,7 @@ import { $, el, qs, store } from './util.js';
 import { tokenize, tokensHtml, richText, plainText } from './text.js';
 import { play, wakeSound } from './sound.js';
 import { Bookmarks } from './bookmarks.js';
-import { starButton, visualFigure, reportButton, shareButton, googleButton, packetAnswerHtml, pictureCreditLine } from './game-view.js';
+import { starButton, visualFigure, reportButton, shareButton, googleButton, moreActions, packetAnswerHtml, pictureCreditLine } from './game-view.js';
 import { SettingsPanel, loadReaderSettings, saveReaderSettings, textSize } from './settings.js';
 import { ReaderGame, pickSubject, pickSubcat, subcatsOf, pickedParts } from './reader-game.js';
 import { SUBJECT_SHORT, SUBCATEGORY_SHORT } from './questions.js';
@@ -386,10 +386,10 @@ export class Reader {
         el('option', { value: '' }, rounds.length ? `All ${plural(rounds.length, 'round')}` : 'All rounds'),
         rounds.map(([r, n]) => el('option', { value: r }, `${roundName(r)} (${n})${diff(b.ratings?.rounds.get(roundKey(g.pick.set, r)))}`)));
       round.value = g.pick.round;
-      parts.push(el('label', { class: 'field rd-set' }, 'Packet', set), el('label', { class: 'field' }, 'Round', round), this.subjectField());
+      parts.push(el('label', { class: 'field rd-set' }, el('span', { class: 'sr-only' }, 'Packet'), set), el('label', { class: 'field' }, el('span', { class: 'sr-only' }, 'Round'), round), this.subjectField());
       if (g.list.length && (g.cur || g.done)) goTo = this.goToList();
     } else {
-      parts.push(this.subjectField(), el('p', { class: 'rd-random' }, g.size ? `${qs(g.size)}. ` : 'No Qs. ',
+      parts.push(this.subjectField(), el('p', { class: 'rd-random' },
         el('button', { class: 'link-btn', type: 'button', onclick: () => this.openSettings() }, 'Filters')));
     }
     // phones: once reading, one line with where you are and a way back to the choices
@@ -407,7 +407,7 @@ export class Reader {
   }
   subjectField() {
     const text = this.subjectText();
-    return el('div', { class: 'field rd-subjects' }, el('span', { id: 'rd-subjects-l' }, 'Subjects'),
+    return el('div', { class: 'field rd-subjects' }, el('span', { id: 'rd-subjects-l', class: 'sr-only' }, 'Subjects'),
       el('button', { type: 'button', id: 'rd-subjects', title: text, 'aria-haspopup': 'dialog', 'aria-labelledby': 'rd-subjects-l rd-subjects', disabled: this.game.packet && !this.game.pick.set, onclick: () => this.subjects() }, el('span', {}, text)));
   }
   // Each subject with its number of questions in what's being read; a subject that's on lists its subcategories.
@@ -454,7 +454,7 @@ export class Reader {
     const sel = el('select', { onchange: e => { const q = this.bank().byId.get(e.target.value); if (q) { g.goTo(q); this.moved(true); } } },
       cur && !g.list.includes(cur) ? el('option', { value: cur.id, selected: true }, `${kindName(cur)} ${cur.num} · ${cur.subject}`) : null,
       groups.length > 1 ? groups.map(x => el('optgroup', { label: roundName(x.round) || 'Questions' }, opts(x.list))) : opts(groups[0].list));
-    return el('label', { class: 'field rd-goto' }, el('span', {}, 'Question'), sel);
+    return el('label', { class: 'field rd-goto' }, el('span', { class: 'sr-only' }, 'Question'), sel);
   }
 
   drawQuestion() {
@@ -463,9 +463,9 @@ export class Reader {
     text.style.setProperty('--size', textSize() / 100);
     this.stage.dataset.subject = q?.subject || '';
     this.stage.dataset.how = g.pick.how;
-    $('#rd-subject').textContent = q ? q.subject : g.done ? 'Finished' : 'Ready';
+    $('#rd-subject').textContent = q ? q.subject : g.done ? 'Finished' : '';
     $('#rd-kind').textContent = q ? `${g.label(g.cur)}, ${q.format === 'mc' ? 'multiple choice' : 'short answer'}` : '';
-    $('#rd-source').replaceChildren(...(q ? [...sourceNodes(q), ...(packetsLink(q.set) ? [' ', packetsLink(q.set)] : [])] : []));
+    $('#rd-source').replaceChildren(...(q ? [...sourceNodes(q), ...(packetsLink(q.set) ? [' ', packetsLink(q.set, true)] : [])] : []));
     const avg = q && this.bank().ratings;
     const badge = q && difficultyBadge(q.difficulty, { extra: avg ? [avg.rounds.get(roundKey(q.set, q.round)), avg.sets.get(q.set)].map((d, i) => (d != null ? `${i ? 'Set' : 'Round'}: ${formatDifficulty(d)}.` : '')).filter(Boolean).join(' ') : '' });
     $('#rd-diff').replaceChildren(...(badge ? [badge] : []));
@@ -493,7 +493,7 @@ export class Reader {
       ...[q.accept ? el('p', { html: `<b>Accept:</b> ${richText(q.accept)}` }) : null,
         q.reject ? el('p', { class: 'rd-reject', html: `<b>Do not accept:</b> ${richText(q.reject)}` }) : null,
         packetAnswerHtml(q) ? el('p', { html: packetAnswerHtml(q) }) : null, credit].filter(Boolean),
-      el('div', { class: 'reveal-actions' }, googleButton(q), shareButton(q), reportButton(q)));
+      el('div', { class: 'reveal-actions' }, moreActions(size => [googleButton(q, size), shareButton(q, size), reportButton(q, {}, size)])));
   }
 
   drawStar() {
@@ -512,7 +512,7 @@ export class Reader {
     const all = (cls = 'link-btn') => el('button', { class: cls, type: 'button', onclick: () => this.wholePacket() }, 'Read all');
     if (b.loading && !g.size) return p(`Loading ${b.loading}…`);
     if (g.cur) return p('Question not loaded.');
-    if (g.packet && !g.pick.set) return p('Pick a packet.');
+    if (g.packet && !g.pick.set) return p('');
     if (!g.size && g.packet && g.full) {
       const only = pickedParts(this.settings.filters).length && g.matching(g.pick).length;
       return el('div', {}, p(only ? `No ${this.subjectText()} in ${this.where()}` : 'Filtered out by your settings'), el('p', {}, all('btn')));
@@ -520,7 +520,7 @@ export class Reader {
     if (!g.size) return p('No questions match.');
     const left = g.full - g.list.length;
     return el('div', {},
-      p(`${g.packet ? this.where() : 'Random'}: ${qs(g.size)}${g.packet && pickedParts(this.settings.filters).length ? ` (${this.subjectText()})` : ''}`),
+      p(el('span', { class: 'keys-only' }, 'Press ', el('kbd', {}, this.live ? 'Enter' : 'N'), ' to start.'), el('span', { class: 'touch-only' }, 'Tap ', el('b', {}, 'Start'), '.')),
       g.packet && left > 0 ? p(`${left.toLocaleString()} filtered out. `, all()) : null);
   }
   // The round after this one that has questions to read.
@@ -555,7 +555,7 @@ export class Reader {
     const live = !!this.live;
     const second = earned ? btn('Skip bonus', 'S', () => this.next('skip')) : could ? btn('Boss-up', live ? 'B' : 'U', () => this.next('bonus'), { title: `Read its bonus to everyone, for ${this.settings.tossupPts} points` }) : null;
     $('#rd-controls').replaceChildren(...[
-      btn('Back', '←', () => this.back(), { disabled: !g.canBack }),
+      g.cur ? btn('Back', '←', () => this.back(), { disabled: !g.canBack }) : null,
       btn(!g.cur ? 'Start' : earned ? 'Bonus' : 'Next', live ? (earned ? 'B' : 'Enter') : 'N', () => this.next(), { class: 'btn primary', disabled: g.done || !g.size }),
       second,
       el('button', { class: 'btn rd-hide', type: 'button', html: EYE, title: 'Hide the menu and settings (H)', 'aria-label': 'Hide the menu and settings', 'aria-pressed': String(this.focused), onclick: () => this.focus(!this.focused) })].filter(Boolean));
@@ -573,7 +573,7 @@ export class Reader {
       const w = g.winner(g.byKey.get(e.of));
       status.textContent = w != null ? `Bonus for ${g.sides.find(x => x.id === w).name}` : '';
     }
-    const kinds = this.live && !(e && this.byHand) ? [] : e?.kind === 'bonus' ? ['right', 'wrong'] : ['right', 'neg', 'wrong'];
+    const kinds = !e || (this.live && !this.byHand) ? [] : e?.kind === 'bonus' ? ['right', 'wrong'] : ['right', 'neg', 'wrong'];
     const words = this.live ? { right: 'Correct', neg: 'Neg', wrong: 'Incorrect' } : { right: 'Right', neg: 'Neg', wrong: 'Wrong' };
     box.dataset.n = g.sides.length;
     box.replaceChildren(...g.sides.map((side, i) => {

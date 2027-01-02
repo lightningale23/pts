@@ -46,6 +46,7 @@ export class GameView {
     this.revealActions = $('#reveal-actions');
     this.btnNext = $('#btn-next');
     this.btnSkip = $('#btn-skip');
+    this.controls = this.btnNext.closest('.controls');
     // Hidden in the page until this code shows it (clear()), so a page newer than a cached script
     // never shows a Give up button that does nothing; made here if the page is the older one.
     this.btnGiveUp = $('#btn-giveup') || this.btnSkip.insertAdjacentElement('beforebegin',
@@ -98,14 +99,14 @@ export class GameView {
     this.phase = 'idle';
     this.stage.dataset.subject = '';
     $('#q-subject').classList.remove('pending');
-    $('#q-subject').textContent = this.mode === 'room' ? 'Room' : 'Ready';
+    $('#q-subject').textContent = '';
     $('#q-kind').textContent = '';
     $('#q-source').textContent = '';
     $('#q-diff').hidden = true;
     this.note('');
     const msg = this.mode === 'room' && !this.isHost
-      ? 'Waiting for the next question. Anyone can <span class="keys-only">press <kbd>N</kbd></span><span class="touch-only">tap <b>Next</b></span> to move on once a question is finished.'
-      : '<span class="keys-only">Press <kbd>N</kbd> or </span><span class="touch-only">Tap </span><b>Start</b> to read the first question.';
+      ? 'Waiting for the next question.'
+      : '<span class="keys-only">Press <kbd>N</kbd> to start.</span><span class="touch-only">Tap <b>Start</b>.</span>';
     this.qtext.innerHTML = `<p class="empty-state">${msg}</p>`;
     this.ghost.replaceChildren();
     this.revealBox.hidden = true;
@@ -116,6 +117,7 @@ export class GameView {
     this.setAnswer(false);
     this.status.textContent = '';
     this.btnNext.innerHTML = 'Start <kbd>N</kbd>';
+    this.controls.dataset.now = 'idle';
     this.btnNext.disabled = false;
     this.btnSkip.disabled = true;
     this.btnGiveUp.disabled = true;
@@ -196,7 +198,7 @@ export class GameView {
     this.stage.dataset.subject = '';
     this.prepareHeader();
     if (!d.announce) this.showHeader('all');
-    $('#q-source').replaceChildren(...sourceNodes(m), ...(packetsLink(m.set) ? [' ', packetsLink(m.set)] : []));
+    $('#q-source').replaceChildren(...sourceNodes(m), ...(packetsLink(m.set) ? [' ', packetsLink(m.set, true)] : []));
     $('#q-diff').hidden = true;   // shown once the question has been read (on_reveal)
     $('#q-source').classList.add('later');   // so is where it's from (in place but invisible, so nothing moves)
     this.qtext.replaceChildren();
@@ -225,6 +227,7 @@ export class GameView {
       this.setAnswer(false, 'Press space to buzz');
     }
     this.btnNext.innerHTML = 'Next <kbd>N</kbd>';
+    this.controls.dataset.now = 'playing';
     this.btnNext.disabled = true;
     this.btnSkip.disabled = false;
     this.btnGiveUp.disabled = false;
@@ -545,7 +548,7 @@ export class GameView {
     }
     this.setAnswer(false);
     this.ringStop();
-    this.btnNext.innerHTML = `${d.hasBonus ? 'Bonus' : 'Next'} <kbd>N</kbd>`;
+    this.afterReveal(d);
     this.btnNext.disabled = false;
     this.btnSkip.disabled = false;
     this.btnGiveUp.disabled = true;
@@ -616,7 +619,13 @@ export class GameView {
   }
 
   on_pending(d) {
-    if (this.phase === 'revealed') this.btnNext.innerHTML = `${d.hasBonus ? 'Bonus' : 'Next'} <kbd>N</kbd>`;
+    if (this.phase === 'revealed') this.afterReveal(d);
+  }
+
+  // Once the answer shows, only buttons that still do something stay (css: .controls[data-now]): Next, or Bonus and Skip.
+  afterReveal(d) {
+    this.btnNext.innerHTML = `${d.hasBonus ? 'Bonus' : 'Next'} <kbd>N</kbd>`;
+    this.controls.dataset.now = d.hasBonus ? 'bonus' : 'shown';
   }
 
   on_paused() {
@@ -689,8 +698,9 @@ export class GameView {
     stopSpeaking();
     this.phase = 'empty';
     this.ghost.replaceChildren();
-    this.qtext.innerHTML = '<p class="empty-state">No questions match these settings. Pick more subjects, or drop some of the filters listed at the bottom of the settings.</p>';
+    this.qtext.innerHTML = '<p class="empty-state">No questions match. Drop a filter in the settings.</p>';
     this.btnNext.innerHTML = 'Try again <kbd>N</kbd>';
+    this.controls.dataset.now = 'idle';
     this.btnNext.disabled = false;
     this.btnSkip.disabled = true;
     this.btnGiveUp.disabled = true;
@@ -833,13 +843,10 @@ export class GameView {
         }, j.correct ? `Rule ${j.name} wrong` : `Accept ${j.name}'s answer`));
       }
     });
-    if (this.q) {
-      buttons.push(googleButton(this.q));
-    }
-    if (this.q?.id) {
-      const mine = this.myResult();
-      buttons.push(shareButton(this.q));
-      buttons.push(reportButton(this.q, { given: mine.given, ruled: mine.given ? (mine.result === 'correct' ? 'right' : 'wrong') : '' }));
+    const q = this.q, mine = q?.id ? this.myResult() : null;
+    if (q) {
+      buttons.push(...moreActions(size => [googleButton(q, size), ...(q.id ? [shareButton(q, size),
+        reportButton(q, { given: mine.given, ruled: mine.given ? (mine.result === 'correct' ? 'right' : 'wrong') : '' }, size)] : [])]));
     }
     this.revealActions.replaceChildren(...buttons);
   }
@@ -937,6 +944,42 @@ function pictureCreditHtml(q) {
 export function pictureCreditLine(q) {
   const html = pictureCreditHtml(q);
   return html ? el('p', { class: 'pic-credit-line', html }) : null;
+}
+
+// Buttons a question has room for only on big screens: there they're small ones in a row, on phones they're in a ⋯ menu
+// (css: .more-row, .more-wrap). make(size) → the buttons; menu(): what only the menu has.
+export function moreActions(make, menu = () => []) {
+  return [el('span', { class: 'more-row' }, make('tiny')), moreButton(() => [...make('small'), ...menu()])];
+}
+let openMenu = null;   // { menu, btn }
+function closeMenu() {
+  if (!openMenu) return;
+  openMenu.menu.remove();
+  openMenu.btn.setAttribute('aria-expanded', 'false');
+  openMenu = null;
+}
+export function moreButton(items) {
+  const btn = el('button', { class: 'more-btn', type: 'button', title: 'More', 'aria-label': 'More', 'aria-expanded': 'false' }, '⋯');
+  btn.addEventListener('click', () => {
+    const wasOpen = openMenu?.btn === btn;
+    closeMenu();
+    if (wasOpen) return;
+    const menu = el('div', { class: 'card-menu', role: 'group', 'aria-label': 'More' }, items());
+    // Anything but Share (it says "Link copied") closes it. Capture: these buttons stop their clicks from going further.
+    menu.addEventListener('click', e => { if (e.target.closest('a, button:not(.share-btn)')) setTimeout(closeMenu); }, true);
+    btn.after(menu);
+    btn.setAttribute('aria-expanded', 'true');
+    openMenu = { menu, btn };
+    // No room under it (the buttons and the tab bar are down there): open upward.
+    const dock = btn.closest('.stage')?.querySelector('.dock');
+    const floor = dock && getComputedStyle(dock).position === 'sticky' ? dock.getBoundingClientRect().top : innerHeight - ($('.tabs')?.offsetHeight || 0);
+    menu.classList.toggle('up', menu.getBoundingClientRect().bottom > floor - 8);
+  });
+  return el('span', { class: 'more-wrap' }, btn);
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', e => { if (openMenu && !e.target.closest('.card-menu, .more-btn')) closeMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openMenu) { openMenu.btn.focus(); closeMenu(); } });
 }
 
 // A visual bonus's picture in a list (history, question bank, saved page): click for a bigger view.

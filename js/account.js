@@ -177,7 +177,7 @@ function signedOutView() {
   const google = why => (googleId ? [googleButton(why, 'signin'), el('div', { class: 'or' }, 'or')] : []);
   const st = sync.state;
   const again = st && !st.token ? el('p', { class: 'account-note' }, `This device was signed out of ${st.me.username || st.me.google}. Sign in again to keep syncing; nothing here was lost.`) : null;
-  const intro = el('p', { class: 'lede' }, 'Sign in on your phone, laptop or any other device to get the same stats, saved questions and settings on all of them. You don\'t need an account to practice.');
+  const intro = el('p', { class: 'lede' }, 'The same stats, saved Qs and settings on all your devices.');
 
   if (ui.mode === 'merge') {
     return [el('h1', {}, 'One more thing'), el('div', { class: 'account-card' },
@@ -229,7 +229,7 @@ function signedOutView() {
         el('button', { class: 'btn primary', type: 'submit' }, 'Change password and sign in')),
       el('p', { class: 'account-switch' }, link('Back to sign in', () => go('signin'))))];
   }
-  return [el('h1', {}, 'Sign in'), again || intro, el('div', { class: 'account-card' },
+  return [el('h1', { class: 'sr-only' }, 'Sign in'), again || intro, el('div', { class: 'account-card' },
     ui.note ? el('p', { class: 'account-note' }, ui.note) : null,
     ...google('Sign in with Google'),
     form(f => work(async () => enter(await ask('signin', { username: f.username, password: f.password }))),
@@ -243,7 +243,7 @@ function statusText() {
   const st = sync.state, n = sync.pending;
   if (sync.status === 'syncing') return 'Syncing…';
   if (sync.status === 'offline' || navigator.onLine === false) return n ? `Offline: ${plural(n, 'change')} will sync when you're back online.` : "Can't reach the account server right now. Trying again soon.";
-  return st?.at ? `Everything is synced (${timeAgo(st.at)}).` : 'Syncing…';
+  return st?.at ? `Synced ${timeAgo(st.at)}.` : 'Syncing…';
 }
 
 const copyButton = text => {
@@ -282,7 +282,7 @@ function profileCard(me, setMe) {
         el('button', { class: 'btn', type: 'button', onclick: pick }, me.pic ? 'Change picture' : 'Add a picture'),
         me.pic ? el('button', { class: 'btn', type: 'button', onclick: () => work(() => save({ remove: true })) }, 'Remove picture') : null),
       el('p', { class: 'small-note profile-status', role: 'status' }, ui.saving || ''),
-      el('p', { class: 'small-note' }, 'A photo or a GIF. Players in your rooms see it, so pick one you\'re fine with strangers seeing.'),
+      el('p', { class: 'small-note' }, 'A photo or GIF. Everyone in your rooms sees it.'),
       file));
 }
 
@@ -325,25 +325,21 @@ function signedInView() {
 
   return [
     el('div', { class: 'account-top' }, el('h1', {}, me.username || me.google || 'Your account'),
-      el('p', { class: 'account-status', role: 'status' }, statusText())),
+      el('p', { class: 'account-sync' }, el('span', { class: 'account-status', role: 'status' }, statusText()), ' ', link('Sync now', () => work(() => sync.run())))),
     ui.code ? codeCard() : null,
     ui.note ? el('p', { class: 'account-note' }, ui.note) : null,
     !ui.confirm ? errorLine() : null,
     profileCard(me, setMe),
-    el('div', { class: 'account-card' },
-      el('h2', {}, 'What syncs'),
-      el('p', {}, 'Your stats, saved questions, question reports, practice and room settings, name, picture, theme and SB/OSB choice. Changes show up on your other devices within a few seconds. The read-aloud voice stays separate on each device, since devices have different voices.'),
-      el('div', { class: 'actions' },
-        el('button', { class: 'btn', type: 'button', onclick: () => work(() => sync.run()) }, 'Sync now'),
-        el('button', { class: 'btn', type: 'button', onclick: () => signOut(false) }, 'Sign out'),
-        el('button', { class: 'btn', type: 'button', onclick: () => signOut(true), title: 'For a shared computer: also removes your stats, saved questions and settings from this device. They stay in your account.' }, 'Sign out and clear this device'))),
     reportsCard(),
     el('div', { class: 'account-card' },
       el('h2', {}, 'Devices'),
       el('ul', { class: 'device-list' }, me.devices.map(d => el('li', {},
         el('span', {}, el('b', {}, d.device), d.here ? ' (this one)' : '', el('small', {}, d.here ? 'Signed in now' : `Last used ${timeAgo(d.seen)}`)),
         d.here ? null : el('button', { class: 'btn small', type: 'button', onclick: () => work(async () => setMe(await askMine('signout', { device: d.id }))) }, 'Sign out')))),
-      me.devices.length > 2 ? el('button', { class: 'btn small', type: 'button', onclick: () => work(async () => setMe(await askMine('signout', { others: true }))) }, 'Sign out all the others') : null),
+      me.devices.length > 2 ? el('button', { class: 'btn small', type: 'button', onclick: () => work(async () => setMe(await askMine('signout', { others: true }))) }, 'Sign out all the others') : null,
+      el('div', { class: 'actions' },
+        el('button', { class: 'btn', type: 'button', onclick: () => signOut(false) }, 'Sign out'),
+        el('button', { class: 'btn', type: 'button', onclick: () => signOut(true), title: 'For a shared computer: also removes your stats, saved questions and settings from this device. They stay in your account.' }, 'Sign out and clear this device'))),
     el('div', { class: 'account-card' },
       el('h2', {}, 'Signing in'),
       me.google ? el('p', {}, 'Google: ', el('b', {}, me.google))

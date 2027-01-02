@@ -51,7 +51,20 @@ function gestureCheck(what = 'Double tap the question for the next one, swipe le
   return el('div', { class: 'row' },
     el('label', { class: 'check', title: what },
       el('input', { type: 'checkbox', checked: gesturesOn(), onchange: e => setGesturesOn(e.target.checked) }),
-      el('span', {}, 'Touch shortcuts (double tap, swipes)')));
+      el('span', {}, 'Touch shortcuts')));
+}
+
+// Light or dark: a setting of the person, not of the game. Automatic follows the device.
+const THEME_KEY = 'lockout.theme';
+export function useTheme() {
+  const saved = store.get(THEME_KEY, null), root = document.documentElement;
+  if (saved) root.dataset.theme = saved; else delete root.dataset.theme;
+  for (const i of document.querySelectorAll('.theme-pick input')) i.checked = i.value === (saved || '');
+}
+function themeRow() {
+  const pick = segmented('Theme', [['', 'Auto', 'Same as this device'], ['light', 'Light'], ['dark', 'Dark']], store.get(THEME_KEY, null) || '', v => { store.set(THEME_KEY, v || null); useTheme(); });
+  pick.classList.add('theme-pick');
+  return el('div', { class: 'row theme-row' }, el('span', {}, 'Theme'), pick);
 }
 
 export function compDefaults(comp = COMP) {
@@ -131,9 +144,9 @@ const STAGE_HELP = {
 const TYPE_MODES = [
   ['mixed', 'Mixed', 'Toss-ups and bonuses shuffled together; buzz on every one.'],
   ['tb', 'Toss-ups, then bonuses', 'Like a real round: get a toss-up right to earn its bonus.'],
-  ['tossup', 'Toss-ups only', 'Just toss-ups.'],
-  ['bonus', 'Bonuses only', 'Just bonuses.'],
-  ['visual', 'Visual bonuses only', 'Just the bonuses that come with a picture.'],
+  ['tossup', 'Toss-ups', 'Just toss-ups.'],
+  ['bonus', 'Bonuses', 'Just bonuses.'],
+  ['visual', 'Visual bonuses', 'Just the bonuses that come with a picture.'],
 ];
 
 // The same, for someone reading to others.
@@ -144,7 +157,7 @@ const READER_TYPES = {
   bonus: 'Bonuses anyone can answer, for toss-up points.',
   visual: 'Bonuses with a picture, as boss-ups.',
 };
-const READER_TYPE_NAMES = { bonus: 'Boss-ups only' };
+const READER_TYPE_NAMES = { bonus: 'Boss-ups' };
 
 // The panel's tabs. Settings → Reading / Questions / Packets / Scoring.
 const TABS = [
@@ -284,34 +297,33 @@ export class SettingsPanel {
         oninput: e => { s.wpm = +e.target.value; wpmVal.textContent = `${s.wpm} wpm`; },
         onchange: () => change('speed'),
       })),
-      el('div', { class: 'scale', 'aria-hidden': 'true' }, el('span', {}, 'slower'), el('span', {}, 'faster')),
-      check('Show the whole question at once', () => s.instant, v => {
+      check('Whole question at once', () => s.instant, v => {
         s.instant = v; wpmVal.textContent = v ? 'instant' : `${s.wpm} wpm`;
         this.root.querySelector('#set-wpm').disabled = v;
       }, 'speed'));
     const aloud = el('div', { class: 'sub', hidden: !s.readAloud || !ttsSupported },
       hint(this.roomMode
-        ? 'Everyone in the room hears this voice at this speed. The text shows after the answer.'
-        : 'You hear the question; the text shows after the answer.'),
+        ? 'Everyone hears this voice. The text shows after the answer.'
+        : 'The text shows after the answer.'),
       el('p', { class: 'field-title' }, el('label', { for: 'set-voice' }, 'Voice')),
       voicePicker(s.voiceURI, v => { s.voiceURI = v; change('personal'); }),
       rateSlider(s.voiceRate, v => { s.voiceRate = v; change('personal'); }));
     const sizeVal = el('span', { class: 'val' }, `${textSize()}%`);
     const reading = this.reader ? el('div', {},
-      group('What you see',
+      group(null,
         el('p', { class: 'field-title' }, el('label', { for: `${P}-size` }, 'Text size'), sizeVal),
         slider(el('input', {
           id: `${P}-size`, type: 'range', min: TEXT_MIN, max: TEXT_MAX, step: 10, value: textSize(),
           oninput: e => { setTextSize(+e.target.value); sizeVal.textContent = `${textSize()}%`; this.onChange(s, 'view'); },
         })),
-        check('Show the answer with the question', () => s.showAnswer !== false, v => { s.showAnswer = v; }, 'view',
-          'Off: the answer stays hidden until you press Show answer, so you can play along.')),
-      group(null,
+        check('Show the answer', () => s.showAnswer !== false, v => { s.showAnswer = v; }, 'view',
+          'Off: the answer stays hidden until you press Show answer, so you can play along.'),
         this.liveRoom ? null : check('Keep score', () => s.keepScore !== false, v => { s.keepScore = v; }, 'view',
           'Buttons for who got it, and the score. Off: just the questions, and every toss-up is followed by its bonus.'),
         check('Sound when time is up', () => s.sound, v => { s.sound = v; }, 'view'),
-        gestureCheck('Double tap the question or swipe left for the next one, swipe right to go back.'))) : el('div', {},
-      group('How questions are read',
+        gestureCheck('Double tap the question or swipe left for the next one, swipe right to go back.'),
+        themeRow())) : el('div', {},
+      group(null,
         ttsSupported
           ? segmented('How questions are read', [['screen', 'On screen'], ['aloud', 'Read aloud']], s.readAloud ? 'aloud' : 'screen', v => {
               s.readAloud = v === 'aloud';
@@ -322,15 +334,13 @@ export class SettingsPanel {
           : hint("This browser can't read aloud. Try Chrome, Edge or Safari."),
         onScreen, aloud),
       group(null,
-        check('Read the subject and type first', () => s.announce !== false, v => { s.announce = v; }, 'speed',
+        check('Subject and type first', () => s.announce !== false, v => { s.announce = v; }, 'speed',
           'Starts each question with its lead-in, like "Physics, Toss-up, Short answer".'),
         check('Sound effects', () => s.sound, v => { s.sound = v; }, 'personal'),
-        gestureCheck()));
+        gestureCheck(),
+        themeRow()));
 
     // ── Questions: which questions ────────────────────────────────────────
-    const typeHint = hint('');
-    const drawTypeHint = () => { typeHint.textContent = (this.reader ? READER_TYPES[s.typeMode] : TYPE_MODES.find(([v]) => v === s.typeMode)?.[2]) || ''; };
-    drawTypeHint();
     const typeLocked = this.roomMode && s.teams;
     // chips of which one is on (radio inputs, so arrow keys move between them)
     const radioChips = (label, name, options, current, onPick, disabled) => el('div', { class: 'chips', role: 'radiogroup', 'aria-label': label },
@@ -338,8 +348,8 @@ export class SettingsPanel {
         el('input', { type: 'radio', name, value: v, checked: current === v, disabled, onchange: () => onPick(v) }),
         text)));
     const typeChips = radioChips('Question types', `${P}-type`,
-      TYPE_MODES.filter(([v]) => v !== 'visual' || facets.visuals || s.typeMode === 'visual').map(([v, text]) => [v, (this.reader && READER_TYPE_NAMES[v]) || text]), s.typeMode,
-      v => { s.typeMode = v; drawTypeHint(); change(); }, typeLocked);
+      TYPE_MODES.filter(([v]) => v !== 'visual' || facets.visuals || s.typeMode === 'visual').map(([v, text, title]) => [v, (this.reader && READER_TYPE_NAMES[v]) || text, this.reader ? READER_TYPES[v] : title]), s.typeMode,
+      v => { s.typeMode = v; change(); }, typeLocked);
 
     // Subcategories (Genetics, Optics...): grouped by subject. With subjects ticked, only
     // those subjects' groups show (plus any subject that already has subcategories picked).
@@ -372,9 +382,8 @@ export class SettingsPanel {
     const subcats = facets.subcats?.length ? el('details', { class: 'more', open: f.subcats.length > 0 },
       el('summary', {}, subcatTitle),
       el('div', { class: 'more-body' },
-        hint('Pick parts of a subject to practice only those. Other subjects you pick stay whole.'),
         subcatGroups,
-        el('button', { class: 'link-btn', type: 'button', onclick: () => { f.subcats = []; drawSubcats(); change(); } }, 'Clear subcategories'))) : null;
+        el('button', { class: 'link-btn', type: 'button', onclick: () => { f.subcats = []; drawSubcats(); change(); } }, 'Clear'))) : null;
 
     // Turning the DOE rounds or practice banks off also drops them from the picked packets and rounds.
     const setExtra = (key, v) => {
@@ -385,33 +394,33 @@ export class SettingsPanel {
       group('Subjects',
         pickChips({
           label: 'Subjects',
-          items: facets.subjects.map(([name, n]) => ({ key: name, text: SUBJECT_SHORT[name] || name, n, subject: name, title: name })),
+          items: facets.subjects.map(([name, n]) => ({ key: name, text: SUBJECT_SHORT[name] || name, subject: name, title: `${name}: ${n.toLocaleString()} questions` })),
           get: () => f.subjects, set: v => { f.subjects = v; }, after: drawSubcats,
         }),
         subcats),
-      group('Type', typeChips, typeHint,
-        typeLocked ? hint('Team games always use mixed mode.') : null),
-      group('Format',
+      group('Type', typeChips,
+        typeLocked ? hint('Team games are always mixed.') : null),
+      el('div', { class: 'group-pair' }, group('Format',
         pickChips({ label: 'Format', items: [{ key: 'sa', text: 'SA', title: 'Short answer' }, { key: 'mc', text: 'MC', title: 'Multiple choice' }],
           get: () => f.formats, set: v => { f.formats = v; } })),
       facets.levels.length > 1 ? group('Level',
-        radioChips('Level', `${P}-level`, [['', 'All'], ['HS', 'HS', 'High school'], ['MS', 'MS', 'Middle school']], f.level || '', v => { f.level = v; change(); })) : null,
+        radioChips('Level', `${P}-level`, [['', 'All'], ['HS', 'HS', 'High school'], ['MS', 'MS', 'Middle school']], f.level || '', v => { f.level = v; change(); })) : null),
       group(null,
-        facets.visuals ? check(`Visual bonuses (${facets.visuals.toLocaleString()}, with a picture)`, () => f.visuals !== false, v => { f.visuals = v; }, 'filters',
+        facets.visuals ? check('Visual bonuses', () => f.visuals !== false, v => { f.visuals = v; }, 'filters',
           'Bonuses that come with a picture (a diagram, graph, photo...), shown while the question is read, like the handout in a real round.') : null,
-        facets.offers?.doe ? check(`DOE Qs${facets.doe ? ` (${facets.doe.toLocaleString()})` : ''}`, () => f.doe === true, v => setExtra('doe', v), 'filters',
+        facets.offers?.doe ? check('DOE Qs', () => f.doe === true, v => setExtra('doe', v), 'filters',
           'Department of Energy questions: official sample sets and old regional rounds. Off: they are only on the Questions page.') : null,
-        facets.offers?.practice ? check(`Practice banks${facets.practice ? ` (${facets.practice.toLocaleString()})` : ''}`, () => f.practice === true, v => setExtra('practice', v), 'filters',
+        facets.offers?.practice ? check('Practice banks', () => f.practice === true, v => setExtra('practice', v), 'filters',
           'Big collections of practice questions, not from tournaments. Off: they are only on the Questions page.') : null,
-        this.roomMode || this.reader ? null : check('Only Qs I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
-        this.roomMode ? null : check(this.reader ? "Skip Qs I've already read or heard" : "Skip Qs I've already heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
-        this.roomMode ? null : check('Only my saved Qs', () => f.savedOnly, v => { f.savedOnly = v; if (v) f.missedOnly = false; })));
+        this.roomMode || this.reader ? null : check('Only ones I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
+        this.roomMode ? null : check("Skip ones I've heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
+        this.roomMode ? null : check('Only my saved ones', () => f.savedOnly, v => { f.savedOnly = v; if (v) f.missedOnly = false; })));
 
     // ── Packets: which sets and rounds, and in what order ────────────────
     const stageLabel = new Map((facets.stages || []).map(([key, label]) => [key, label]));
     const stageChips = facets.stages?.length > 1 ? pickChips({
       label: 'Stages',
-      items: facets.stages.map(([key, label, n]) => ({ key, text: label, n, title: STAGE_HELP[key] })),
+      items: facets.stages.map(([key, label, n]) => ({ key, text: label, title: `${STAGE_HELP[key] || label}: ${n.toLocaleString()} questions` })),
       get: () => f.stages, set: v => { f.stages = v; },
     }) : null;
 
@@ -469,10 +478,9 @@ export class SettingsPanel {
     const rounds = facets.rounds?.size ? el('details', { class: 'more', open: f.rounds.length > 0 },
       el('summary', {}, roundTitle),
       el('div', { class: 'more-body' },
-        hint('Pick rounds to read just those rounds of a packet. Packets ticked under "Only these" still play whole.'),
         el('input', { ...NO_AUTOCORRECT, class: 'set-search', type: 'search', placeholder: 'Find a packet', 'aria-label': 'Find a packet for rounds', oninput: e => { roundNeedle = e.target.value; drawRounds(); } }),
         roundGroups,
-        el('button', { class: 'link-btn', type: 'button', onclick: () => { f.rounds = []; drawRounds(); change(); } }, 'Clear rounds'))) : null;
+        el('button', { class: 'link-btn', type: 'button', onclick: () => { f.rounds = []; drawRounds(); change(); } }, 'Clear'))) : null;
 
     // Packets: all of them, only the ticked ones, or all but the ticked ones (packetMode in questions.js).
     // 'only' ticks are f.sets and 'except' ticks f.notSets, kept apart so switching back keeps them.
@@ -499,8 +507,8 @@ export class SettingsPanel {
     const drawTickNote = () => {
       const mode = packetMode(f), n = tickList().length;
       tickNote.textContent = mode === 'except'
-        ? (n ? `Leaving out ${plural(n, 'packet')}. Tick the ones to leave out.` : 'Tick the packets to leave out.')
-        : (n ? `Reading ${plural(n, 'packet')}. Tick the ones to read.` : 'Tick the packets to read (none ticked = all).');
+        ? (n ? `Leaving out ${plural(n, 'packet')}` : 'Tick the ones to leave out')
+        : (n ? `Reading ${plural(n, 'packet')}` : 'Tick the ones to read');
     };
     const setsBody = el('div', { class: 'sub' }, tickNote,
       el('input', { ...NO_AUTOCORRECT, class: 'set-search', type: 'search', placeholder: 'Find a packet', 'aria-label': 'Find a packet', oninput: e => { setNeedle = e.target.value; drawSets(); } }),
@@ -535,27 +543,25 @@ export class SettingsPanel {
     const ruleKeys = this.reader ? [...RULE_KEYS.filter(k => !['autoNext', 'answerTime', 'visualAnswerTime'].includes(k)), ...(this.liveRoom ? ['liveAnswer', 'autoClock'] : [])] : RULE_KEYS;
     const rulesNote = el('div', { class: 'rules-note' });
     const drawRulesNote = () => rulesNote.replaceChildren(ruleKeys.some(k => s[k] !== D[k])
-      ? el('button', { class: 'link-btn', type: 'button', onclick: () => { for (const k of ruleKeys) s[k] = D[k]; redraw('rules'); } }, 'Back to the standard rules')
-      : hint('These are the standard rules.'));
+      ? el('button', { class: 'link-btn', type: 'button', onclick: () => { for (const k of ruleKeys) s[k] = D[k]; redraw('rules'); } }, 'Back to the standard rules') : '');
     const scoring = el('div', {},
       group('Time',
-        num('buzzWindow', 'To buzz after a toss-up', 1, 60, 's'),
-        this.reader ? null : num('answerTime', 'To answer after buzzing', 2, 60, 's'),
-        this.liveRoom ? num('liveAnswer', 'To answer after buzzing', 1, 60, 's') : null,
-        num('bonusTime', 'For a bonus', 3, 120, 's', 'In mixed mode, how long players have to buzz after a bonus is read. In other modes, how long the bonus winner has to answer.'),
-        facets.visuals ? num('visualTime', 'For a visual bonus', 3, 120, 's', 'The same, for a bonus that comes with a picture.') : null,
-        facets.visuals && !this.reader ? num('visualAnswerTime', 'To answer after buzzing on a visual bonus', 2, 120, 's', 'In mixed mode, how long you have to answer once you buzz on a bonus that comes with a picture.') : null,
-        this.reader ? null : num('autoNext', 'Next Q after', 0, 30, 's', 'Goes on to the next question by itself this many seconds after the answer. 0 = wait for Next.'),
-        this.liveRoom ? check('Start the time to answer when someone buzzes', () => s.autoClock === true, v => { s.autoClock = v; drawRulesNote(); }, 'rules',
-          'Off: you start it yourself, for example after saying who buzzed.') : null,
-        this.reader ? null : hint('0 for “Next Q after” waits for you to press Next.')),
+        num('buzzWindow', 'To buzz', 1, 60, 's'),
+        this.reader ? null : num('answerTime', 'To answer', 2, 60, 's'),
+        this.liveRoom ? num('liveAnswer', 'To answer', 1, 60, 's') : null,
+        num('bonusTime', 'Bonus', 3, 120, 's', 'In mixed mode, how long players have to buzz after a bonus is read. In other modes, how long the bonus winner has to answer.'),
+        facets.visuals ? num('visualTime', 'Visual bonus', 3, 120, 's', 'The same, for a bonus that comes with a picture.') : null,
+        facets.visuals && !this.reader ? num('visualAnswerTime', 'To answer a visual bonus', 2, 120, 's', 'In mixed mode, how long you have to answer once you buzz on a bonus that comes with a picture.') : null,
+        this.reader ? null : num('autoNext', 'Next Q by itself (0 = off)', 0, 30, 's', 'Goes on to the next question by itself this many seconds after the answer. 0 = wait for Next.'),
+        this.liveRoom ? check('A buzz starts the time to answer', () => s.autoClock === true, v => { s.autoClock = v; drawRulesNote(); }, 'rules',
+          'Off: you start it yourself, for example after saying who buzzed.') : null),
       group('Points',
         num('tossupPts', 'Toss-up', 0, 50, 'pts'),
         num('bonusPts', 'Bonus', 0, 50, 'pts'),
-        num('interruptPenalty', 'Neg (wrong interrupt)', 0, 50, 'pts'),
-        this.reader ? check('A neg gives its points to the other team', () => s.negToOther === true, v => { s.negToOther = v; }, 'rules',
+        num('interruptPenalty', 'Neg', 0, 50, 'pts', 'A wrong answer before the question was finished'),
+        this.reader ? check('Negs go to the other team', () => s.negToOther === true, v => { s.negToOther = v; }, 'rules',
           'The official rule. Off: a neg takes points off the team that buzzed. Only with exactly two teams.') : null),
-      this.roomMode ? group('Teams', check('Teams (A vs B)', () => s.teams, v => { s.teams = v; if (v) s.typeMode = 'mixed'; }, 'teams')) : null,
+      this.roomMode ? group(null, check('Teams (A vs B)', () => s.teams, v => { s.teams = v; if (v) s.typeMode = 'mixed'; }, 'teams')) : null,
       rulesNote);
 
     // ── Tabs ──────────────────────────────────────────────────────────────
@@ -634,7 +640,7 @@ export class SettingsPanel {
       this.readOnly ? hint('The host controls the room settings.') : null,
       tablist, ...Object.values(panels));
 
-    this.root.replaceChildren(el('h2', {}, this.roomMode || this.liveRoom ? 'Room settings' : this.reader ? 'Reading settings' : 'Settings'), fieldset, foot);
+    this.root.replaceChildren(el('h2', { class: 'sr-only' }, this.roomMode || this.liveRoom ? 'Room settings' : this.reader ? 'Reading settings' : 'Settings'), fieldset, foot);
     this.showTab(panels[this.tab] ? this.tab : 'reading', false);
   }
 
@@ -661,8 +667,7 @@ export class SettingsPanel {
   renderSummary(lines, personalSettings, onPersonalChange) {
     this.poolEl = null;
     this.root.replaceChildren(
-      el('h2', {}, 'Room settings'),
-      el('p', { class: 'readonly-note' }, 'The host controls these.'),
+      el('h2', {}, "Host's settings"),
       el('ul', { style: 'margin:0; padding-left:18px' }, lines.map(l => el('li', {}, l))),
       el('div', { class: 'row', style: 'margin-top:12px; border-top:1px solid var(--rule); padding-top:12px' },
         el('label', {}, el('input', {
@@ -670,11 +675,12 @@ export class SettingsPanel {
           onchange: e => { personalSettings.sound = e.target.checked; onPersonalChange(); },
         }), ' Sound effects')),
       gestureCheck(),
+      themeRow(),
       ttsSupported ? el('div', { class: 'row' },
         el('label', {}, el('input', {
           type: 'checkbox', checked: personalSettings.voiceOn !== false,
           onchange: e => { personalSettings.voiceOn = e.target.checked; if (!e.target.checked) onPersonalChange('mute'); else onPersonalChange(); },
-        }), ' Play the read-aloud voice on this device')) : '');
+        }), ' Read-aloud voice')) : '');
   }
 
   setPoolCount(text) { this.poolText = text; if (this.poolEl) this.poolEl.textContent = text; }

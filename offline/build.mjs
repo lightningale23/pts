@@ -125,9 +125,9 @@ swap(/<title>([^<]*)<\/title>/, '<title>$1 (offline)</title>', 'title');
 // index.html marks the online-only parts (Search Google, the chat key, rooms, reports, the badge,
 // Without internet) with <!-- online --> … <!-- /online --> comments.
 swap(/\s*<!-- online -->[\s\S]*?<!-- \/online -->/g, '', 'help: online parts');
-swap(/(\s*)(<h2 id="help-source-title">)/, `$1<h2 id="help-offline-copy">This offline copy</h2>
-          <p>This copy of pts runs from your computer with no internet. Its questions are from ${builtOn}; download a new copy to get questions added since.</p>
-          <p>Rooms, Report, Search Google and the online badge need the internet, so they're left out here: use the website for those. Read aloud uses the voices installed on your computer. Your settings, stats and saved questions are kept in this browser on this computer, separate from the website's.</p>
+swap(/(\s*)(<details class="help-item"><summary><h2 id="help-source-title">)/, `$1<details class="help-item"><summary><h2 id="help-offline-copy">This offline copy</h2></summary><div>
+          <p>Its questions are from ${builtOn}; download a new copy to get newer ones. Rooms, Report and Search Google need the website. Your stats and saved questions stay in this browser, separate from the website's.</p>
+        </div></details>
 $1$2`, 'help: offline');
 const missed = swaps.filter(([, ok]) => !ok).map(([w]) => w);
 if (missed.length) console.warn(`index.html changed; these edits didn't apply: ${missed.join(', ')}`);

@@ -2,6 +2,7 @@
   {
     "date": "2027-01-02",
     "items": [
+      "A tidier site: less text and fewer buttons on every page. A question shows only the buttons you can use right now, the Questions page's filters take two rows, and Help is a short list of topics you open. Everything is still there: light and dark mode moved to Settings → Reading, and on phones Search Google, Share and Report are in the ⋯ next to the answer.",
       "Smaller question cards on the Questions and Saved pages, so more fit on the screen. On computers, Read this one, Search Google, Share and Report are on the same line as Show answer. On phones, they're in a ⋯ menu there with the packets link and the question's ID, and the filters open from a Filters button next to the search box.",
       "Shorter wording across the site: Qs for questions, MC and SA for multiple choice and short answer, HS and MS for high and middle school, TU for toss-up on the Stats page. Hover over one for the full word, or see the list on the Help page.",
       "Fixed: the Stats page showed a stray \"null\" above some headings before you had buzzed on anything.",
