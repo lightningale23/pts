@@ -684,7 +684,7 @@ it can't send, the form offers a prefilled GitHub "new issue" link instead. Repo
 in `pts.reported.v1` so the button says "Reported ✓".
 
 Finding a question by ID: cards on the Questions and Saved pages and session-history entries show `ID <id>`
-(`.qid`, just left of the set name, or after Report in history; with a mouse only while hovering the question, always on touch screens; on phones a card's is in its ⋯ menu). A Questions-page search that is just an ID ("1qy21vz", "ID 1qy21vz", "#1qy21vz";
+(`.qid`, before a card's buttons, or after Report in history; with a mouse only while hovering the question, always on touch screens; on phones a card's is in its ⋯ menu). A Questions-page search that is just an ID ("1qy21vz", "ID 1qy21vz", "#1qy21vz";
 `questionForSearch` in `js/questions.js`) shows that one question and ignores the other filters; an
 ID-looking search with no match (`looksLikeId`) says so and points to the other competition.
 `#questions?id=<id>` (with `?comp=osb` before the `#` for OSB) opens the page searched for it, scrolled to the card
@@ -849,11 +849,11 @@ Owner asked (2026-11-22) for consistent locations on phones and a top bar that d
   button (`#db-more`, with how many are on) show; it opens the filters, a two-column grid, and Per page (`#db-filters.open`). No page
   buttons above the results, only below. Changing tabs scrolls to the top (`route`).
 - Question cards (Questions and Saved pages; owner, 2026-11-23: "standardize"): the header is `.head` (subject,
-  subcategory) and `.where` (type, ID, source), `display: contents` on big screens, where Read this one and Search Google
-  are small buttons at the right end of the Show answer line (owner, 2027-01-02: less height on desktop too). On phones
+  subcategory) and `.where` (type, source), `display: contents` on big screens, where the header is always one line and the ID, Read this one,
+  Search Google, Share and Report are small buttons at the right end of the Show answer line (owner, 2027-01-02: less height, and the header shouldn't wrap). On phones
   `.db-item` is a grid placed by `order`: subject, subcategory … difficulty ★ / type, source / question… / Show answer … ⋯. Everything else (Read this one,
   Search Google, Share, Report, Packets, the ID) is in the ⋯ menu (`cardFoot` / `toggleCardMenu` in `js/app.js`; owner, 2027-01-02: the buttons made it
-  clunky, don't put them back on the card). A new button for cards goes in both places.
+  clunky, don't put them back on the card). `cardActions` is the one list of buttons for both.
 - Panel instead of scrolling (owner, 2026-11-23: "don't let the question tab scroll to the settings"): on phones the
   page ends with the stage. Settings, This session (`.history`) and, in rooms, Players and Chat are `display: none` and
   open one at a time in a panel over the bottom of the screen from the top bar's menu button (`#menu-btn`, only on the

@@ -798,9 +798,9 @@ function renderDb() {
       el('span', { class: 'head' },
         el('span', { class: 'subj' }, q.subject),
         q.subcat ? el('span', { class: 'subcat' }, q.subcat) : null),
-      el('span', { class: 'where' }, kindLabel(q), idLabel(q), sourceLink(q), packetsLink(q.set)),
+      el('span', { class: 'where' }, kindLabel(q), sourceLink(q), packetsLink(q.set)),
       difficultyBadge(q.difficulty),
-      shareButton(q, 'tiny'), reportButton(q, { where: 'questions' }, 'tiny'), starButton(q)),
+      starButton(q)),
     q.image ? visualFigure(q) : null,
     el('p', { html: hl(richText(q.question)) }),
     q.choices ? el('ul', { class: 'choices' }, q.choices.map((c, i) => c ? el('li', { html: `<b>${'WXYZ'[i]})</b> ${hl(richText(c))}` }) : null)) : null,
@@ -930,18 +930,19 @@ function kindLabel(q) {
   return el('span', { class: 'kind', title: `${kindName(q)}, ${mc ? 'multiple choice' : 'short answer'}` }, `${kindName(q)}, ${mc ? 'MC' : 'SA'}`);
 }
 
-// Read this one and Search Google, for a card's bottom line or its menu.
-function cardActions(q, size) {
+// A card's buttons, for its bottom line or its menu.
+function cardActions(q, where, size) {
   const own = state.byId?.get(q.id);
   return [
     own ? el('button', { class: `btn ${size}`, type: 'button', onclick: () => playOne(own) }, 'Read this one') : null,
-    q.question ? googleButton(q, size) : null];
+    q.question ? googleButton(q, size) : null,
+    shareButton(q, size), reportButton(q, { where }, size)];
 }
 
 // The bottom of a card: the answer with the buttons on the same line; on phones a ⋯ button, whose menu holds all of a card's buttons.
 function cardFoot(q, where, answer) {
   const more = el('button', { class: 'more-btn', type: 'button', title: 'More', 'aria-label': 'More', 'aria-expanded': 'false', onclick: () => toggleCardMenu(more, q, where) }, '⋯');
-  return el('div', { class: 'card-foot' }, answer, el('div', { class: 'actions' }, cardActions(q, 'tiny')), more);
+  return el('div', { class: 'card-foot' }, answer, el('div', { class: 'actions' }, idLabel(q), cardActions(q, where, 'tiny')), more);
 }
 
 let cardMenu = null;   // the open one: { menu, btn }
@@ -956,8 +957,7 @@ function toggleCardMenu(btn, q, where) {
   closeCardMenu();
   if (wasOpen) return;
   const menu = el('div', { class: 'card-menu', role: 'group', 'aria-label': 'More' },
-    cardActions(q, 'small'),
-    shareButton(q), reportButton(q, { where }), packetsLink(q.set), idLabel(q));
+    cardActions(q, where, 'small'), packetsLink(q.set), idLabel(q));
   // Anything but Share (it says "Link copied") closes it. Capture: these buttons stop their clicks from going further.
   menu.addEventListener('click', e => { if (e.target.closest('a, button:not(.share-btn)')) setTimeout(closeCardMenu); }, true);
   btn.after(menu);
@@ -1085,9 +1085,9 @@ function drawSaved() {
     el('div', { class: 'top' },
       el('span', { class: 'head' },
         el('span', { class: 'subj' }, q.subject)),
-      el('span', { class: 'where' }, kindLabel(q), idLabel(q), el('span', { class: 'src' }, sourceNodes(q, `saved ${new Date(b.ts).toLocaleDateString()}`)), packetsLink(q.set)),
+      el('span', { class: 'where' }, kindLabel(q), el('span', { class: 'src' }, sourceNodes(q, `saved ${new Date(b.ts).toLocaleDateString()}`)), packetsLink(q.set)),
       difficultyBadge(state.byId?.get(q.id)?.difficulty),
-      shareButton(q, 'tiny'), reportButton(q, { where: 'saved' }, 'tiny'), starButton(q)),
+      starButton(q)),
     q.image ? visualFigure({ ...q, notes: state.byId?.get(q.id)?.notes || q.notes }) : null,
     q.question ? el('p', { html: richText(q.question) }) : el('p', { class: 'meta' }, 'Question text will appear once it has been read in full.'),
     q.choices ? el('ul', { class: 'choices' }, q.choices.map((c, i) => c ? el('li', { html: `<b>${'WXYZ'[i]})</b> ${richText(c)}` }) : null)) : null,
