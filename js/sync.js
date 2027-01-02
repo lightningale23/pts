@@ -17,7 +17,7 @@ const STATS_KEY = 'lockout.stats.v1', SAVED_KEY = 'pts.bookmarks.v1';
 // Storage keys that follow the account. Not synced: how this device's voices behave (voicePace), the page's own
 // state (open settings tab), caches, and the dev pages.
 export const SYNCED_KEYS = [
-  'pts.settings.v2', 'pts.settings.v2.osb', 'pts.roomSettings.v1', 'pts.roomSettings.v1.osb',
+  'pts.settings.v2', 'pts.settings.v2.osb', 'pts.roomSettings.v1', 'pts.roomSettings.v1.osb', 'pts.readerSettings.v1', 'pts.readerSettings.v1.osb',
   'lockout.name', 'lockout.theme', 'pts.comp', 'pts.dbPerPage', 'pts.export.v1', 'pts.gestures.v1', 'pts.reported.v1', 'pts.secretQuestions',
   'pts.myReports.v1', 'pts.reportName.v1', 'pts.hiddenPics.v1',
 ];

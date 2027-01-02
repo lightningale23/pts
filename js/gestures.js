@@ -68,7 +68,7 @@ export function recognizer() {
 
 // Touches that start on something with its own use (buttons, the answer box, links, the picture, math that
 // scrolls sideways, the buzzer and buttons at the bottom) aren't shortcuts.
-const OWN_USE = '#dock, button, a, input, textarea, select, label, summary, .qvisual, .katex-display, .table-scroll, .reveal-actions';
+const OWN_USE = '.dock, button, a, input, textarea, select, label, summary, .qvisual, .katex-display, .table-scroll, .reveal-actions';
 
 // handle(name, event) does the action and returns a short label to flash on the question (or nothing).
 // ok() says whether shortcuts apply right now (the page is showing, no dialog, not typing...).

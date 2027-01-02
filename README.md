@@ -50,6 +50,8 @@ that isn't rated yet (a new import) shows NR (not rated).
   Word file, text, spreadsheet or flashcards, with answers inline, as a key at the end, or left out.
 - **Stats:** accuracy, negs and buzz point by subject, recent questions, practice missed questions,
   CSV export. Kept in the browser, and in your account if you sign in.
+- **Read:** for someone reading the questions out loud to people in the same room: one packet or round in order,
+  or random, with the whole question and answer shown, buttons for who got it, scores for any number of teams, and clocks.
 - **Rooms:** create a room, share the code, everyone races to buzz on the same question. Scoreboard,
   chat, optional Team A vs B, host overrules, read-aloud with the host's voice.
 - **Account** (optional): sign in with a username or Google to have the same stats, saved questions and
@@ -75,7 +77,7 @@ service worker.
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `css/style.css` | The whole site UI (hash routes: practice, rooms, questions, saved, stats, help) |
+| `index.html`, `css/style.css` | The whole site UI (hash routes: practice, read, rooms, questions, saved, stats, help) |
 | `js/config.js` | Site settings: banks, competitions, room and relay settings, online badge and report addresses |
 | `js/app.js` | Pages, routing, keyboard, wiring |
 | `js/questions.js` | Loading banks, IDs, subcategories, filters, ordering, bonus pairing |

@@ -46,10 +46,10 @@ const PERSONAL = ['wpm', 'instant', 'sound', 'announce', 'readAloud', 'voiceURI'
 
 // Touch shortcuts on the question (js/gestures.js): a setting of this device, not of the game, so it isn't in
 // DEFAULTS; shown only on touch screens.
-function gestureCheck() {
+function gestureCheck(what = 'Double tap the question for the next one, swipe left to skip, swipe right to give up, tap with two fingers to pause.') {
   if (typeof matchMedia !== 'function' || !matchMedia('(any-pointer: coarse)').matches) return '';
   return el('div', { class: 'row' },
-    el('label', { class: 'check', title: 'Double tap the question for the next one, swipe left to skip, swipe right to give up, tap with two fingers to pause.' },
+    el('label', { class: 'check', title: what },
       el('input', { type: 'checkbox', checked: gesturesOn(), onchange: e => setGesturesOn(e.target.checked) }),
       el('span', {}, 'Touch shortcuts (double tap, swipes)')));
 }
@@ -102,6 +102,21 @@ export function loadRoomSettings() {
 }
 export function saveRoomSettings(s) { store.set(keyFor(ROOM_KEY), s); }
 
+// The Read page (js/reader.js) has its own settings too: what to read, and how the page looks to the person reading.
+const READER_KEY = 'pts.readerSettings.v1';
+export function loadReaderSettings() {
+  const D = { ...compDefaults(), typeMode: 'tb', showAnswer: true, keepScore: true, negToOther: false };
+  const saved = store.get(keyFor(READER_KEY), null);
+  return fill(saved && typeof saved === 'object' ? saved : {}, D);
+}
+export function saveReaderSettings(s) { store.set(keyFor(READER_KEY), s); }
+
+// How big the Read page's question is, in percent: this device's own (a phone and a laptop want different ones).
+const TEXT_KEY = 'pts.readerText.v1';
+export const TEXT_MIN = 80, TEXT_MAX = 220;
+export const textSize = () => Math.max(TEXT_MIN, Math.min(TEXT_MAX, +store.get(TEXT_KEY, 100) || 100));
+export const setTextSize = n => store.set(TEXT_KEY, Math.max(TEXT_MIN, Math.min(TEXT_MAX, n)));
+
 const STAGE_HELP = {
   rr: 'Round robin (also prelims and seeding rounds)',
   early: 'First third of the elimination rounds',
@@ -117,6 +132,12 @@ const TYPE_MODES = [
   ['bonus', 'Bonuses only', 'Just bonuses.'],
   ['visual', 'Visual bonuses only', 'Just the bonuses that come with a picture.'],
 ];
+
+// The same, for someone reading to others.
+const READER_TYPES = {
+  mixed: 'Toss-ups and bonuses shuffled together; anyone can answer every one.',
+  tb: 'Like a real round: whoever gets the toss-up gets its bonus.',
+};
 
 // The panel's tabs. Settings → Reading / Questions / Packets / Scoring.
 const TABS = [
@@ -179,11 +200,16 @@ function segmented(label, options, current, onPick, { disabled = false } = {}) {
 // Four tabs, each short enough to see at once; the footer says what the choices leave
 // (the active filters, each with ✕ to drop it) and how many questions match.
 export class SettingsPanel {
-  constructor(root, { onChange }) {
+  // reader: the Read page's settings, where a person reads. Its inputs need IDs of their own (idp), since the
+  // practice panel is on the page too.
+  constructor(root, { onChange, reader = false }) {
     this.root = root;
+    this.reader = reader;
+    this.idp = reader ? 'rset' : 'set';
     this.onChange = onChange;
     this.readOnly = false;
     this.roomMode = false;
+    this.onePacket = false;   // reader: one packet is being read, so which packets to draw from isn't a choice
     this.tab = store.get(TAB_KEY, 'reading');
     if (!TABS.some(([k]) => k === this.tab)) this.tab = 'reading';
     this.poolText = '';
@@ -192,6 +218,8 @@ export class SettingsPanel {
   render(settings, facets) {
     this.s = settings;
     const s = settings;
+    const P = this.idp;
+    const tabs = TABS.filter(([k]) => k !== 'packets' || !this.onePacket);
     const f = s.filters;
     f.subcats ||= [];
     f.stages ||= [];
@@ -202,10 +230,10 @@ export class SettingsPanel {
     const redraw = what => { this.render(s, facets); this.onChange(s, what); };
 
     const num = (key, label, min, max, unit, help) => el('div', { class: 'row num-row' },
-      el('label', { for: `set-${key}`, title: help }, label),
+      el('label', { for: `${P}-${key}`, title: help }, label),
       el('span', { class: 'num-box' },
         el('input', {
-          id: `set-${key}`, type: 'number', inputmode: 'numeric', min, max, value: s[key],
+          id: `${P}-${key}`, type: 'number', inputmode: 'numeric', min, max, value: s[key],
           onchange: e => { const v = Math.max(min, Math.min(max, +e.target.value || 0)); e.target.value = v; s[key] = v; drawRulesNote(); change('rules'); },
         }),
         el('span', { class: 'unit' }, unit)));
@@ -260,7 +288,21 @@ export class SettingsPanel {
       el('p', { class: 'field-title' }, el('label', { for: 'set-voice' }, 'Voice')),
       voicePicker(s.voiceURI, v => { s.voiceURI = v; change('personal'); }),
       rateSlider(s.voiceRate, v => { s.voiceRate = v; change('personal'); }));
-    const reading = el('div', {},
+    const sizeVal = el('span', { class: 'val' }, `${textSize()}%`);
+    const reading = this.reader ? el('div', {},
+      group('What you see',
+        el('p', { class: 'field-title' }, el('label', { for: `${P}-size` }, 'Text size'), sizeVal),
+        slider(el('input', {
+          id: `${P}-size`, type: 'range', min: TEXT_MIN, max: TEXT_MAX, step: 10, value: textSize(),
+          oninput: e => { setTextSize(+e.target.value); sizeVal.textContent = `${textSize()}%`; this.onChange(s, 'view'); },
+        })),
+        check('Show the answer with the question', () => s.showAnswer !== false, v => { s.showAnswer = v; }, 'view',
+          'Off: the answer stays hidden until you press Show answer, so you can play along.')),
+      group(null,
+        check('Keep score', () => s.keepScore !== false, v => { s.keepScore = v; }, 'view',
+          'Buttons for who got it, and the score. Off: just the questions, and every toss-up is followed by its bonus.'),
+        check('Sound when time is up', () => s.sound, v => { s.sound = v; }, 'view'),
+        gestureCheck('Double tap the question or swipe left for the next one, swipe right to go back.'))) : el('div', {},
       group('How questions are read',
         ttsSupported
           ? segmented('How questions are read', [['screen', 'On screen'], ['aloud', 'Read aloud']], s.readAloud ? 'aloud' : 'screen', v => {
@@ -279,7 +321,7 @@ export class SettingsPanel {
 
     // ── Questions: which questions ────────────────────────────────────────
     const typeHint = hint('');
-    const drawTypeHint = () => { typeHint.textContent = TYPE_MODES.find(([v]) => v === s.typeMode)?.[2] || ''; };
+    const drawTypeHint = () => { typeHint.textContent = (this.reader && READER_TYPES[s.typeMode]) || TYPE_MODES.find(([v]) => v === s.typeMode)?.[2] || ''; };
     drawTypeHint();
     const typeLocked = this.roomMode && s.teams;
     // chips of which one is on (radio inputs, so arrow keys move between them)
@@ -287,7 +329,7 @@ export class SettingsPanel {
       options.map(([v, text]) => el('label', { class: 'chip plain' },
         el('input', { type: 'radio', name, value: v, checked: current === v, disabled, onchange: () => onPick(v) }),
         text)));
-    const typeChips = radioChips('Question types', 'set-type',
+    const typeChips = radioChips('Question types', `${P}-type`,
       TYPE_MODES.filter(([v]) => v !== 'visual' || facets.visuals || s.typeMode === 'visual'), s.typeMode,
       v => { s.typeMode = v; drawTypeHint(); change(); }, typeLocked);
 
@@ -345,7 +387,7 @@ export class SettingsPanel {
         pickChips({ label: 'Format', items: [{ key: 'sa', text: 'Short answer' }, { key: 'mc', text: 'Multiple choice' }],
           get: () => f.formats, set: v => { f.formats = v; } })),
       facets.levels.length > 1 ? group('Level',
-        radioChips('Level', 'set-level', [['', 'All'], ['HS', 'High school'], ['MS', 'Middle school']], f.level || '', v => { f.level = v; change(); })) : null,
+        radioChips('Level', `${P}-level`, [['', 'All'], ['HS', 'High school'], ['MS', 'Middle school']], f.level || '', v => { f.level = v; change(); })) : null,
       group(null,
         facets.visuals ? check(`Visual bonuses (${facets.visuals.toLocaleString()}, with a picture)`, () => f.visuals !== false, v => { f.visuals = v; }, 'filters',
           'Bonuses that come with a picture (a diagram, graph, photo...), shown while the question is read, like the handout in a real round.') : null,
@@ -353,8 +395,8 @@ export class SettingsPanel {
           'Official sample sets and old regional rounds. Off: they are only on the Questions page.') : null,
         facets.offers?.practice ? check(`Practice question banks${facets.practice ? ` (${facets.practice.toLocaleString()})` : ''}`, () => f.practice === true, v => setExtra('practice', v), 'filters',
           'Big collections of practice questions, not from tournaments. Off: they are only on the Questions page.') : null,
-        this.roomMode ? null : check('Only questions I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
-        this.roomMode ? null : check("Skip questions I've already heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
+        this.roomMode || this.reader ? null : check('Only questions I missed', () => f.missedOnly, v => { f.missedOnly = v; }),
+        this.roomMode ? null : check(this.reader ? "Skip questions I've already read or heard" : "Skip questions I've already heard", () => f.unseenOnly, v => { f.unseenOnly = v; }),
         this.roomMode ? null : check('Only my saved questions', () => f.savedOnly, v => { f.savedOnly = v; if (v) f.missedOnly = false; })));
 
     // ── Packets: which sets and rounds, and in what order ────────────────
@@ -470,7 +512,7 @@ export class SettingsPanel {
     drawSetMode();
 
     const packets = el('div', {},
-      group('Order',
+      this.reader ? null : group('Order',
         segmented('Order', [['random', 'Random'], ['packet', 'Packet order', 'Each packet from its first question to its last']], s.order, v => { s.order = v; change(); })),
       facets.sets.length ? group('Packets',
         segmented('Which packets', [['all', 'All'], ['only', 'Only these'], ['except', 'All except']], packetMode(f), v => {
@@ -481,9 +523,10 @@ export class SettingsPanel {
 
     // ── Scoring: timing and points ────────────────────────────────────────
     const D = compDefaults();
+    const ruleKeys = RULE_KEYS.filter(k => !this.reader || k !== 'autoNext');
     const rulesNote = el('div', { class: 'rules-note' });
-    const drawRulesNote = () => rulesNote.replaceChildren(RULE_KEYS.some(k => s[k] !== D[k])
-      ? el('button', { class: 'link-btn', type: 'button', onclick: () => { for (const k of RULE_KEYS) s[k] = D[k]; redraw('rules'); } }, 'Back to the standard rules')
+    const drawRulesNote = () => rulesNote.replaceChildren(ruleKeys.some(k => s[k] !== D[k])
+      ? el('button', { class: 'link-btn', type: 'button', onclick: () => { for (const k of ruleKeys) s[k] = D[k]; redraw('rules'); } }, 'Back to the standard rules')
       : hint('These are the standard rules.'));
     const scoring = el('div', {},
       group('Time',
@@ -492,12 +535,14 @@ export class SettingsPanel {
         num('bonusTime', 'For a bonus', 3, 120, 's', 'In mixed mode, how long players have to buzz after a bonus is read. In other modes, how long the bonus winner has to answer.'),
         facets.visuals ? num('visualTime', 'For a visual bonus', 3, 120, 's', 'The same, for a bonus that comes with a picture.') : null,
         facets.visuals ? num('visualAnswerTime', 'To answer after buzzing on a visual bonus', 2, 120, 's', 'In mixed mode, how long you have to answer once you buzz on a bonus that comes with a picture.') : null,
-        num('autoNext', 'Next question after', 0, 30, 's', 'Goes on to the next question by itself this many seconds after the answer. 0 = wait for Next.'),
-        hint('0 for “Next question after” waits for you to press Next.')),
+        this.reader ? null : num('autoNext', 'Next question after', 0, 30, 's', 'Goes on to the next question by itself this many seconds after the answer. 0 = wait for Next.'),
+        this.reader ? null : hint('0 for “Next question after” waits for you to press Next.')),
       group('Points',
         num('tossupPts', 'Toss-up', 0, 50, 'pts'),
         num('bonusPts', 'Bonus', 0, 50, 'pts'),
-        num('interruptPenalty', 'Neg (wrong interrupt)', 0, 50, 'pts')),
+        num('interruptPenalty', 'Neg (wrong interrupt)', 0, 50, 'pts'),
+        this.reader ? check('A neg gives its points to the other team', () => s.negToOther === true, v => { s.negToOther = v; }, 'rules',
+          'The official rule. Off: a neg takes points off the team that buzzed. Only with exactly two teams.') : null),
       this.roomMode ? group('Teams', check('Teams (A vs B)', () => s.teams, v => { s.teams = v; if (v) s.typeMode = 'mixed'; }, 'teams')) : null,
       rulesNote);
 
@@ -505,17 +550,17 @@ export class SettingsPanel {
     const bodies = { reading, questions, packets, scoring };
     const tabBtns = {};
     const panels = {};
-    for (const [key, label] of TABS) {
+    for (const [key, label] of tabs) {
       tabBtns[key] = el('button', {
-        type: 'button', role: 'tab', class: 'set-tab', id: `set-tab-${key}`, 'aria-controls': `set-panel-${key}`,
+        type: 'button', role: 'tab', class: 'set-tab', id: `${P}-tab-${key}`, 'aria-controls': `${P}-panel-${key}`,
         onclick: () => this.showTab(key),
       }, el('span', {}, label), el('span', { class: 'set-tab-n', hidden: true }));
-      panels[key] = el('div', { role: 'tabpanel', class: 'set-panel', id: `set-panel-${key}`, 'aria-labelledby': `set-tab-${key}` }, bodies[key]);
+      panels[key] = el('div', { role: 'tabpanel', class: 'set-panel', id: `${P}-panel-${key}`, 'aria-labelledby': `${P}-tab-${key}` }, bodies[key]);
     }
     const tablist = el('div', {
       class: 'set-tabs', role: 'tablist', 'aria-label': 'Settings',
       onkeydown: e => {
-        const keys = TABS.map(([k]) => k);
+        const keys = tabs.map(([k]) => k);
         const i = keys.indexOf(this.tab);
         const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: keys.length - 1 }[e.key];
         if (j == null) return;
@@ -540,10 +585,11 @@ export class SettingsPanel {
       if (facets.offers?.doe && f.doe) out.push(['questions', 'DOE on', () => { setExtra('doe', false); }]);
       if (facets.offers?.practice && f.practice) out.push(['questions', 'Practice banks on', () => { setExtra('practice', false); }]);
       if (!this.roomMode) {
-        if (f.missedOnly) out.push(['questions', 'Missed', () => { f.missedOnly = false; }]);
+        if (f.missedOnly && !this.reader) out.push(['questions', 'Missed', () => { f.missedOnly = false; }]);
         if (f.unseenOnly) out.push(['questions', 'Not heard yet', () => { f.unseenOnly = false; }]);
         if (f.savedOnly) out.push(['questions', 'Saved', () => { f.savedOnly = false; }]);
       }
+      if (this.onePacket) return out;
       const mode = packetMode(f);
       if (mode === 'only' && f.sets.length) out.push(['packets', f.sets.length === 1 ? setName(f.sets[0]) : `Only ${f.sets.length} packets`, () => { f.setMode = 'all'; }]);
       if (mode === 'except' && f.notSets.length) out.push(['packets', `All but ${plural(f.notSets.length, 'packet')}`, () => { f.setMode = 'all'; }]);
@@ -560,7 +606,7 @@ export class SettingsPanel {
         el('button', { type: 'button', class: 'pill-x', 'aria-label': `Remove ${label}`, title: 'Remove', onclick: () => { clear(); redraw('filters'); } }, '✕'))),
         ...(list.length > 1 ? [el('button', { type: 'button', class: 'link-btn', onclick: () => { for (const [, , clear] of list) clear(); redraw('filters'); } }, 'Clear all')] : []));
       pills.hidden = !list.length;
-      for (const [key] of TABS) {
+      for (const [key] of tabs) {
         const n = list.filter(([tab]) => tab === key).length;
         const badge = tabBtns[key].querySelector('.set-tab-n');
         badge.textContent = n || '';
@@ -576,8 +622,8 @@ export class SettingsPanel {
       this.readOnly ? hint('The host controls the room settings.') : null,
       tablist, ...Object.values(panels));
 
-    this.root.replaceChildren(el('h2', {}, this.roomMode ? 'Room settings' : 'Settings'), fieldset, foot);
-    this.showTab(this.tab, false);
+    this.root.replaceChildren(el('h2', {}, this.roomMode ? 'Room settings' : this.reader ? 'Reading settings' : 'Settings'), fieldset, foot);
+    this.showTab(panels[this.tab] ? this.tab : 'reading', false);
   }
 
   showTab(key, remember = true) {

@@ -1,0 +1,266 @@
+// The Read page's game (js/reader.js draws it): someone reads the questions out loud to people in the same room,
+// so there's no buzzer, no typed answers and no word-by-word reading. This keeps which question is up, what comes
+// next (one packet in order, or random), who got what, and the scores. No page code: tested in tests/reader.test.js.
+import { store } from './util.js';
+import { QuestionSource, roundPickKey } from './questions.js';
+import { comparePacketOrder } from './rounds.js';
+
+export const MAX_SIDES = 8;
+const KEEP = 400;            // questions whose marks are kept one by one; older ones are folded into the score
+const TRAIL = 200;           // how far Back goes
+
+// Questions read out loud on this device: "Skip questions I've already heard" leaves them out, here and in practice.
+const READ_KEY = 'pts.readIds.v1';
+export const ReadIds = {
+  set: null,
+  all() { return (this.set ||= new Set(store.get(READ_KEY, []))); },
+  add(id) {
+    const all = this.all();
+    if (!id || all.has(id)) return;
+    all.add(id);
+    store.set(READ_KEY, [...all].slice(-20000));
+  },
+};
+
+// The settings QuestionSource gets. One packet: its questions in order, with the other filters (subjects, format...)
+// still on; the packet and round choices of random reading don't apply. Toss-ups then bonuses: the packet's whole
+// list, and ReaderGame decides which bonuses are read.
+export function sourceSettings(s, pick) {
+  if (pick.how !== 'packet') return { ...s, order: 'random' };
+  return {
+    ...s, order: 'packet', typeMode: s.typeMode === 'tb' ? 'mixed' : s.typeMode,
+    filters: { ...s.filters, setMode: 'only', sets: [pick.set], notSets: [], stages: [], rounds: pick.round ? [roundPickKey(pick.set, pick.round)] : [] },
+  };
+}
+
+const samePair = (a, b) => a.set === b.set && a.round === b.round && a.num === b.num;
+const defaultSides = () => [{ id: 1, name: 'Team A', adj: 0 }, { id: 2, name: 'Team B', adj: 0 }];
+
+export class ReaderGame {
+  constructor(saved = null) {
+    const ok = saved?.v === 1 && Array.isArray(saved.played) && Array.isArray(saved.sides) && saved.sides.length;
+    this.pick = ok ? { how: saved.pick?.how === 'random' ? 'random' : 'packet', set: saved.pick?.set || '', round: saved.pick?.round || '' } : { how: 'packet', set: '', round: '' };
+    this.sides = ok ? saved.sides : defaultSides();
+    this.played = ok ? saved.played : [];     // {k, id, kind, of?, marks: {side: {m, p, give?}}} in the order they were read
+    this.byKey = new Map(this.played.map(e => [e.k, e]));
+    this.cur = (ok && this.byKey.get(saved.cur)) || null;
+    this.hist = ok ? saved.hist || [] : [];   // Back goes through these
+    this.ahead = ok ? saved.ahead || [] : []; // random: questions Back left behind, next up again
+    this.done = ok && !!saved.done;
+    this.list = [];
+    this.source = null;
+    this.byId = new Map();
+    this.s = null;
+  }
+
+  toJSON() {
+    return { v: 1, pick: this.pick, sides: this.sides, played: this.played, cur: this.cur?.k ?? null, hist: this.hist.slice(-TRAIL), ahead: this.ahead.slice(-TRAIL), done: this.done };
+  }
+
+  // ── What's read ──────────────────────────────────────────────────────
+  get packet() { return this.pick.how === 'packet'; }
+  get tb() { return this.s?.typeMode === 'tb'; }
+  q(e = this.cur) { return (e && this.byId.get(e.id)) || null; }
+
+  // The bank, the settings and ctx ({seen, saved}), whenever one of them changes. The question that's up stays up.
+  configure({ questions, byId, settings, ctx = {} }) {
+    this.byId = byId;
+    this.s = settings;
+    const here = new Set(this.played.map(e => e.id));
+    // this game's own questions stay in the list when questions already heard are skipped
+    const seen = ctx.seen && new Set([...ctx.seen].filter(id => !here.has(id)));
+    if (!this.source || this.bank !== questions) {
+      this.bank = questions;
+      if (!this.source) this.source = new QuestionSource([], settings);
+      this.source.setBank(questions);
+    }
+    if (this.packet && !this.pick.set) { this.list = []; this.full = 0; return; }
+    const want = sourceSettings(settings, this.pick);
+    this.source.configure(want, { ...ctx, seen });
+    this.list = this.packet ? this.source.order : [];
+    // how many there would be without the filters, to say when they leave some of the packet out
+    this.full = this.packet ? questions.reduce((n, q) => n + (q.set === this.pick.set && (!this.pick.round || q.round === this.pick.round)
+      && (want.typeMode === 'mixed' || (want.typeMode === 'visual' ? q.image : q.type === want.typeMode)) ? 1 : 0), 0) : 0;
+  }
+
+  get size() { return this.packet ? this.list.length : this.source?.size || 0; }
+
+  // Starting another packet, or random: nothing is up until Start. Scores stay.
+  choose(pick) {
+    Object.assign(this.pick, pick);
+    this.cur = null;
+    this.done = false;
+    this.hist = [];
+    this.ahead = [];
+  }
+
+  // Where the question that's up is in the packet; when the filters have since left it out, the place before the
+  // one that follows it.
+  get at() {
+    const q = this.q();
+    if (!q) return -1;
+    const i = this.list.indexOf(q);
+    if (i >= 0) return i;
+    const after = this.list.findIndex(x => comparePacketOrder(x, q) > 0);
+    return after < 0 ? this.list.length - 1 : after - 1;
+  }
+
+  entry(q, of = null) {
+    // one packet: a question read before is the same one again, with its marks
+    let e = this.packet ? this.played.findLast(x => x.id === q.id) : null;
+    const kind = this.s.typeMode !== 'mixed' && q.type === 'bonus' ? 'bonus' : 'tossup';
+    if (e) { if (!Object.keys(e.marks).length) e.kind = kind; return e; }
+    if (!of && kind === 'bonus' && this.packet) {
+      const t = this.played.findLast(x => { const tq = this.byId.get(x.id); return tq?.type === 'tossup' && samePair(tq, q); });
+      if (t) of = t.k;
+    }
+    e = { k: (this.played.at(-1)?.k || 0) + 1, id: q.id, kind, ...(of ? { of } : {}), marks: {} };
+    this.played.push(e);
+    this.byKey.set(e.k, e);
+    this.fold();
+    return e;
+  }
+
+  // Long sessions: the oldest questions' points move into the score itself.
+  fold() {
+    while (this.played.length > KEEP) {
+      const e = this.played.shift();
+      this.byKey.delete(e.k);
+      for (const s of this.sides) s.adj += this.pointsOf(e, s.id);
+    }
+  }
+
+  show(e) { this.cur = e; this.done = false; ReadIds.add(e.id); return e; }
+
+  // Whether a bonus follows the toss-up that's up: someone got it, or nobody is keeping score.
+  wantsBonus(e = this.cur) {
+    return this.canBonus(e) && (this.s.keepScore === false || this.winner(e) != null);
+  }
+  canBonus(e = this.cur) {
+    const q = this.q(e);
+    if (!this.tb || q?.type !== 'tossup' || this.done) return false;
+    if (!this.packet) return true;
+    const b = this.list[this.at + 1];
+    return !!b && b.type === 'bonus' && samePair(b, q);
+  }
+
+  // how: 'next'; 'bonus' (read the toss-up's bonus although nobody earned it); 'skip' (leave out the earned bonus).
+  // Returns the question's entry, or null at the end of the packet or when nothing matches.
+  next(how = 'next') {
+    if (this.done) return null;
+    const cur = this.cur, q = this.q();
+    const bonus = how === 'bonus' ? this.canBonus() : how === 'skip' ? false : this.wantsBonus();
+    let e = null;
+    if (this.packet) {
+      let i = this.at + 1;
+      if (this.tb && q?.type === 'tossup' && !bonus) while (this.list[i]?.type === 'bonus' && samePair(this.list[i], q)) i++;
+      if (i >= this.list.length) { this.done = !!this.list.length; return null; }
+      e = this.entry(this.list[i]);
+    } else {
+      let up = this.byKey.get(this.ahead.at(-1));
+      if (up && cur && up.of === cur.k && !bonus) { this.ahead.pop(); up = this.byKey.get(this.ahead.at(-1)); }
+      if (bonus && up?.of !== cur.k) {
+        const b = this.source.bonusFor(q);
+        if (b) e = this.entry(b, cur.k);
+      }
+      if (!e && up) { this.ahead.pop(); e = up; }
+      if (!e) { const d = this.draw(); if (d) e = this.entry(d); }
+      if (!e) return null;
+    }
+    if (cur) this.hist.push(cur.k);
+    return this.show(e);
+  }
+
+  // A random question, not one already read in this game while there are others.
+  draw() {
+    const had = new Set(this.played.map(e => e.id));
+    let q = null;
+    for (let i = Math.min(300, this.source.size); i >= 0; i--) {
+      q = this.source.next();
+      if (!q || !had.has(q.id)) break;
+    }
+    return q;
+  }
+
+  get canBack() { return this.done || this.hist.some(k => this.byKey.has(k)); }
+  back() {
+    if (this.done) { this.done = false; return this.cur; }
+    while (this.hist.length) {
+      const e = this.byKey.get(this.hist.pop());
+      if (!e) continue;
+      if (!this.packet && this.cur) this.ahead.push(this.cur.k);
+      return this.show(e);
+    }
+    return null;
+  }
+
+  // Any question of the packet (the Question list), or one already read (the session list).
+  goTo(q) { return this.jump(this.entry(q)); }
+  jump(e) {
+    if (!e || (e === this.cur && !this.done)) return e;
+    if (this.cur) (this.packet ? this.hist : this.ahead).push(this.cur.k);
+    return this.show(e);
+  }
+
+  // ── Who got what ─────────────────────────────────────────────────────
+  winner(e) { return this.sides.find(s => e?.marks[s.id]?.m === 'right')?.id ?? null; }
+
+  // Who can be marked on the question that's up: everyone, or the team that earned the bonus (plus anyone marked on
+  // it before the toss-up's ruling was changed).
+  eligible(e = this.cur) {
+    const ids = this.sides.map(s => s.id);
+    if (e?.kind !== 'bonus') return ids;
+    const w = this.winner(this.byKey.get(e.of));
+    return w == null ? ids : ids.filter(id => id === w || e.marks[id]);
+  }
+
+  // m: 'right' | 'neg' | 'wrong'; the same mark again takes it off. Only one side can be right.
+  mark(side, m) {
+    const e = this.cur;
+    if (!e || this.done || !this.eligible(e).includes(side)) return;
+    if (e.marks[side]?.m === m) { delete e.marks[side]; return; }
+    const s = this.s;
+    if (m === 'right') for (const id of Object.keys(e.marks)) if (e.marks[id].m === 'right') delete e.marks[id];
+    const give = m === 'neg' && s.negToOther && this.sides.length === 2;
+    e.marks[side] = {
+      m, p: m === 'right' ? (e.kind === 'bonus' ? s.bonusPts : s.tossupPts) : m === 'neg' && !give ? -s.interruptPenalty : 0,
+      ...(give ? { give: s.interruptPenalty } : {}),
+    };
+  }
+
+  pointsOf(e, side) {
+    let n = 0;
+    for (const [id, x] of Object.entries(e.marks)) n += +id === side ? x.p : x.give || 0;
+    return n;
+  }
+  score(side) { return (this.sides.find(s => s.id === side)?.adj || 0) + this.played.reduce((n, e) => n + this.pointsOf(e, side), 0); }
+
+  addSide() {
+    if (this.sides.length >= MAX_SIDES) return null;
+    const id = Math.max(0, ...this.sides.map(s => s.id)) + 1;
+    const used = new Set(this.sides.map(s => s.name));
+    const s = { id, name: 'ABCDEFGHIJKLMNOP'.split('').map(l => `Team ${l}`).find(n => !used.has(n)) || `Team ${id}`, adj: 0 };
+    this.sides.push(s);
+    return s;
+  }
+  removeSide(id) {
+    if (this.sides.length < 2) return;
+    this.sides = this.sides.filter(s => s.id !== id);
+    for (const e of this.played) delete e.marks[id];
+  }
+  setScore(id, value) {
+    const s = this.sides.find(x => x.id === id);
+    if (s && Number.isFinite(value)) s.adj += value - this.score(id);
+  }
+
+  // Scores to 0 and a fresh list of what was read; the question that's up stays, unmarked.
+  reset() {
+    for (const s of this.sides) s.adj = 0;
+    for (const e of this.played) e.marks = {};
+    this.played = this.cur ? [this.cur] : [];
+    if (this.cur) delete this.cur.of;
+    this.byKey = new Map(this.played.map(e => [e.k, e]));
+    this.hist = [];
+    this.ahead = [];
+  }
+}

@@ -55,7 +55,7 @@ entry and once as a reworded commit line):
 
 | Path | What it is |
 |---|---|
-| `index.html`, `css/style.css` | The whole site UI (hash routes: practice, rooms, questions, saved, stats, help); see Phones and small screens, Desktop layout |
+| `index.html`, `css/style.css` | The whole site UI (hash routes: practice, read, rooms, questions, saved, stats, help); see Phones and small screens, Desktop layout |
 | `js/config.js` | Site settings: banks, competitions (SB/OSB), PeerJS prefix, relay servers, presence URL, `repo`, `respellings` |
 | `js/app.js` | Pages, routing, keyboard, wiring |
 | `js/questions.js` | Loading banks, `normalizeRow` (IDs), subcategory list, filters, ordering, bonus pairing |
@@ -63,6 +63,7 @@ entry and once as a reworded commit line):
 | `js/sets.js` | Shown set names (number, year held) and packet links (see Set names and packet links) |
 | `js/engine.js` | `GameEngine`: reading, buzzing, timers, scoring, negs, overrides |
 | `js/game-view.js` | Reading stage, buzzer lamp/timer ring, after-question view, Search Google button (`googleButton`, also on Questions and Saved cards; `searchText`: the whole question and choices, brackets and guides kept, no length cap) |
+| `js/reader.js`, `js/reader-game.js` | The Read page (reading out loud to people in person): the page, and its order / marks / scores (see Read page) |
 | `js/checker.js`, `js/mathval.js` | Answer checking; math answers evaluated and compared by value |
 | `js/text.js` | Tokenizing questions for display and for speech (math, degrees, charges, READ guides); `plainText`/`plainMath` turn math into plain text without dropping anything (summaries, reports, Search Google) |
 | `js/speech.js` | Listen mode (Web Speech API), voice pace calibration, end of reading |
@@ -457,6 +458,23 @@ Chip rows where none picked = all get an explicit **All** chip (`pickChips`). Th
 their tab, ✕ clears and re-renders) above the pool count (`setPoolCount`), and each tab shows how many it has on
 (`.set-tab-n`). Help and the empty-state text refer to the tabs by name; keep them in step.
 
+## Read page
+
+Owner, 2027-01-02: "a question reading mode, where you can pick whether to read a specific packet or random, very similar to
+all the features that are in the default question reading mode ... for people who want to read the questions out loud to
+others in person". Tab **Read** (`#read`, `#view-read`), its own view; it doesn't use `GameEngine` (no buzzer or typed answers).
+- `ReaderGame` (`js/reader-game.js`, no page code, `tests/reader.test.js`): `pick` {how: packet | random, set, round}; `played`
+  entries {k, id, kind, of, marks: {side: {m: right | neg | wrong, p, give}}}. Scores are always summed from the marks (plus
+  `side.adj`, set by hand), so any ruling can be changed later. One packet walks the whole list and leaves out the bonus of a
+  toss-up nobody got (`wantsBonus`; "Read its bonus" overrides); bonuses whose toss-up isn't in the bank are read, open to all.
+- `Reader` (`js/reader.js`) draws it. Settings: a second `SettingsPanel` with `reader: true` (`#read-settings`; input IDs start
+  `rset-`, since both panels are on the page), stored in `pts.readerSettings.v1` (synced; default type Toss-ups, then bonuses). The
+  Packets tab shows only for Random (`onePacket`); filters apply to a packet too and the page says how many they leave out.
+- The game (teams, scores, place) is kept per device in `pts.reader.v1` (`.osb`). Nothing goes to Stats; IDs read are in
+  `pts.readIds.v1` and count as heard for "Skip questions I've already heard", here and in practice.
+- `.rd-dock` (scores, clocks, buttons) is sticky at the bottom on every screen size. On phones the packet choices fold into one line
+  once reading (`.rd-pick.slim`), and the menu button opens its settings and list in the same sheet as Practice.
+
 ## Typewriter reading speed
 
 On-screen (word-by-word) reading: Settings → Reading speed, 250–1000 wpm (owner's range;
@@ -769,7 +787,7 @@ keyboard opens on the same tap for short answers.
 
 Owner asked (2026-11-22) for consistent locations on phones and a top bar that doesn't wrap. CSS at the end of
 `css/style.css` ("Small screens"):
-- ≤ 1000px: tighter top bar (tab padding, no "online" word) so all six tabs fit on one line.
+- ≤ 1000px: tighter top bar (tab padding, no "online" word) so all seven tabs fit on one line.
 - ≤ 820px (phones, iPad portrait): `.tabs` becomes a fixed bottom tab bar (icons `.tab-icon` in each tab in
   `index.html`, labels `.tab-label`; the Saved count is `.tab-count`, "(3)" on desktop, a badge on phones, set by
   `drawSavedCount` in `js/app.js`); the top bar is one row (wordmark, badges, SB/OSB, theme). Hidden while a text box
@@ -889,7 +907,7 @@ imports change; no changelog entries needed.
 
 Browser storage keys (`pts.*`): `settings.v2`, `roomSettings.v1`, `bookmarks.v1`, `reported.v1`,
 `account.v1` (signed-in account, unsent changes), `account.last`, `account.google`, `account.googleId`, `statsCleared`, `myReports.v1`, `reportName.v1`, `hiddenPics.v1`, `reports.issues.v1` (sessionStorage),
-`voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `deviceId.v1` (online badge), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
+`voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `readerSettings.v1`, `reader.v1` (Read page's game), `readerText.v1` (its text size), `readIds.v1`, `deviceId.v1` (online badge), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
 `dev.session.v1` (dev page session), `dev.*` (Edit tab: `dev.edits.v1` unsaved edits, `dev.editDrafts.v1`). Changing a stored format needs a new version suffix or a migration.
 
 ## Review queue

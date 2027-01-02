@@ -16,6 +16,8 @@ import { startPresence } from './presence.js';
 import { difficultyBadge, formatDifficulty, NOT_RATED, roundKey, parseIdNumbers, applyStored, installDifficultyTips } from './difficulty.js';
 import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
+import { Reader } from './reader.js';
+import { ReadIds } from './reader-game.js';
 import { initAccount, drawAccount, accountsOn, sync, roomKey } from './account.js';
 import { avatar, openPicture } from './picture.js';
 import { setName, setNodes, sourceNodes, packetsLink } from './sets.js';
@@ -152,7 +154,19 @@ function onSettingsChange(s, what) {
   }
 }
 
-function statsCtx() { return { missed: Stats.missedIds(), seen: Stats.seenIds(), saved: Bookmarks.ids() }; }
+// seen: played here, or read out loud to others on the Read page.
+function statsCtx() { return { missed: Stats.missedIds(), seen: new Set([...Stats.seenIds(), ...ReadIds.all()]), saved: Bookmarks.ids() }; }
+
+// The Read page (js/reader.js): reading the questions out loud to people in the same room.
+const reader = new Reader({
+  bank: () => (state.loaded && state.banks[state.comp] ? {
+    comp: state.comp, questions: state.questions, byId: state.byId, facets: playFacets, ratings: state.ratings,
+    loading: extrasLoading().length ? extrasName(extrasLoading()) : '',
+  } : null),
+  ensure: () => ensureExtras(),
+  seen: statsCtx,
+  openSettings: () => { if (phoneLayout()) setSheet('settings'); else $('#read-settings .set-tab')?.focus(); },
+});
 
 function reconfigureSource() {
   if (!state.source) return;
@@ -953,12 +967,17 @@ function route() {
   if (lastRoute !== null && r !== lastRoute) { window.scrollTo(0, 0); if (document.body.dataset.sheet) setSheet(null); }
   lastRoute = r;
   ensureExtras();   // before the page is drawn, so it can say what's still loading
+  if (r !== 'read') reader.leave();
+  showRoomTabs(state.mode === 'room' && r !== 'read');   // the menu's Players and Chat are the room's
   // Leaving solo practice mid-question pauses the reading.
   if (r !== 'practice' && state.mode === 'solo' && state.engine?.phase === 'reading') state.engine.pause();
   for (const a of $$('.tabs a')) if (a.dataset.route === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   if (r === 'practice') {
     show('view-play');
     if (state.loaded && state.mode === 'solo') ensureSolo();
+  } else if (r === 'read') {
+    show('view-read');
+    reader.refresh();
   } else if (r === 'rooms') {
     if (state.mode === 'room') show('view-play');
     else {
@@ -1414,7 +1433,8 @@ function ensureExtras() {
   if (!state.loaded || !res?.extras) return;
   const missing = Object.keys(res.extras).filter(k => res.extras[k] === null);
   if (!missing.length) return;
-  const f = (state.role === 'host' ? state.roomSettings : state.role === 'player' ? null : state.settings)?.filters || {};
+  const f = lastRoute === 'read' ? reader.settings.filters
+    : (state.role === 'host' ? state.roomSettings : state.role === 'player' ? null : state.settings)?.filters || {};
   const unknown = ids => { for (const id of ids) if (id && !res.byId.has(id)) return true; return false; };
   const all = lastRoute === 'questions'
     || ((lastRoute === 'saved' || f.savedOnly) && unknown(Bookmarks.ids()))
@@ -1433,7 +1453,7 @@ async function addExtras(res, comp, keys) {
       practiceFiles: keys.includes('practice') ? c.practiceFiles : [] }, { known: res.byId });
   } catch (err) {
     mark(null);   // tried again the next time they're needed
-    if (state.comp === comp) { drawDbCount(); updatePoolCount(); showBanner(`Couldn't load ${extrasName(keys)} (${err.message || err}). The rest of the questions are fine.`); }
+    if (state.comp === comp) { drawDbCount(); updatePoolCount(); reader.refresh(); showBanner(`Couldn't load ${extrasName(keys)} (${err.message || err}). The rest of the questions are fine.`); }
     return;
   }
   if (state.banks[comp] !== res) return;   // reloaded meanwhile
@@ -1455,6 +1475,7 @@ async function addExtras(res, comp, keys) {
   if (!$('#view-questions').hidden) renderDb();
   if (!$('#view-saved').hidden) drawSaved();
   if (!$('#view-stats').hidden) drawStats();
+  reader.refresh();
   if (!state.source) return;
   // A game under way keeps its place unless its settings can draw on the new questions.
   state.source.setBank(state.questions);
@@ -1538,6 +1559,7 @@ function applyRatings(r) {
   if (!$('#view-questions').hidden) renderDb();
   if (!$('#view-saved').hidden) drawSaved();
   if (view.phase === 'revealed' && view.q) view.showDifficulty(view.q);
+  reader.refresh();
 }
 
 // ── Science Bowl / Ocean Science Bowl switch ────────────────────────────
@@ -1591,6 +1613,7 @@ function onSynced({ keys, stats }) {
       if (same) updatePoolCount(); else reconfigureSource();
     }
   }
+  if (keys.some(k => k.startsWith('pts.readerSettings.'))) reader.synced();
   if (stats && !$('#view-stats').hidden) drawStats();
 }
 
