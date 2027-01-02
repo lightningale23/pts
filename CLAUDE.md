@@ -64,6 +64,7 @@ entry and once as a reworded commit line):
 | `js/engine.js` | `GameEngine`: reading, buzzing, timers, scoring, negs, overrides |
 | `js/game-view.js` | Reading stage, buzzer lamp/timer ring, after-question view, Search Google button (`googleButton`, also on Questions and Saved cards; `searchText`: the whole question and choices, brackets and guides kept, no length cap) |
 | `js/reader.js`, `js/reader-game.js` | The Read page (reading out loud to people in person): the page, and its order / marks / scores (see Read page) |
+| `js/live.js`, `js/live-game.js` | Live buzzer rooms (see Live rooms): the host's connections and the players' page; the rules (`LiveRoom`) |
 | `js/checker.js`, `js/mathval.js` | Answer checking; math answers evaluated and compared by value |
 | `js/text.js` | Tokenizing questions for display and for speech (math, degrees, charges, READ guides); `plainText`/`plainMath` turn math into plain text without dropping anything (summaries, reports, Search Google) |
 | `js/speech.js` | Listen mode (Web Speech API), voice pace calibration, end of reading |
@@ -475,8 +476,30 @@ others in person". Tab **Read** (`#read`, `#view-read`), its own view; it doesn'
   `pickSubcat`, `pickedParts` in `js/reader-game.js`), counting what the packet or round has (`subjectCounts`). "Read Round N" skips rounds with nothing to read.
 - The game (teams, scores, place) is kept per device in `pts.reader.v1` (`.osb`). Nothing goes to Stats; IDs read are in
   `pts.readIds.v1` and count as heard for "Skip questions I've already heard", here and in practice.
+- One clock: time to buzz, or the bonus. Owner, 2027-01-02: no time-to-answer clock here (only live rooms have one); don't bring it back.
+- Press a score to type a new one (`editScore`); hand changes are kept in `game.edits` so `timeline()` can give the score after every question.
 - `.rd-dock` (scores, clocks, buttons) is sticky at the bottom on every screen size. On phones the packet choices fold into one line
   once reading (`.rd-pick.slim`), and the menu button opens its settings and list in the same sheet as Practice.
+
+## Live rooms
+
+Owner, 2027-01-02: "a live buzzing system that uses the rooms tab ... players to join using the same 5 letter code and the host to
+both read questions, track buzzers, and manage the score ... history of who buzzed and a running total". Rooms → Start live room.
+- **Host = the Read page**: `reader.setLive({host...})` gives `Reader` the room's own `ReaderGame` and adds `#rd-live` (who buzzed, rulings),
+  `#rd-players` and `#rd-room`; `#read` goes to `#rooms` while hosting. `state.live` (`js/app.js`) is apart from `state.mode`, so Practice
+  still works during one. Settings are the Read page's, plus `liveAnswer` and `autoClock` (`readerDefaults`).
+- **Rules** in `LiveRoom` (`js/live-game.js`, no page code, `tests/live.test.js`): `why` nobody can buzz, `press` → `decide` (earliest press by
+  the host's clock wins: `pressedAt`, `waitFor`), `mark`, `setSide` ('solo' = a team of one), `rows()` the history. `seq` goes up each time the
+  buzzers start over, so a late buzz can't count for the next question. Before the first question buzzing is a test.
+- **Messages**: `LiveHost.changed()` sends `{t:'live', state}` when the state changed and `{t:'rows'}` with only the rows that did; players
+  draw from those (`buzzerOf`). A question's text and answer are sent only after the host has left it (`entry.shown`). `LiveHost` and `RoomHost`
+  share `RoomServer` (`js/net.js`); the `welcome` says which kind of room it is.
+- **Times** (owner): 5 s to buzz, **2 s to answer after a buzz**, 20 s a bonus; typed answers stay 7. The host starts each one; starting by
+  itself on a buzz is a setting, off.
+- **Host keys** (owner): Space = the clock that's due (after a buzz: to answer), Enter = next (the earned bonus if there is one), B = read the
+  bonus, C / N / I = correct / neg / incorrect. Ours: X clear a buzz, O buzzers off/on, S skip the bonus, ← back. N is Next on the Read page only.
+- A player whose connection drops rejoins by itself (`reconnect`); `pts.liveGame.v1` keeps the host's last room 12 hours ("Open it again", same code).
+- In the dock only names and scores show (the per-team buttons are behind Rule by hand): the answer must stay in sight while ruling.
 
 ## Typewriter reading speed
 
@@ -919,7 +942,7 @@ imports change; no changelog entries needed.
 
 Browser storage keys (`pts.*`): `settings.v2`, `roomSettings.v1`, `bookmarks.v1`, `reported.v1`,
 `account.v1` (signed-in account, unsent changes), `account.last`, `account.google`, `account.googleId`, `statsCleared`, `myReports.v1`, `reportName.v1`, `hiddenPics.v1`, `reports.issues.v1` (sessionStorage), `reloaded` (sessionStorage),
-`voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `readerSettings.v1`, `reader.v1` (Read page's game), `readerText.v1` (its text size), `readIds.v1`, `deviceId.v1` (online badge), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
+`voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `readerSettings.v1`, `reader.v1` (Read page's game), `readerText.v1` (its text size), `liveGame.v1` (the last live room hosted; `.osb`), `readIds.v1`, `deviceId.v1` (online badge), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
 `dev.session.v1` (dev page session), `dev.*` (Edit tab: `dev.edits.v1` unsaved edits, `dev.editDrafts.v1`). Changing a stored format needs a new version suffix or a migration.
 
 ## Review queue

@@ -86,6 +86,8 @@ export class ClockSync {
   best() { return this.samples.reduce((a, b) => (b.rtt < a.rtt ? b : a), this.samples[0]); }
   // host time → this device's time (null until a ping has come back)
   toLocal(t) { return this.ready && Number.isFinite(t) ? t - this.best().offset : null; }
+  // this device's time → the host's
+  toHost(t) { return this.ready && Number.isFinite(t) ? t + this.best().offset : null; }
 }
 
 // How far ahead the host starts the voices: enough for its message to reach the slowest player
@@ -111,29 +113,27 @@ export function toLocalTimes(ev, data, clock) {
 }
 
 // ── Host ─────────────────────────────────────────────────────────────────
-export class RoomHost extends Emitter {
-  constructor(engine) {
+// What every room needs from its host: a code, the players' connections, pings, who is who. RoomHost (below) runs a
+// game pts reads; LiveHost (js/live.js) a room where a person reads and the players' devices are buzzers.
+// A subclass says: nameOf(pid), isAway(pid), onJoin(conn, pid, msg), onLeave(pid), onAction(conn, pid, msg).
+export class RoomServer extends Emitter {
+  constructor() {
     super();
-    this.engine = engine;
     this.conns = new Set();
-    this.summary = [];
     this.keys = new Map();      // player → their account's key for this room (roomKey), so they get their score back on another device
     this.noPicture = new Set(); // players (and keys) whose picture the host took off
-    // players get the question's shape with its words masked, so it can't be read early
-    engine.on('*', (ev, data) => this.broadcast({ t: 'ev', ev, data: ev === 'question' && data.layout ? { ...data, layout: maskTokens(data.layout) } : data }));
-    // read aloud, the voices start a moment ahead so every player's device starts with the host's
-    engine.speechLead = () => speechLead(this.live().map(c => c.rtt));
-    engine.speechGap = () => Math.max(0, ...this.live().map(c => c.lag).filter(Number.isFinite));
   }
 
   // players that are connected and answering pings
   live() { return [...this.conns].filter(c => c.pid && !(c.waitingSince && performance.now() - c.waitingSince > 8000)); }
 
-  async open() {
+  // want: a code to open again (the host's page was closed by accident). The broker can take a moment to let go of it,
+  // so it's tried a few times before the room gets a new one.
+  async open(want = '') {
     const Peer = await getPeerClass();
     const opts = await peerOptions();
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const code = randomCode(5);
+    for (let attempt = 0; attempt < (want ? 8 : 4); attempt++) {
+      const code = want && attempt < 4 ? want : randomCode(5);
       try {
         this.peer = await new Promise((resolve, reject) => {
           const p = new Peer(CONFIG.peerPrefix + code, opts);
@@ -144,6 +144,7 @@ export class RoomHost extends Emitter {
         break;
       } catch (err) {
         if (err?.type !== 'unavailable-id') throw friendly(err);
+        if (code === want) await new Promise(done => setTimeout(done, 1500));
       }
     }
     if (!this.peer) throw new Error('Could not create a room. Try again.');
@@ -163,11 +164,7 @@ export class RoomHost extends Emitter {
     conn.on('data', msg => this.onMessage(conn, msg));
     conn.on('close', () => {
       this.conns.delete(conn);
-      if (conn.pid) {
-        const name = this.engine.players.get(conn.pid)?.name;
-        this.engine.removePlayer(conn.pid);
-        this.system(`${name || 'A player'} left.`);
-      }
+      if (conn.pid) this.onLeave(conn.pid);
     });
   }
 
@@ -175,39 +172,21 @@ export class RoomHost extends Emitter {
     if (!msg || typeof msg !== 'object') return;
     if (msg.t === 'ping') { try { conn.send({ t: 'pong', ts: msg.ts, now: performance.now() }); } catch { /* closed */ } return; }
     if (msg.t === 'pong') { conn.rtt = Math.round(performance.now() - msg.ts); conn.waitingSince = 0; this.reportPing(); return; }
-    const e = this.engine;
     if (msg.t === 'join') {
       let pid = String(msg.pid || '').slice(0, 40);
       if (!pid) return;
       const key = typeof msg.key === 'string' ? msg.key.slice(0, 64) : '';
       // the same account, back on another device or in a new tab after it left: the same player, score and all
-      if (key && !e.players.has(pid)) pid = [...this.keys].find(([p, k]) => k === key && e.players.get(p)?.online === false)?.[0] || pid;
+      if (key && this.nameOf(pid) == null) pid = [...this.keys].find(([p, k]) => k === key && this.isAway(p))?.[0] || pid;
       if (key) this.keys.set(pid, key); else this.keys.delete(pid);
       conn.pid = pid;
       for (const old of this.conns) {
         if (old !== conn && old.pid === pid) { old.pid = null; this.conns.delete(old); try { old.close(); } catch { /* gone */ } }
       }
-      const name = String(msg.name || 'Player').trim().slice(0, 24) || 'Player';
-      const wasThere = e.players.has(pid);
-      e.addPlayer(pid, name, e.players.get(pid)?.team || '', this.picOf(pid, msg.pic));
-      conn.send({ t: 'welcome', you: pid, snapshot: e.snapshot(), summary: this.summary, teams: !!e.settings.teams, code: this.code });
-      this.system(`${name} ${wasThere ? 'rejoined' : 'joined'}.`);
+      this.onJoin(conn, pid, { ...msg, name: String(msg.name || 'Player').trim().slice(0, 24) || 'Player', pic: this.picOf(pid, msg.pic) });
       return;
     }
-    const pid = conn.pid;
-    if (!pid) return;
-    switch (msg.t) {
-      case 'buzz': e.buzz(pid, Number.isFinite(msg.at) ? msg.at : undefined); break;
-      case 'answer': e.submit(pid, String(msg.text ?? '')); break;
-      case 'live': e.live(pid, String(msg.text ?? '')); break;
-      case 'chat': e.chat(pid, msg.text); break;
-      case 'next': if (['revealed', 'idle', 'empty'].includes(e.phase)) e.next(); break;
-      case 'team': if (e.settings.teams) e.updatePlayer(pid, { team: ['A', 'B'].includes(msg.team) ? msg.team : '' }); break;
-      case 'name': e.updatePlayer(pid, { name: msg.name }); break;
-      case 'pic': e.updatePlayer(pid, { pic: this.picOf(pid, msg.pic) }); break;
-      // how long this player's voice takes to start (read aloud; see speakQuestion in js/speech.js)
-      case 'lag': if (Number.isFinite(msg.ms)) conn.lag = Math.max(0, Math.min(1000, msg.ms)); break;
-    }
+    if (conn.pid) this.onAction(conn, conn.pid, msg);
   }
 
   picOf(pid, pic) { return this.noPicture.has(pid) || this.noPicture.has(this.keys.get(pid)) ? '' : cleanPic(pic); }
@@ -215,7 +194,6 @@ export class RoomHost extends Emitter {
   removePicture(pid) {
     this.noPicture.add(pid);
     if (this.keys.has(pid)) this.noPicture.add(this.keys.get(pid));
-    this.engine.updatePlayer(pid, { pic: '' });
   }
 
   pingAll() {
@@ -232,20 +210,10 @@ export class RoomHost extends Emitter {
   reportPing() {
     const now = performance.now();
     const players = [...this.conns].filter(c => c.pid).map(c => ({
-      name: this.engine.players.get(c.pid)?.name || '?',
+      name: this.nameOf(c.pid) || '?',
       rtt: c.waitingSince && now - c.waitingSince > 8000 ? null : (c.rtt ?? undefined),
     }));
     this.emit('ping', { players });
-  }
-
-  setSummary(lines) {
-    this.summary = lines;
-    this.broadcast({ t: 'room', summary: lines, teams: !!this.engine.settings.teams });
-  }
-
-  system(text) {
-    this.broadcast({ t: 'sys', text });
-    this.emit('sys', text);
   }
 
   broadcast(msg) {
@@ -256,6 +224,61 @@ export class RoomHost extends Emitter {
     clearInterval(this.pingTimer);
     this.broadcast({ t: 'closed' });
     setTimeout(() => { try { this.peer?.destroy(); } catch { /* ignore */ } }, 150);
+  }
+}
+
+export class RoomHost extends RoomServer {
+  constructor(engine) {
+    super();
+    this.engine = engine;
+    this.summary = [];
+    // players get the question's shape with its words masked, so it can't be read early
+    engine.on('*', (ev, data) => this.broadcast({ t: 'ev', ev, data: ev === 'question' && data.layout ? { ...data, layout: maskTokens(data.layout) } : data }));
+    // read aloud, the voices start a moment ahead so every player's device starts with the host's
+    engine.speechLead = () => speechLead(this.live().map(c => c.rtt));
+    engine.speechGap = () => Math.max(0, ...this.live().map(c => c.lag).filter(Number.isFinite));
+  }
+
+  nameOf(pid) { return this.engine.players.get(pid)?.name; }
+  isAway(pid) { return this.engine.players.get(pid)?.online === false; }
+
+  onJoin(conn, pid, { name, pic }) {
+    const e = this.engine, wasThere = e.players.has(pid);
+    e.addPlayer(pid, name, e.players.get(pid)?.team || '', pic);
+    conn.send({ t: 'welcome', you: pid, snapshot: e.snapshot(), summary: this.summary, teams: !!e.settings.teams, code: this.code });
+    this.system(`${name} ${wasThere ? 'rejoined' : 'joined'}.`);
+  }
+  onLeave(pid) {
+    const name = this.nameOf(pid);
+    this.engine.removePlayer(pid);
+    this.system(`${name || 'A player'} left.`);
+  }
+  onAction(conn, pid, msg) {
+    const e = this.engine;
+    switch (msg.t) {
+      case 'buzz': e.buzz(pid, Number.isFinite(msg.at) ? msg.at : undefined); break;
+      case 'answer': e.submit(pid, String(msg.text ?? '')); break;
+      case 'live': e.live(pid, String(msg.text ?? '')); break;
+      case 'chat': e.chat(pid, msg.text); break;
+      case 'next': if (['revealed', 'idle', 'empty'].includes(e.phase)) e.next(); break;
+      case 'team': if (e.settings.teams) e.updatePlayer(pid, { team: ['A', 'B'].includes(msg.team) ? msg.team : '' }); break;
+      case 'name': e.updatePlayer(pid, { name: msg.name }); break;
+      case 'pic': e.updatePlayer(pid, { pic: this.picOf(pid, msg.pic) }); break;
+      // how long this player's voice takes to start (read aloud; see speakQuestion in js/speech.js)
+      case 'lag': if (Number.isFinite(msg.ms)) conn.lag = Math.max(0, Math.min(1000, msg.ms)); break;
+    }
+  }
+
+  removePicture(pid) { super.removePicture(pid); this.engine.updatePlayer(pid, { pic: '' }); }
+
+  setSummary(lines) {
+    this.summary = lines;
+    this.broadcast({ t: 'room', summary: lines, teams: !!this.engine.settings.teams });
+  }
+
+  system(text) {
+    this.broadcast({ t: 'sys', text });
+    this.emit('sys', text);
   }
 }
 

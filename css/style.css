@@ -1074,10 +1074,13 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 .rd-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; max-height: 40vh; overflow-y: auto; }
 .rd-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
 .rd-side.off { opacity: 0.5; }
-.rd-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font-weight: 700; }
+.rd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.rd-name { flex: 1 1 auto; display: flex; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font-weight: 700; }
 .rd-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-name:hover span { text-decoration: underline; }
-.rd-name b { font: 800 1.5rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.rd-score { flex: none; padding: 0 2px; border: 0; background: none; cursor: pointer; font: 800 1.5rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.rd-score:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+input.rd-score { width: 92px; margin: -5px 0; padding: 3px 6px; border: 2px solid var(--lamp); border-radius: var(--radius-sm); background: var(--surface); text-align: right; cursor: text; text-decoration: none; }
 .rd-marks { display: flex; gap: 6px; }
 .btn.rd-mark { flex: 1 1 0; min-width: 0; justify-content: center; min-height: 38px; padding: 5px 2px; touch-action: manipulation; }
 .rd-mark.right { color: var(--ok); }
@@ -1109,6 +1112,101 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
 .rd-team input[type="number"] { flex: 0 0 84px; }
 .link-btn:disabled { opacity: 0.5; cursor: default; }
 .settings .set-tabs:not(:has(> :nth-child(4))) { grid-template-columns: repeat(3, 1fr); }
+
+/* ── Live rooms (js/live.js): the host's extras on the Read page, and the players' page ───── */
+.lobby-card.lobby-join { grid-column: 1 / -1; }
+.lobby-again { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; color: var(--muted); }
+.lobby-again[hidden], #rd-room[hidden], #rd-live[hidden], #rd-players[hidden] { display: none; }
+.rd-live { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 58px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+.rd-live.lit { border-color: var(--lamp); background: color-mix(in srgb, var(--lamp) 28%, var(--surface)); }
+.rd-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; min-width: 0; }
+.rd-who b { font: 800 1.35rem/1.15 var(--font-display); overflow-wrap: anywhere; }
+.rd-who small { color: var(--muted); font-size: 0.85rem; }
+.rd-live.lit .rd-who small { color: inherit; }
+#rd-live .rd-strip-key { display: none; }
+.rd-who.quiet { color: var(--muted); }
+.rd-rules { display: flex; flex-wrap: wrap; gap: 6px; }
+.rd-rules .btn { touch-action: manipulation; }
+.rd-rule.right { color: var(--ok); }
+.rd-rule.neg, .rd-rule.wrong { color: var(--bad); }
+.rd-rule[aria-pressed="true"] { background: var(--ok); border-color: transparent; color: var(--surface); }
+.rd-rule.wrong[aria-pressed="true"] { background: var(--bad); }
+.rd-rule[aria-pressed="true"] kbd { background: transparent; color: inherit; border-color: currentColor; }
+.rd-side.buzzing { border-color: var(--lamp); box-shadow: inset 4px 0 0 var(--lamp); }
+
+/* who buzzed, and the score after it */
+.lv-row-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; width: 100%; padding: 9px 14px; border: 0; background: none; text-align: left; }
+:is(button, summary).lv-row-in { cursor: pointer; }
+summary.lv-row-in { list-style: none; }
+.history-list details > summary.lv-row-in { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; }
+.lv-what { color: var(--muted); font-size: 0.88rem; }
+.lv-total { font: 800 1rem/1.3 var(--font-display); font-variant-numeric: tabular-nums; text-align: right; }
+.lv-total.many { order: 3; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 12px; text-align: left; font: 400 0.88rem/1.4 var(--font-body); color: var(--muted); }
+.lv-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.lv-act.right { color: var(--ok); }
+.lv-act.neg, .lv-act.wrong { color: var(--bad); }
+.lv-act.none { color: var(--muted); }
+.lv-none { color: var(--muted); margin: 0; }
+.history-list .lv-none { border: 0; background: none; }
+
+/* players by team */
+/* hosting: the code above the players, and what's being read on one line, so the question and its answer have the room */
+.rd-players-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.play-side .room-bar { margin: 0; gap: 8px 12px; }
+@media (min-width: 821px) {
+  .live .rd-pick.slim { align-items: center; padding: 8px 10px 8px 16px; }
+  .live .rd-pick.slim .rd-choices, .live .rd-pick.slim .rd-goto > span { display: none; }
+  .live .rd-pick.slim .rd-line { display: flex; flex: 1 1 auto; gap: 4px 12px; min-width: 0; margin: 0; }
+  .live .rd-pick.slim .rd-goto { flex: 0 1 260px; }
+  .live .rd-pick.slim .rd-change { display: inline-flex; flex: none; }
+  .live #rd-stage { padding-top: 20px; gap: 14px; }
+  .live .rd-dock { gap: 10px; }
+}
+.live .rd-sides { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.live .rd-sides:has(.rd-marks) { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.lv-legend { margin: 0 0 8px; color: var(--muted); font-size: 0.82rem; }
+.lv-group h3 { margin: 12px 0 4px; font-size: 0.95rem; }
+.lv-group ul { list-style: none; margin: 0; padding: 0; }
+.lv-player { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px 10px; padding: 6px 4px; border-top: 1px solid var(--rule); }
+.lv-player .avatar { width: 28px; height: 28px; }
+.lv-player.away { opacity: 0.55; }
+.lv-player.buzzing { box-shadow: inset 3px 0 0 var(--lamp); padding-left: 10px; }
+.lv-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.lv-name i { font-style: normal; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+.lv-stat { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.lv-player > b { min-width: 1.6em; text-align: right; font: 800 1.05rem/1 var(--font-display); }
+.lv-tools { grid-column: 2 / -1; display: flex; gap: 6px; }
+.lv-tools select { flex: 1 1 auto; min-width: 0; padding: 4px 6px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--paper); }
+
+/* the player's page */
+.lv-teams { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.lv-team { flex: 1 1 130px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.lv-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-team b { font: 800 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.lv-team.mine { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; }
+.lv-team.buzzing { background: color-mix(in srgb, var(--lamp) 28%, var(--surface)); }
+.lv-pic:empty, .lv-pick:empty { display: none; }
+.lv-pad { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: auto 0; text-align: center; }
+.lv-lamp { --size: min(260px, 62vw, calc(var(--app-h, 100vh) * 0.36)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.lv-ring { position: absolute; inset: 0; }
+.lv-lamp .lamp-bulb { inset: 9%; }
+.lv-lamp .lamp-label { padding: 0 18%; font-size: clamp(1.2rem, 6vw, 1.9rem); overflow-wrap: anywhere; line-height: 1.1; }
+.lv-lamp[data-state="ready"] .lamp-bulb { background-color: var(--lamp); }
+.lv-lamp[data-state="ready"] .lamp-label, .lv-lamp[data-state="other"] .lamp-label { color: #2b1b00; }
+:root[data-theme="dark"] .lv-lamp[data-state="other"] .lamp-label { color: var(--ink); }
+.lv-lamp[data-state="ready"]:active .lamp-bulb { transform: scale(0.96); }
+.lv-clock { margin: 0; min-height: 1.6em; font-size: 1.25rem; line-height: 1.6; }
+.lv-clock b { font: 800 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.lv-clock.over { color: var(--bad); }
+.lv-status { margin: 0; min-height: 2.9em; font-size: 1.1rem; line-height: 1.45; }
+.lv-stage.picking .lv-pad { display: none; }
+.lv-pick h2 { margin: 0 0 12px; }
+.lv-pick-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.lv-pick-btn { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); text-align: left; cursor: pointer; touch-action: manipulation; }
+.lv-pick-btn b { font-size: 1.1rem; }
+.lv-pick-btn span { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.lv-pick-btn:hover { border-color: var(--ink); }
+.lv-pick-btn[aria-pressed="true"] { border-color: var(--lamp); box-shadow: inset 0 0 0 1px var(--lamp); }
 
 /* ── Small screens ───────────────────────────────────────
    Tablets: a tighter top bar so the tabs and buttons fit on one line.
@@ -1257,7 +1355,8 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
   .rd-bar .controls { order: 0; }
   .rd-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 34vh; }
   .rd-side { padding: 7px 8px; gap: 6px; }
-  .rd-name b { font-size: 1.25rem; }
+  .rd-score { font-size: 1.25rem; }
+  input.rd-score { width: 74px; }
   .rd-marks { gap: 4px; }
   .btn.rd-mark { flex: 1 1 auto; min-height: 36px; font-size: 0.8rem; border-radius: var(--radius-sm); }
   .rd-clocks { flex-wrap: nowrap; }
@@ -1266,6 +1365,37 @@ mark.key { background: none; color: inherit; font-weight: 700; padding: 0; }
   .rd-controls.controls { display: flex; }
   .rd-controls .btn { flex: 1 1 0; }
   .rd-controls .btn.primary { flex-grow: 1.6; }
+
+  /* Live rooms: the host's players are in the menu's panel; a player's page is the scores, the buzzer, then the rest below */
+  #rd-players { display: none; }
+  body[data-sheet="players"] #rd-players:not([hidden]) {
+    display: block; position: fixed; z-index: 36; left: 8px; right: 8px; bottom: var(--sheet-bottom); margin: 0;
+    height: calc(var(--sheet-h) - var(--sheet-head)); overflow-y: auto; overscroll-behavior: contain;
+    padding: 4px 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-top: none;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  }
+  #rd-players h2 { display: none; }
+  .rd-players-head { justify-content: flex-end; }
+  .rd-live { min-height: 0; padding: 7px 8px 7px 10px; gap: 6px 10px; }
+  .rd-who b { font-size: 1.15rem; }
+  .rd-rules .btn { min-height: 42px; }
+  .rd-rule { font-size: 0.9rem; letter-spacing: -0.01em; }
+  .rd-hand { padding: 6px 10px; }
+  .play-side .room-bar { order: -1; }
+  #rd-live .rd-strip-key { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1 1 100%; margin: 0; font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+  .live .rd-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live .rd-sides:has(.rd-marks) { grid-template-columns: 1fr; }
+  .rd-live.lit .rd-rules, .rd-live:has(.rd-rule) .rd-rules { flex: 1 1 100%; flex-wrap: nowrap; }
+  .rd-live.lit .rd-rules .btn, .rd-live:has(.rd-rule) .btn { flex: 1 1 0; min-width: 0; padding: 6px 2px; justify-content: center; }
+  .rd-rules kbd { display: none; }
+  .lv-teams { gap: 8px; margin: 0; }
+  .lv-team { flex-basis: 40%; padding: 8px 12px; }
+  .lv-teams.many { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .lv-teams.many .lv-team { flex: 0 0 auto; max-width: 160px; }
+  .lv-team b { font-size: 1.35rem; }
+  .lv-stage { min-height: calc(var(--app-h, 100svh) - var(--topbar-h) - var(--nav-h) - var(--nav-pad) - 32px - 130px); }
+  .lv-side .panel { order: 3; }
+  .lv-tools select { font-size: 1rem; }
 
   /* Questions page: the filters two to a row */
   .db-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 10px; margin: 16px 0; }

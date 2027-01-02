@@ -67,6 +67,8 @@ export class ReaderGame {
     this.cur = (ok && this.byKey.get(saved.cur)) || null;
     this.hist = ok ? saved.hist || [] : [];   // Back goes through these
     this.ahead = ok ? saved.ahead || [] : []; // random: questions Back left behind, next up again
+    this.edits = (ok && saved.edits) || [];   // scores changed by hand: {k: the question that was up, side, from, to}
+    this.maxSides = MAX_SIDES;
     this.done = ok && !!saved.done;
     this.list = [];
     this.source = null;
@@ -75,7 +77,7 @@ export class ReaderGame {
   }
 
   toJSON() {
-    return { v: 1, pick: this.pick, sides: this.sides, played: this.played, cur: this.cur?.k ?? null, hist: this.hist.slice(-TRAIL), ahead: this.ahead.slice(-TRAIL), done: this.done };
+    return { v: 1, pick: this.pick, sides: this.sides, played: this.played, cur: this.cur?.k ?? null, hist: this.hist.slice(-TRAIL), ahead: this.ahead.slice(-TRAIL), edits: this.edits, done: this.done };
   }
 
   // ── What's read ──────────────────────────────────────────────────────
@@ -164,7 +166,7 @@ export class ReaderGame {
 
   // Whether a bonus follows the toss-up that's up: someone got it, or nobody is keeping score.
   wantsBonus(e = this.cur) {
-    return this.canBonus(e) && (this.s.keepScore === false || this.winner(e) != null);
+    return this.canBonus(e) && ((this.s.keepScore === false && !this.live) || this.winner(e) != null);
   }
   canBonus(e = this.cur) {
     const q = this.q(e);
@@ -265,8 +267,21 @@ export class ReaderGame {
   }
   score(side) { return (this.sides.find(s => s.id === side)?.adj || 0) + this.played.reduce((n, e) => n + this.pointsOf(e, side), 0); }
 
+  // The score after each thing that changed it, newest last: [{e: entry} | {edit}, totals: {side: score}]. Worked out
+  // backwards from the score now, so a ruling changed later moves every total after it.
+  timeline() {
+    const list = this.edits.filter(x => !this.byKey.has(x.k)).map(edit => ({ edit }));
+    for (const e of this.played) list.push({ e }, ...this.edits.filter(x => x.k === e.k).map(edit => ({ edit })));
+    const now = Object.fromEntries(this.sides.map(s => [s.id, this.score(s.id)]));
+    for (const x of list.reverse()) {
+      x.totals = { ...now };
+      for (const id of Object.keys(now)) now[id] -= x.e ? this.pointsOf(x.e, +id) : x.edit.side === +id ? x.edit.to - x.edit.from : 0;
+    }
+    return list.reverse();
+  }
+
   addSide() {
-    if (this.sides.length >= MAX_SIDES) return null;
+    if (this.sides.length >= this.maxSides) return null;
     const id = Math.max(0, ...this.sides.map(s => s.id)) + 1;
     const used = new Set(this.sides.map(s => s.name));
     const s = { id, name: 'ABCDEFGHIJKLMNOP'.split('').map(l => `Team ${l}`).find(n => !used.has(n)) || `Team ${id}`, adj: 0 };
@@ -276,17 +291,24 @@ export class ReaderGame {
   removeSide(id) {
     if (this.sides.length < 2) return;
     this.sides = this.sides.filter(s => s.id !== id);
+    this.edits = this.edits.filter(x => x.side !== id);
     for (const e of this.played) delete e.marks[id];
   }
   setScore(id, value) {
     const s = this.sides.find(x => x.id === id);
-    if (s && Number.isFinite(value)) s.adj += value - this.score(id);
+    const from = this.score(id);
+    if (!s || !Number.isFinite(value) || value === from) return;
+    s.adj += value - from;
+    const k = this.cur?.k || 0, last = this.edits.at(-1);
+    if (last && last.k === k && last.side === id) { last.to = value; if (last.from === value) this.edits.pop(); }   // still being put right
+    else this.edits.push({ k, side: id, from, to: value });
   }
 
   // Scores to 0 and a fresh list of what was read; the question that's up stays, unmarked.
   reset() {
     for (const s of this.sides) s.adj = 0;
-    for (const e of this.played) e.marks = {};
+    for (const e of this.played) { e.marks = {}; delete e.buzz; }
+    this.edits = [];
     this.played = this.cur ? [this.cur] : [];
     if (this.cur) delete this.cur.of;
     this.byKey = new Map(this.played.map(e => [e.k, e]));

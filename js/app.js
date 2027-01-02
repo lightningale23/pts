@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { $, $$, el, escapeHtml, store, randomCode, grabSlider, whenIdle, breathe } from './util.js';
+import { $, $$, el, escapeHtml, store, randomCode, timeAgo, grabSlider, whenIdle, breathe } from './util.js';
 import { loadQuestions, loadExtras, isDoeFile, extrasAllowed, facets as computeFacets, QuestionSource, SUBJECT_SHORT, matchesFilters, setRounds, subcatKey, packetMode, questionForSearch, looksLikeId } from './questions.js';
 import { GameEngine } from './engine.js';
 import { GameView, starButton, visualFigure, reportButton, shareButton, googleButton, packetAnswerLine, pictureCreditLine } from './game-view.js';
@@ -17,7 +17,9 @@ import { difficultyBadge, formatDifficulty, NOT_RATED, roundKey, parseIdNumbers,
 import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
 import { Reader } from './reader.js';
-import { ReadIds } from './reader-game.js';
+import { ReadIds, ReaderGame } from './reader-game.js';
+import { LiveRoom } from './live-game.js';
+import { LiveHost, LivePlayer } from './live.js';
 import { initAccount, drawAccount, accountsOn, sync, roomKey } from './account.js';
 import { avatar, openPicture } from './picture.js';
 import { setName, setNodes, sourceNodes, packetsLink } from './sets.js';
@@ -43,6 +45,7 @@ const state = {
   source: null,
   host: null,
   client: null,
+  live: null,        // a live buzzer room (js/live.js): {role: 'host', host} or {role: 'player', page}; apart from mode, so Practice still works
   roomSettings: null,
   roomSummary: [],
   loaded: false,
@@ -260,6 +263,17 @@ function subjectSummary(f) {
   return parts.length ? parts.join('; ') : 'All subjects';
 }
 
+// The host's connection badge: the slowest player's.
+function showHostPing({ players }) {
+  if (!players.length) return setPing(undefined, 'Hosting: no players yet');
+  // Show the slowest player who is answering; "lost" only if nobody is.
+  const known = players.filter(p => typeof p.rtt === 'number');
+  const lost = players.filter(p => p.rtt === null);
+  const value = known.length ? Math.max(...known.map(p => p.rtt)) : (lost.length === players.length ? null : undefined);
+  setPing(value, `Hosting. Slowest player connection shown.\n${players.map(p =>
+    `${p.name}: ${p.rtt === null ? 'not responding' : p.rtt === undefined ? 'measuring…' : p.rtt + ' ms'}`).join('\n')}`);
+}
+
 async function createRoom(name) {
   setLobbyStatus('Creating room…');
   stopSolo();
@@ -286,15 +300,7 @@ async function createRoom(name) {
   engine.on('*', (ev, d) => view.handle(ev, d));
   host.on('sys', text => view.addChat('', text, true));
   host.on('error', err => showBanner(err.message));
-  host.on('ping', ({ players }) => {
-    if (!players.length) return setPing(undefined, 'Hosting: no players yet');
-    // Show the slowest player who is answering; "lost" only if nobody is.
-    const known = players.filter(p => typeof p.rtt === 'number');
-    const lost = players.filter(p => p.rtt === null);
-    const value = known.length ? Math.max(...known.map(p => p.rtt)) : (lost.length === players.length ? null : undefined);
-    setPing(value, `Hosting. Slowest player connection shown.\n${players.map(p =>
-      `${p.name}: ${p.rtt === null ? 'not responding' : p.rtt === undefined ? 'measuring…' : p.rtt + ' ms'}`).join('\n')}`);
-  });
+  host.on('ping', showHostPing);
   setPing(undefined, 'Hosting: no players yet');
   view.configure({ me: pid, mode: 'room', isHost: true });
   engine.addPlayer(pid, name, '', myPic());
@@ -313,7 +319,11 @@ async function joinRoom(code, name) {
   const client = new RoomClient();
   state.sentLag = undefined;
   state.playerPersonal = { sound: state.settings.sound, voiceOn: true, voiceURI: state.settings.voiceURI, voiceRate: state.settings.voiceRate };
-  client.on('msg', msg => onHostMessage(msg));
+  client.on('msg', msg => {
+    if (msg?.t === 'welcome' && msg.live) { if (state.pendingClient === client) enterLive(client, msg, name); }
+    else if (state.live?.page?.client === client) state.live.page.handle(msg);
+    else onHostMessage(msg);
+  });
   client.on('closed', () => { if (state.client === client) endRoom('The host closed the room.'); });
   client.on('error', err => showBanner(err.message));
   client.on('ping', ({ rtt }) => { if (state.client === client) setPing(rtt, 'Round trip to the host'); });
@@ -359,6 +369,80 @@ function onPlayerPersonal(kind) {
   saveSettings({ ...state.settings, sound: state.playerPersonal.sound, voiceURI: state.playerPersonal.voiceURI, voiceRate: state.playerPersonal.voiceRate });
 }
 
+// ── Live rooms (js/live.js): someone reads out loud, everyone else has a buzzer ─
+const liveKey = () => `pts.liveGame.v1${state.comp === 'sb' ? '' : `.${state.comp}`}`;
+const LIVE_KEPT = 12 * 3600e3;   // how long the last one can be opened again
+function lastLive() {
+  const was = store.get(liveKey(), null);
+  return was?.v === 1 && Date.now() - was.at < LIVE_KEPT ? was : null;
+}
+
+// was: the last room's game, to go on with it under the same code.
+async function createLive(was = null) {
+  setLobbyStatus(was ? `Opening room ${was.code} again…` : 'Creating room…');
+  const room = new LiveRoom(new ReaderGame(was?.game), was);
+  const host = new LiveHost(room);
+  try { await host.open(was?.code); } catch (err) { setLobbyStatus(err.message, true); return; }
+  const key = liveKey();
+  state.live = { role: 'host', host };
+  host.on('error', err => showBanner(err.message));
+  host.on('ping', showHostPing);
+  setPing(undefined, 'Hosting: no players yet');
+  reader.setLive({
+    host, link: inviteLink(host.code), leave: () => confirmDialog('Close the room?', 'Everyone is sent out. You can open it again from the Rooms page, with the same score.', 'Close room', endLive),
+    save: () => store.set(key, { v: 1, code: host.code, at: Date.now(), ...room.toJSON() }),
+    onPicture: p => openPicture({ name: p.name, pic: p.pic, onChange: () => reader.draw(), onRemove: () => host.removePicture(p.id) }),
+  });
+  if (was && was.code !== host.code) showBanner(`The old code was still in use, so the room has a new one: ${host.code}.`);
+  showLive();
+}
+
+function enterLive(client, msg, name) {
+  state.pendingClient = null;
+  $('#view-live') || $('#main').append(el('section', { id: 'view-live', class: 'view', hidden: true }));
+  const page = new LivePlayer({
+    root: $('#view-live'), client, msg, link: inviteLink,
+    who: () => ({ name, pid, pic: myPic(), key: sync.signedIn ? roomKey : null }),
+    sound: () => state.settings.sound,
+    onPing: rtt => setPing(rtt, 'Round trip to the host'),
+    onPicture: p => openPicture({ name: p.name, pic: p.pic, mine: p.id === page.me, onChange: () => { page.playersSig = ''; page.draw(); } }),
+    onEnd: message => { state.live = null; leftLive(message); },
+  });
+  state.live = { role: 'player', page };
+  showLive();
+}
+
+function showLive() {
+  setLobbyStatus('');
+  if (location.hash !== '#rooms') location.hash = '#rooms'; else route();
+}
+function endLive() {
+  state.live.host.close();
+  state.live = null;
+  reader.setLive(null);
+  leftLive();
+}
+function leftLive(message) {
+  $('#ping').hidden = true;
+  setSheet(null);
+  if (message) showBanner(message);
+  if (location.hash === '#rooms') route();
+}
+// The lobby: the last live room you hosted, if it can go on.
+function drawLastLive() {
+  const box = $('#lobby-again'), was = lastLive();
+  if (!box) return;
+  box.hidden = !was;
+  if (!was) return;
+  const game = new ReaderGame(was.game);
+  box.replaceChildren(el('span', {}, `Your last live room, ${was.code}: ${game.sides.slice(0, 4).map(s => `${s.name} ${game.score(s.id)}`).join(', ')}${game.sides.length > 4 ? '…' : ''} (${timeAgo(was.at)}).`),
+    el('button', { class: 'btn small', type: 'button', onclick: () => { if (canHost()) createLive(was); } }, 'Open it again'));
+}
+function canHost() {
+  if (!state.loaded) setLobbyStatus('Questions are still loading. Try again in a moment.', true);
+  return state.loaded;
+}
+
 function enterRoomUI() {
   showRoomTabs(true);
   $('#players-panel').hidden = false;
@@ -375,6 +459,7 @@ const myPic = () => (sync.signedIn && sync.state.me.pic) || '';
 function onAccountChange() {
   if (!$('#view-stats').hidden) drawStats();
   drawLobbyMe();
+  state.live?.page?.setPic(myPic());
   if (state.role === 'host') state.engine.updatePlayer(pid, { pic: myPic() });
   else if (state.role === 'player') state.client.send({ t: 'pic', pic: myPic() });
 }
@@ -967,8 +1052,11 @@ function route() {
   if (lastRoute !== null && r !== lastRoute) { window.scrollTo(0, 0); if (document.body.dataset.sheet) setSheet(null); }
   lastRoute = r;
   ensureExtras();   // before the page is drawn, so it can say what's still loading
+  const hosting = state.live?.role === 'host';
+  if (r === 'read' && hosting) { location.replace('#rooms'); return; }   // the Read page is the live room's until it closes
   if (r !== 'read') reader.leave();
-  showRoomTabs(state.mode === 'room' && r !== 'read');   // the menu's Players and Chat are the room's
+  // the menu's Players and Chat are the room's (a live room has no chat)
+  for (const t of $$('.sheet-tab[data-room]')) t.hidden = hosting ? r !== 'rooms' || t.dataset.sheet === 'chat' : state.mode !== 'room' || r === 'read';
   // Leaving solo practice mid-question pauses the reading.
   if (r !== 'practice' && state.mode === 'solo' && state.engine?.phase === 'reading') state.engine.pause();
   // (?. here and in account.js: for a few minutes after an update these scripts can meet an older saved page)
@@ -983,11 +1071,14 @@ function route() {
     show('view-read');
     reader.refresh();
   } else if (r === 'rooms') {
-    if (state.mode === 'room') show('view-play');
+    if (hosting) { show('view-read'); reader.refresh(); }
+    else if (state.live) { show('view-live'); state.live.page.draw(); }
+    else if (state.mode === 'room') show('view-play');
     else {
       show('view-rooms');
       $('#lobby-name').value ||= store.get('lockout.name', '') || sync.state?.me?.username || '';
       drawLobbyMe();
+      drawLastLive();
       const code = new URLSearchParams(location.search).get('room');
       if (code && !$('#lobby-code').value) $('#lobby-code').value = code;
     }
@@ -1303,6 +1394,7 @@ function wireLobby() {
     if (!state.loaded) { setLobbyStatus('Questions are still loading. Try again in a moment.', true); return; }
     createRoom(name);
   });
+  $('#lobby-live')?.addEventListener('click', () => { if (canHost()) createLive(); });
   $('#lobby-join').addEventListener('click', () => {
     const name = nameOk();
     if (!name) return;
@@ -1437,7 +1529,7 @@ function ensureExtras() {
   if (!state.loaded || !res?.extras) return;
   const missing = Object.keys(res.extras).filter(k => res.extras[k] === null);
   if (!missing.length) return;
-  const f = lastRoute === 'read' ? reader.settings.filters
+  const f = lastRoute === 'read' || (lastRoute === 'rooms' && state.live?.role === 'host') ? reader.settings.filters
     : (state.role === 'host' ? state.roomSettings : state.role === 'player' ? null : state.settings)?.filters || {};
   const unknown = ids => { for (const id of ids) if (id && !res.byId.has(id)) return true; return false; };
   const all = lastRoute === 'questions'
@@ -1581,7 +1673,7 @@ function renderCompSwitch() {
 
 async function switchComp(k) {
   if (k === state.comp || !COMPS[k]) return;
-  if (state.mode === 'room') { showBanner('Leave the room first to switch between Science Bowl and Ocean Science Bowl.'); return; }
+  if (state.mode === 'room' || state.live) { showBanner('Leave the room first to switch between Science Bowl and Ocean Science Bowl.'); return; }
   stopSolo();
   state.comp = k;
   store.set('pts.comp', k);
@@ -1635,7 +1727,7 @@ function boot() {
   });
   window.addEventListener('hashchange', route);
   window.addEventListener('beforeunload', e => {
-    if (state.role === 'host' && state.engine?.players.size > 1) { e.preventDefault(); e.returnValue = ''; }
+    if ((state.role === 'host' && state.engine?.players.size > 1) || state.live?.host?.room.players.size) { e.preventDefault(); e.returnValue = ''; }
   });
   initAccount({ onApplied: onSynced, onChange: onAccountChange });
   route();

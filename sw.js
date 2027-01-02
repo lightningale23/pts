@@ -15,7 +15,7 @@ const SHELL = [
   './', 'index.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'css/style.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'js/account.js', 'js/app.js', 'js/bookmarks.js', 'js/changelog.js', 'js/checker.js', 'js/config.js', 'js/csv.js',
-  'js/difficulty.js', 'js/engine.js', 'js/export.js', 'js/game-view.js', 'js/gestures.js', 'js/gif.js', 'js/mathval.js', 'js/net.js', 'js/presence.js', 'js/questions.js',
+  'js/difficulty.js', 'js/engine.js', 'js/export.js', 'js/game-view.js', 'js/gestures.js', 'js/gif.js', 'js/live.js', 'js/live-game.js', 'js/mathval.js', 'js/net.js', 'js/presence.js', 'js/questions.js',
   'js/picture.js', 'js/reader.js', 'js/reader-game.js', 'js/report.js', 'js/rounds.js', 'js/sets.js', 'js/settings.js', 'js/sound.js', 'js/speech.js', 'js/stats.js', 'js/sync.js',
   'js/text.js', 'js/util.js',
 ];

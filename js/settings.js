@@ -104,8 +104,11 @@ export function saveRoomSettings(s) { store.set(keyFor(ROOM_KEY), s); }
 
 // The Read page (js/reader.js) has its own settings too: what to read, and how the page looks to the person reading.
 const READER_KEY = 'pts.readerSettings.v1';
+// liveAnswer: seconds to answer after a buzz in a live room (said out loud, so less than answerTime, for typing).
+// autoClock: that clock starts by itself on a buzz.
+export const readerDefaults = () => ({ ...compDefaults(), typeMode: 'tb', showAnswer: true, keepScore: true, negToOther: false, liveAnswer: 2, autoClock: false });
 export function loadReaderSettings() {
-  const D = { ...compDefaults(), typeMode: 'tb', showAnswer: true, keepScore: true, negToOther: false };
+  const D = readerDefaults();
   const saved = store.get(keyFor(READER_KEY), null);
   return fill(saved && typeof saved === 'object' ? saved : {}, D);
 }
@@ -209,6 +212,7 @@ export class SettingsPanel {
     this.onChange = onChange;
     this.readOnly = false;
     this.roomMode = false;
+    this.liveRoom = false;    // reader: hosting a live room (js/live.js)
     this.onePacket = false;   // reader: one packet is being read, so which packets to draw from isn't a choice
     this.tab = store.get(TAB_KEY, 'reading');
     if (!TABS.some(([k]) => k === this.tab)) this.tab = 'reading';
@@ -299,7 +303,7 @@ export class SettingsPanel {
         check('Show the answer with the question', () => s.showAnswer !== false, v => { s.showAnswer = v; }, 'view',
           'Off: the answer stays hidden until you press Show answer, so you can play along.')),
       group(null,
-        check('Keep score', () => s.keepScore !== false, v => { s.keepScore = v; }, 'view',
+        this.liveRoom ? null : check('Keep score', () => s.keepScore !== false, v => { s.keepScore = v; }, 'view',
           'Buttons for who got it, and the score. Off: just the questions, and every toss-up is followed by its bonus.'),
         check('Sound when time is up', () => s.sound, v => { s.sound = v; }, 'view'),
         gestureCheck('Double tap the question or swipe left for the next one, swipe right to go back.'))) : el('div', {},
@@ -522,8 +526,9 @@ export class SettingsPanel {
       stageChips || rounds ? group('Rounds', stageChips, rounds) : null);
 
     // ── Scoring: timing and points ────────────────────────────────────────
-    const D = compDefaults();
-    const ruleKeys = RULE_KEYS.filter(k => !this.reader || k !== 'autoNext');
+    const D = this.reader ? readerDefaults() : compDefaults();
+    // someone reading has no typed answers to time; only a live room times the answer after a buzz
+    const ruleKeys = this.reader ? [...RULE_KEYS.filter(k => !['autoNext', 'answerTime', 'visualAnswerTime'].includes(k)), ...(this.liveRoom ? ['liveAnswer', 'autoClock'] : [])] : RULE_KEYS;
     const rulesNote = el('div', { class: 'rules-note' });
     const drawRulesNote = () => rulesNote.replaceChildren(ruleKeys.some(k => s[k] !== D[k])
       ? el('button', { class: 'link-btn', type: 'button', onclick: () => { for (const k of ruleKeys) s[k] = D[k]; redraw('rules'); } }, 'Back to the standard rules')
@@ -531,11 +536,14 @@ export class SettingsPanel {
     const scoring = el('div', {},
       group('Time',
         num('buzzWindow', 'To buzz after a toss-up', 1, 60, 's'),
-        num('answerTime', 'To answer after buzzing', 2, 60, 's'),
+        this.reader ? null : num('answerTime', 'To answer after buzzing', 2, 60, 's'),
+        this.liveRoom ? num('liveAnswer', 'To answer after buzzing', 1, 60, 's') : null,
         num('bonusTime', 'For a bonus', 3, 120, 's', 'In mixed mode, how long players have to buzz after a bonus is read. In other modes, how long the bonus winner has to answer.'),
         facets.visuals ? num('visualTime', 'For a visual bonus', 3, 120, 's', 'The same, for a bonus that comes with a picture.') : null,
-        facets.visuals ? num('visualAnswerTime', 'To answer after buzzing on a visual bonus', 2, 120, 's', 'In mixed mode, how long you have to answer once you buzz on a bonus that comes with a picture.') : null,
+        facets.visuals && !this.reader ? num('visualAnswerTime', 'To answer after buzzing on a visual bonus', 2, 120, 's', 'In mixed mode, how long you have to answer once you buzz on a bonus that comes with a picture.') : null,
         this.reader ? null : num('autoNext', 'Next question after', 0, 30, 's', 'Goes on to the next question by itself this many seconds after the answer. 0 = wait for Next.'),
+        this.liveRoom ? check('Start the time to answer when someone buzzes', () => s.autoClock === true, v => { s.autoClock = v; drawRulesNote(); }, 'rules',
+          'Off: you start it yourself, for example after saying who buzzed.') : null,
         this.reader ? null : hint('0 for “Next question after” waits for you to press Next.')),
       group('Points',
         num('tossupPts', 'Toss-up', 0, 50, 'pts'),
@@ -622,7 +630,7 @@ export class SettingsPanel {
       this.readOnly ? hint('The host controls the room settings.') : null,
       tablist, ...Object.values(panels));
 
-    this.root.replaceChildren(el('h2', {}, this.roomMode ? 'Room settings' : this.reader ? 'Reading settings' : 'Settings'), fieldset, foot);
+    this.root.replaceChildren(el('h2', {}, this.roomMode || this.liveRoom ? 'Room settings' : this.reader ? 'Reading settings' : 'Settings'), fieldset, foot);
     this.showTab(panels[this.tab] ? this.tab : 'reading', false);
   }
 

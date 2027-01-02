@@ -2,18 +2,21 @@
 // The whole question and its answer are up at once; the reader presses who got it, and the page keeps the score, the
 // clocks and the place in the packet. What comes next and who got what is ReaderGame (js/reader-game.js); which
 // questions, with the same filters as practice, is the settings panel (js/settings.js, its `reader` mode).
+// The same page is the host's side of a live room (this.live, js/live.js): who buzzed shows above the scores, the
+// clocks show on everyone's device, and the players are listed beside the question.
 import { $, el, store } from './util.js';
 import { tokenize, tokensHtml, richText, plainText } from './text.js';
 import { play, wakeSound } from './sound.js';
 import { Bookmarks } from './bookmarks.js';
 import { starButton, visualFigure, reportButton, shareButton, googleButton, packetAnswerHtml, pictureCreditLine } from './game-view.js';
 import { SettingsPanel, loadReaderSettings, saveReaderSettings, textSize } from './settings.js';
-import { ReaderGame, MAX_SIDES, pickSubject, pickSubcat, subcatsOf, pickedParts } from './reader-game.js';
+import { ReaderGame, pickSubject, pickSubcat, subcatsOf, pickedParts } from './reader-game.js';
 import { SUBJECT_SHORT, SUBCATEGORY_SHORT } from './questions.js';
 import { difficultyBadge, formatDifficulty, roundKey } from './difficulty.js';
 import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
 import { setName, setNodes, sourceNodes, packetsLink } from './sets.js';
+import { roomBar, actsNodes, totalsNode, playerGroups, editText, points } from './live.js';
 
 const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
 const roundName = r => (/^\d+$/.test(r) ? `Round ${r}` : r);
@@ -32,11 +35,15 @@ export class Reader {
     this.game = null;
     this.comp = null;
     this.clock = null;
+    this.live = null;       // hosting a live room: {host (LiveHost), link, leave(), onPicture(player)}
     this.peek = false;      // the answer was asked for (when it's hidden)
     this.picking = true;    // phones: the packet and round choices are open
     $('#rd-clear').addEventListener('click', () => this.newGame());
     $('#rd-download').addEventListener('click', () => this.download());
     document.addEventListener('keydown', e => this.key(e));
+    // moving through the buttons with Tab: Enter and Space press the button, as anywhere (hosting, they're shortcuts)
+    document.addEventListener('keydown', e => { if (e.key === 'Tab') this.tabbing = true; }, true);
+    document.addEventListener('pointerdown', () => { this.tabbing = false; }, true);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.stayAwake(); });
     Bookmarks.on('change', () => { if (!this.hidden) this.drawStar(); });
     installGestures(this.stage, {
@@ -51,7 +58,111 @@ export class Reader {
 
   get hidden() { return $('#view-read').hidden; }
   get gameKey() { return `pts.reader.v1${this.comp === 'sb' ? '' : `.${this.comp}`}`; }
-  save() { if (this.game) store.set(this.gameKey, this.game.toJSON()); }
+  save() {
+    if (this.live) { this.live.save(); this.live.host.changed(); } else if (this.game) store.set(this.gameKey, this.game.toJSON());
+  }
+  get room() { return this.live?.host.room || null; }
+  get keeps() { return !!this.live || this.settings.keepScore !== false; }
+
+  // ── Hosting a live room ──────────────────────────────────────────────
+  // live: {host, link, leave, save, onPicture}; null when the room closes (the page's own game comes back).
+  setLive(live) {
+    this.stopClock();
+    this.live = live;
+    this.panel.liveRoom = !!live;
+    this.comp = null;      // the game is set up again by refresh()
+    $('#view-read').classList.toggle('live', !!live);
+    for (const [id, at] of [['rd-live', '.rd-dock'], ['rd-players', '.play-side'], ['rd-room', '.play-side']]) {
+      let box = $(`#${id}`);
+      if (!box) $(`#view-read ${at}`).prepend(box = el('div', { id, class: { 'rd-room': 'room-bar', 'rd-live': 'rd-live', 'rd-players': 'panel rd-players' }[id] }));
+      box.hidden = !live;
+      if (!live) box.replaceChildren();
+    }
+    this.sig = {};
+    this.byHand = false;    // the buttons to rule for any team are open
+    this.editing = false;   // the players' teams can be changed
+    if (!live) return;
+    live.host.on('change', () => this.drawRoom());
+    live.host.on('buzz', () => this.onBuzz());
+    live.host.on('sys', text => { if (this.live === live) $('#rd-room .room-role').textContent = text; });
+    $('#rd-room').replaceChildren(...roomBar({
+      code: live.host.code, link: live.link, role: 'Keep this tab open.',
+      leave: el('button', { class: 'btn small', type: 'button', onclick: () => live.leave() }, el('span', { class: 'l' }, 'Close room'), el('span', { class: 's' }, 'Close')),
+    }));
+  }
+  onBuzz() {
+    this.stopClock();
+    if (this.settings.sound) play('buzz');
+    if (this.settings.autoClock && this.game.cur && !this.game.done) { this.toggleClock('answer'); if (this.clock) this.clock.auto = true; }
+  }
+  // Something changed in the room: who's here, who buzzed, a team. Parts that look the same aren't drawn again, so a
+  // button isn't swapped under the finger pressing it.
+  drawRoom() {
+    if (!this.live || this.comp == null) return;
+    const room = this.room, st = room.state();
+    const part = (name, what, draw) => { const now = JSON.stringify(what); if (this.sig[name] !== now) { this.sig[name] = now; draw(); } };
+    const clocks = [!!st.buzz, st.q?.k, st.done];
+    part('strip', [st.why, st.buzz, st.got, st.bonus, st.q?.k, st.done, st.teams.map(t => t.name), st.players.length, this.byHand], () => this.drawStrip(st));
+    part('sides', [st.teams, st.q?.k, st.done, this.game.cur?.marks, st.buzz?.side, this.byHand], () => this.drawSides());
+    part('clocks', clocks, () => this.drawClocks());
+    part('controls', [st.q?.k, st.done, st.why, this.game.size], () => this.drawControls());
+    part('history', room.rows(), () => this.drawHistory());
+    part('players', [st.players, st.teams, st.buzz?.id, this.editing], () => this.drawPlayers(st));
+  }
+
+  // Who has the floor, with the three rulings; or whether the buzzers are on.
+  drawStrip(st = this.room.state()) {
+    const box = $('#rd-live'), g = this.game, team = id => st.teams.find(t => t.id === id)?.name || '';
+    const btn = (text, key, fn, cls = '', title = '') => el('button', { class: `btn ${cls}`, type: 'button', title, onclick: fn }, text, key ? [' ', el('kbd', {}, key)] : null);
+    const rule = (side, m, text, key) => btn(text, key, () => this.mark(side, m), `rd-rule ${m}`);
+    // for someone with no device, or to change a ruling
+    const hand = () => btn(this.byHand ? 'Done' : 'Rule by hand', '', () => { this.byHand = !this.byHand; this.drawRoom(); }, 'rd-hand', 'Mark any team, without a buzz, or change a ruling');
+    const b = st.buzz, off = (text, ...more) => [el('p', { class: 'rd-who quiet' }, text), more.length ? el('div', { class: 'rd-rules' }, ...more) : ''];
+    let parts;
+    if (b) {
+      parts = [el('p', { class: 'rd-who' }, el('b', {}, b.name), b.name !== team(b.side) ? el('span', {}, team(b.side)) : '',
+        b.also.length ? el('small', {}, `then ${b.also.map(a => `${a.name} +${(a.ms / 1000).toFixed(2)} s`).join(', ')}`) : ''),
+        el('div', { class: 'rd-rules' }, ...(st.q ? [rule(b.side, 'right', 'Correct', 'C'), rule(b.side, 'neg', 'Neg', 'N'), rule(b.side, 'wrong', 'Incorrect', 'I')] : []),
+          btn('Clear', 'X', () => this.dropBuzz(), '', "This buzz doesn't count: turns the buzzers back on"))];
+    } else if (!st.q) parts = off(st.players.length ? 'Players can try their buzzers until you start.' : 'Waiting for players. They join on the Rooms page with the code.');
+    else if (st.bonus != null) {
+      const m = g.cur.marks[st.bonus]?.m;
+      parts = [el('p', { class: 'rd-who' }, el('span', {}, 'Bonus for'), el('b', {}, team(st.bonus)), m ? el('small', {}, m === 'right' ? 'Correct' : 'Incorrect') : ''),
+        el('div', { class: 'rd-rules' }, rule(st.bonus, 'right', 'Correct', 'C'), rule(st.bonus, 'wrong', 'Incorrect', 'I'))];
+      for (const x of parts[1].children) x.setAttribute('aria-pressed', String(x.classList.contains(m)));
+    } else if (st.why === 'over') parts = off(`${st.got.n ? `${st.got.n}${st.got.n === team(st.got.s) ? '' : ` (${team(st.got.s)})`}` : team(st.got.s)} got it.`, hand());
+    else if (st.why === 'out') parts = off('Nobody got it.', hand());
+    else {
+      parts = off(st.why === 'time' ? 'Time is up. The buzzers are off.' : st.why ? 'The buzzers are off.' : 'The buzzers are on.',
+        hand(), btn(st.why ? 'Turn on' : 'Turn off', 'O', () => this.toggleBuzzers()));
+    }
+    // phones: the answer is often behind these buttons, so it's here too while a ruling is due
+    const q = g.q();
+    if (q && (b || st.bonus != null) && (this.settings.showAnswer !== false || this.peek)) {
+      parts.splice(1, 0, el('p', { class: 'rd-strip-key', html: q.choices && q.answerLetter ? `${q.answerLetter}) ${richText(q.answerText)}` : richText(q.answer) }));
+    }
+    box.classList.toggle('lit', !!b);
+    box.replaceChildren(...parts);
+  }
+  dropBuzz() { this.room.dropBuzz(); this.stopClock(); this.save(); }
+  toggleBuzzers() {
+    const room = this.room;
+    if (['time', 'host'].includes(room.why)) room.open(); else if (!room.why) room.close('host', performance.now());
+    this.stopClock();
+    this.save();
+  }
+  drawPlayers(st = this.room.state()) {
+    const box = $('#rd-players'), host = this.live.host;
+    if (box.contains(document.activeElement) && document.activeElement.matches('select')) { this.sig.players = ''; return; }   // drawn once the list closes
+    const tools = !this.editing ? null : p => el('span', { class: 'lv-tools' },
+      el('select', { 'aria-label': `${p.name}'s team`, title: 'Move to another team', onblur: () => this.drawRoom(), onchange: e => { const v = e.target.value; e.target.blur(); this.room.setSide(p.id, v === 'solo' ? 'solo' : +v); this.save(); } },
+        p.side == null ? el('option', { value: '', selected: true }, 'No team') : '',
+        st.teams.filter(t => !t.solo).map(t => el('option', { value: t.id, selected: t.id === p.side }, t.name)),
+        el('option', { value: 'solo', selected: st.teams.find(t => t.id === p.side)?.solo === p.id }, 'On their own')),
+      el('button', { class: 'btn small', type: 'button', title: 'Take out of the room', 'aria-label': `Take ${p.name} out of the room`, onclick: () => { host.kick(p.id); this.live.save(); } }, '✕'));
+    box.replaceChildren(el('div', { class: 'rd-players-head' }, el('h2', {}, 'Players'),
+      st.players.length ? el('button', { class: 'link-btn', type: 'button', onclick: () => { this.editing = !this.editing; this.drawRoom(); } }, this.editing ? 'Done' : 'Move or remove') : ''), ...playerGroups(st, { tools, onPicture: this.live.onPicture }));
+  }
 
   // ── Coming and going ─────────────────────────────────────────────────
   // The page opens, or the questions changed (loaded, the other competition, more banks, the ratings).
@@ -62,7 +173,7 @@ export class Reader {
       this.stopClock();
       this.comp = b.comp;
       this.settings = loadReaderSettings();
-      this.game = new ReaderGame(store.get(this.gameKey, null));
+      this.game = this.live ? this.room.game : new ReaderGame(store.get(this.gameKey, null));
       this.picking = !this.game.cur;
     }
     if (this.hidden) return;   // drawn when it's opened
@@ -70,7 +181,7 @@ export class Reader {
     this.drawPanel();
     this.draw();
   }
-  leave() { this.stopClock(); this.lock?.release?.().catch(() => {}); this.lock = null; }
+  leave() { if (this.live) return; this.stopClock(); this.lock?.release?.().catch(() => {}); this.lock = null; }
 
   // Settings that came from another device.
   synced() {
@@ -125,6 +236,7 @@ export class Reader {
     this.stopClock();
     this.peek = false;
     this.picking = false;
+    this.byHand = false;
     this.save();
     this.draw();
     if (ok) this.toTop();
@@ -149,10 +261,11 @@ export class Reader {
   mark(side, m) {
     const g = this.game;
     const had = JSON.stringify(g.cur?.marks);
-    g.mark(side, m);
+    if (this.live) this.room.mark(side, m); else g.mark(side, m);
     if (JSON.stringify(g.cur?.marks) === had) return;
     if (g.cur.marks[side]) this.stopClock();
     this.save();
+    if (this.live) return;   // drawRoom has drawn it
     this.drawSides();
     this.drawClocks();
     this.drawControls();
@@ -160,14 +273,22 @@ export class Reader {
   }
 
   // ── Clocks ───────────────────────────────────────────────────────────
-  // Toss-up: time to buzz once it's read, and time to answer after a buzz. Bonus: time to answer.
+  // Toss-up: time to buzz once it's read. Bonus: time to answer. In a live room also the time to answer after a buzz
+  // (owner, 2027-01-02: 2 seconds there, and no such clock on the Read page).
   clocks() {
     const g = this.game, q = g.q(), s = this.settings;
     if (!q || g.done) return [];
     const bonusTime = q.image ? s.visualTime ?? 30 : s.bonusTime;
-    if (g.cur.kind === 'bonus') return [{ id: 'main', label: 'To answer', s: bonusTime, key: 'Space' }];
-    return [{ id: 'main', label: 'To buzz', s: q.type === 'bonus' ? bonusTime : s.buzzWindow, key: 'Space' },
-      { id: 'answer', label: 'To answer', s: q.image ? s.visualAnswerTime ?? 14 : s.answerTime, key: 'T' }];
+    const buzzed = !!this.room?.buzz, bonus = g.cur.kind === 'bonus';
+    const main = bonus ? { id: 'main', label: this.live ? 'Bonus' : 'To answer', s: bonusTime } : { id: 'main', label: 'To buzz', s: q.type === 'bonus' ? bonusTime : s.buzzWindow };
+    const answer = this.live && (!bonus || buzzed) ? [{ id: 'answer', label: 'To answer', s: s.liveAnswer, key: buzzed ? 'Space' : '' }] : [];
+    return [{ ...main, key: buzzed ? '' : 'Space' }, ...answer];
+  }
+  // Hosting: the clock goes to every player's page.
+  tellClock() {
+    if (!this.live) return;
+    const c = this.clock;
+    this.live.host.setClock(c && { id: c.id, label: c.label, ms: c.ms, end: c.end, over: c.over });
   }
   toggleClock(id) {
     if (this.clock?.id === id && !this.clock.over) { this.stopClock(); return; }
@@ -175,15 +296,18 @@ export class Reader {
     if (!c) return;
     this.stopClock();
     wakeSound();
-    this.clock = { id, ms: c.s * 1000, end: performance.now() + c.s * 1000, over: false, warned: c.s <= 10 };
+    if (id === 'main') this.room?.open();
+    this.clock = { id, label: c.label, ms: c.s * 1000, end: performance.now() + c.s * 1000, over: false, warned: c.s <= 10 };
     this.clock.timer = setInterval(() => this.tick(), 100);
     this.drawClocks();
+    this.tellClock();
   }
   stopClock() {
     if (!this.clock) return;
     clearInterval(this.clock.timer);
     this.clock = null;
     if (this.game) this.drawClocks();
+    this.tellClock();
   }
   tick() {
     const c = this.clock, left = c.end - performance.now();
@@ -192,7 +316,9 @@ export class Reader {
       clearInterval(c.timer);
       c.over = true;
       if (this.settings.sound) play('time');
+      if (c.id === 'main') this.room?.close('time', c.end);   // the time to buzz ran out
       this.drawClocks();
+      this.tellClock();
       return;
     }
     const b = $(`#rd-clocks [data-clock="${c.id}"]`);
@@ -205,8 +331,8 @@ export class Reader {
       const on = this.clock?.id === c.id, over = on && this.clock.over;
       return el('button', {
         class: `btn rd-clock${on ? (over ? ' over' : ' on') : ''}`, type: 'button', dataset: { clock: c.id }, onclick: () => this.toggleClock(c.id),
-        title: `Time ${c.label.toLowerCase()}: ${c.s} seconds (${c.key}). Press again to stop.`, 'aria-pressed': String(on && !over),
-      }, el('span', {}, over ? 'Time!' : c.label), el('b', {}, over ? '' : `${on ? Math.ceil((this.clock.end - performance.now()) / 1000) : c.s} s`), el('kbd', {}, c.key));
+        title: `${c.label === 'Bonus' ? 'Time for the bonus' : `Time ${c.label.toLowerCase()}`}: ${c.s} seconds${c.key ? ` (${c.key})` : ''}. Press again to stop.`, 'aria-pressed': String(on && !over),
+      }, el('span', {}, over ? 'Time!' : c.label), el('b', {}, over ? '' : `${on ? Math.ceil((this.clock.end - performance.now()) / 1000) : c.s} s`), c.key ? el('kbd', {}, c.key) : null);
     }));
   }
 
@@ -220,7 +346,9 @@ export class Reader {
     this.drawClocks();
     this.drawControls();
     this.drawHistory();
-    if (g.cur) this.stayAwake();
+    this.sig = {};
+    this.drawRoom();
+    if (g.cur || this.live) this.stayAwake();
   }
 
   where() { const p = this.game.pick; return `${setName(p.set)}${p.round ? `, ${roundName(p.round)}` : ''}`; }
@@ -380,7 +508,7 @@ export class Reader {
         up ? el('p', {}, el('button', { class: 'btn primary', type: 'button', onclick: () => { this.choose({ round: up }); this.next(); } }, `Read ${roundName(up)}`)) : null);
     }
     if (g.cur) return p(b.loading ? `Loading ${b.loading}…` : "The question you were on isn't loaded. Press Next to go on.");
-    if (g.packet && !g.pick.set) return el('div', {}, p('Read questions out loud to people in the room with you. You see the whole question and its answer, press who got it, and the score is kept here.'), p('Pick a packet above, or switch to Random.'));
+    if (g.packet && !g.pick.set) return el('div', {}, p(this.live ? "You read the questions out loud; only you see them. Players buzz on their own devices, and you rule on each answer." : 'Read questions out loud to people in the room with you. You see the whole question and its answer, press who got it, and the score is kept here.'), p('Pick a packet above, or switch to Random.'));
     if (!g.size && g.packet && g.full && !b.loading) {
       const only = pickedParts(this.settings.filters).length && g.matching(g.pick).length;
       return el('div', {}, p(only ? `${this.where()} has nothing in ${this.subjectText()}.` : `Your settings leave out all of ${this.where()}. `),
@@ -391,7 +519,7 @@ export class Reader {
     return el('div', {},
       p(g.packet ? `${this.where()}: ${plural(g.list.length, 'question')}${pickedParts(this.settings.filters).length ? ` (${this.subjectText()})` : ''}.` : `Random questions, from ${plural(g.size, 'question')}.`),
       g.packet && left > 0 ? p(`The subjects and settings you picked leave out ${plural(left, 'question')} of it. `, el('button', { class: 'link-btn', type: 'button', onclick: () => this.wholePacket() }, 'Read all of it')) : null,
-      p(el('span', { class: 'keys-only' }, 'Press ', el('kbd', {}, 'N'), ' or '), el('span', { class: 'touch-only' }, 'Tap '), el('b', {}, 'Start'), ' for the first question.'));
+      p(el('span', { class: 'keys-only' }, 'Press ', el('kbd', {}, this.live ? 'Enter' : 'N'), ' or '), el('span', { class: 'touch-only' }, 'Tap '), el('b', {}, 'Start'), ' for the first question.'));
   }
   // The round after this one that has questions to read.
   nextRound() {
@@ -414,45 +542,83 @@ export class Reader {
     const on = !!q && !g.done;
     const earned = on && g.wantsBonus(), could = on && !earned && g.canBonus();
     const btn = (label, key, fn, attrs = {}) => el('button', { class: 'btn', type: 'button', onclick: fn, ...attrs }, label, key ? [' ', el('kbd', {}, key)] : null);
-    const second = earned ? btn('Skip bonus', 'S', () => this.next('skip')) : could ? btn('Read its bonus', '', () => this.next('bonus'), { title: 'Nobody got the toss-up: read its bonus anyway' }) : null;
+    const live = !!this.live;
+    const second = earned ? btn('Skip bonus', 'S', () => this.next('skip')) : could ? btn('Read its bonus', live ? 'B' : '', () => this.next('bonus'), { title: 'Nobody got the toss-up: read its bonus anyway' }) : null;
     $('#rd-controls').replaceChildren(...[
       btn('Back', '←', () => this.back(), { disabled: !g.canBack }),
-      btn(!g.cur ? 'Start' : earned ? 'Bonus' : 'Next', 'N', () => this.next(), { class: 'btn primary', disabled: g.done || !g.size }),
+      btn(!g.cur ? 'Start' : earned ? 'Bonus' : 'Next', live ? (earned ? 'B' : 'Enter') : 'N', () => this.next(), { class: 'btn primary', disabled: g.done || !g.size }),
       second].filter(Boolean));
   }
 
   drawSides() {
     const g = this.game, s = this.settings, box = $('#rd-sides'), status = $('#rd-status');
-    const on = s.keepScore !== false;
+    const on = this.keeps;
+    if (this.live && box.contains(document.activeElement) && document.activeElement.matches('input')) { if (this.sig) this.sig.sides = ''; return; }   // a score is being typed
     box.hidden = !on;
     status.textContent = '';
     if (!on) return;
     const e = g.done ? null : g.cur, can = e ? g.eligible(e) : [];
-    if (e?.kind === 'bonus') {
+    if (e?.kind === 'bonus' && !this.live) {
       const w = g.winner(g.byKey.get(e.of));
       status.textContent = w != null ? `Bonus for ${g.sides.find(x => x.id === w).name}.` : e.of ? 'Nobody earned this bonus: anyone can answer.' : 'This bonus is read without its toss-up: anyone can answer.';
     }
-    const kinds = e?.kind === 'bonus' ? ['right', 'wrong'] : ['right', 'neg', 'wrong'];
+    const kinds = this.live && !(e && this.byHand) ? [] : e?.kind === 'bonus' ? ['right', 'wrong'] : ['right', 'neg', 'wrong'];
+    const words = this.live ? { right: 'Correct', neg: 'Neg', wrong: 'Incorrect' } : { right: 'Right', neg: 'Neg', wrong: 'Wrong' };
     box.dataset.n = g.sides.length;
     box.replaceChildren(...g.sides.map((side, i) => {
       const mine = e?.marks[side.id]?.m;
       const pts = { right: e?.kind === 'bonus' ? s.bonusPts : s.tossupPts, neg: s.interruptPenalty };
-      const tip = { right: `Right: +${pts.right}${i < 9 ? ` (${i + 1})` : ''}`, wrong: 'Wrong, no points',
+      const tip = { right: `${words.right}: +${pts.right}${i < 9 ? ` (${i + 1})` : ''}`, wrong: `${words.wrong}, no points`,
         neg: `Neg, wrong before the question was finished: ${s.negToOther && g.sides.length === 2 ? `+${pts.neg} to the other team` : `−${pts.neg}`}${i < 9 ? ` (Shift+${i + 1})` : ''}` };
-      return el('div', { class: `rd-side${e && !can.includes(side.id) ? ' off' : ''}`, role: 'group', 'aria-label': side.name },
-        el('button', { class: 'rd-name', type: 'button', title: 'Names, scores, more teams', onclick: () => this.teams() },
-          el('span', {}, side.name), el('b', {}, String(g.score(side.id)).replace('-', '−'))),
-        el('div', { class: 'rd-marks' }, kinds.map(m => el('button', {
+      return el('div', { class: `rd-side${e && !can.includes(side.id) ? ' off' : ''}${this.room?.buzz?.side === side.id ? ' buzzing' : ''}`, role: 'group', 'aria-label': side.name },
+        el('div', { class: 'rd-head' },
+          el('button', { class: 'rd-name', type: 'button', title: 'Names, scores, more teams', onclick: () => this.teams() }, el('span', {}, side.name)),
+          el('button', { class: 'rd-score', type: 'button', title: 'Change the score', 'aria-label': `${side.name}'s score: ${g.score(side.id)}. Change it`, onclick: x => this.editScore(side, x.currentTarget) }, points(g.score(side.id)))),
+        kinds.length ? el('div', { class: 'rd-marks' }, kinds.map(m => el('button', {
           class: `btn small rd-mark ${m}`, type: 'button', title: tip[m], 'aria-pressed': String(mine === m), disabled: !can.includes(side.id),
           onclick: () => this.mark(side.id, m),
-        }, MARKS[m][0]))));
+        }, words[m]))) : null);
     }));
+  }
+
+  // The score turns into a box to type in: Enter or leaving it saves, Esc doesn't.
+  editScore(side, button) {
+    const g = this.game, was = g.score(side.id);
+    let done = false;
+    const finish = save => {
+      if (done) return;
+      done = true;
+      const v = Math.round(+input.value);
+      if (save && input.value.trim() !== '' && v !== was) g.setScore(side.id, v);
+      input.blur();
+      input.remove();
+      this.save();
+      this.drawSides();
+      if (!this.live) this.drawControls();
+    };
+    const input = el('input', { class: 'rd-score', type: 'number', step: 1, value: was, 'aria-label': `${side.name}'s score`, onblur: () => finish(true),
+      onkeydown: e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(e.key === 'Enter'); } } });
+    button.replaceWith(input);
+    input.focus();
+    input.select();
   }
 
   drawHistory() {
     const g = this.game, list = $('#rd-history');
     const read = g.played.filter(e => g.q(e));
     $('#rd-clear').disabled = $('#rd-download').disabled = !read.length;
+    $('#rd-history-h').textContent = this.live ? 'Who buzzed' : 'Questions read';
+    if (this.live) {
+      const name = id => g.sides.find(s => s.id === id)?.name || '';
+      const back = e => { this.jump(e); this.byHand = true; this.drawRoom(); if (document.body.dataset.sheet) $('#sheet-close').click(); };
+      list.replaceChildren(...this.room.rows().slice(-80).reverse().map(r => {
+        const inner = [el('span', { class: 'lv-what' }, r.edit ? 'Score changed' : `${r.label} · ${r.subject}`), totalsNode(r.totals, g.sides),
+          el('span', { class: 'lv-acts' }, r.edit ? editText(r.edit, name) : actsNodes(r.acts, name, r.up ? 'Being read' : 'Nobody'))];
+        return el('li', { class: 'lv-row' }, r.edit ? el('div', { class: 'lv-row-in' }, inner)
+          : el('button', { class: 'lv-row-in', type: 'button', title: 'Back to this question, to see it or change a ruling', onclick: () => back(g.byKey.get(+r.id.slice(1))) }, inner));
+      }));
+      return;
+    }
     list.replaceChildren(...read.slice(-80).reverse().map(e => {
       const q = g.q(e);
       const marks = g.sides.filter(s => e.marks[s.id]);
@@ -467,15 +633,15 @@ export class Reader {
   // ── Teams, scores, sessions ──────────────────────────────────────────
   teams() {
     const g = this.game, d = $('#dialog');
-    const done = () => { this.save(); this.drawSides(); this.drawControls(); this.drawHistory(); };
+    const done = () => { this.room?.tidy(); this.save(); this.drawSides(); this.drawControls(); this.drawHistory(); };
     const rows = el('div', { class: 'rd-teams' });
     const draw = () => rows.replaceChildren(...g.sides.map(s => el('div', { class: 'rd-team' },
-      el('input', { value: s.name, maxlength: 24, 'aria-label': 'Name', autocomplete: 'off', spellcheck: 'false', oninput: e => { s.name = e.target.value.trim() || `Team ${s.id}`; done(); } }),
+      el('input', { value: s.name, maxlength: 24, disabled: !!s.solo, 'aria-label': 'Name', autocomplete: 'off', spellcheck: 'false', oninput: e => { s.name = e.target.value.trim() || `Team ${s.id}`; done(); } }),
       el('input', { type: 'number', value: g.score(s.id), 'aria-label': `${s.name}'s score`, title: 'Change the score by hand', onchange: e => { g.setScore(s.id, Math.round(+e.target.value)); e.target.value = g.score(s.id); done(); } }),
       el('button', { class: 'btn small', type: 'button', 'aria-label': `Remove ${s.name}`, title: 'Remove', disabled: g.sides.length < 2, onclick: () => { g.removeSide(s.id); draw(); done(); } }, '✕'))),
-      ...(g.sides.length < MAX_SIDES ? [el('button', { class: 'link-btn', type: 'button', onclick: () => { g.addSide(); draw(); done(); rows.querySelector('.rd-team:last-of-type input').select(); } }, 'Add a team or player')] : []));
+      ...(g.sides.length < g.maxSides ? [el('button', { class: 'link-btn', type: 'button', onclick: () => { g.addSide(); draw(); done(); rows.querySelector('.rd-team:last-of-type input').select(); } }, 'Add a team or player')] : []));
     draw();
-    d.replaceChildren(el('h2', {}, 'Teams and scores'), el('p', {}, 'Rename them, fix a score, or add more: a name can be a team or one person.'), rows,
+    d.replaceChildren(el('h2', {}, 'Teams and scores'), el('p', {}, this.live ? 'Rename them, fix a score, or add more. Players pick one when they join; move them in the list of players.' : 'Rename them, fix a score, or add more: a name can be a team or one person.'), rows,
       el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => { d.close(); this.newGame(); } }, 'New game'),
         el('button', { class: 'btn primary', type: 'button', onclick: () => d.close() }, 'Done')));
     d.showModal();
@@ -498,11 +664,12 @@ export class Reader {
   key(e) {
     if (this.hidden || !this.game || $('#dialog').open || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.matches('input, textarea, select, [contenteditable]')) { if (e.key === 'Escape') e.target.blur(); return; }
+    if (this.live && (e.key === 'Enter' || e.key === ' ') && this.tabbing && e.target.matches('button, a, summary')) return;
     const k = e.key.toLowerCase(), digit = /^Digit([1-9])$/.exec(e.code || '')?.[1];
     const g = this.game;
-    if (digit && this.settings.keepScore !== false) { const s = g.sides[digit - 1]; if (s && g.cur) this.mark(s.id, e.shiftKey && g.cur.kind !== 'bonus' ? 'neg' : 'right'); }
+    if (this.live && this.liveKey(k)) { e.preventDefault(); e.target.blur?.(); return; }
+    if (digit && this.keeps) { const s = g.sides[digit - 1]; if (s && g.cur) this.mark(s.id, e.shiftKey && g.cur.kind !== 'bonus' ? 'neg' : 'right'); }
     else if (k === ' ') this.toggleClock('main');
-    else if (k === 't') this.toggleClock(this.clocks().at(-1)?.id);
     else if (k === 'n' || k === 'arrowright') this.next();
     else if (k === 'arrowleft') this.back();
     else if (k === 's') this.next('skip');
@@ -512,9 +679,28 @@ export class Reader {
     e.preventDefault();
   }
 
+  // The host's keys (owner, 2027-01-02): Space the clock that's due, Enter next, B the bonus, C / N / I the ruling.
+  liveKey(k) {
+    const room = this.room, e = room.entry;
+    const to = room.buzz?.side ?? room.bonusFor;
+    if (k === ' ') {
+      const id = room.buzz ? 'answer' : 'main';
+      if (this.clock?.auto && this.clock.id === id) this.stopClock();   // it started itself a moment ago: start it again, don't stop it
+      this.toggleClock(id);
+    } else if (k === 'enter') this.next();
+    else if (k === 'b') { if (this.game.canBonus()) this.next('bonus'); }
+    else if (k === 'c' || k === 'n' || k === 'i') {
+      const m = { c: 'right', n: 'neg', i: 'wrong' }[k];
+      if (e && to != null && !(m === 'neg' && e.kind === 'bonus') && e.marks[to]?.m !== m) this.mark(to, m);
+    } else if (k === 'x') { if (room.buzz) this.dropBuzz(); }
+    else if (k === 'o') { if (e && !room.buzz) this.toggleBuzzers(); }
+    else return false;
+    return true;
+  }
+
   // The screen stays on while a question is being read (phones dim after half a minute).
   async stayAwake() {
-    if (this.hidden || !this.game?.cur || (this.lock && !this.lock.released) || !navigator.wakeLock) return;
+    if (this.hidden || !(this.game?.cur || this.live) || (this.lock && !this.lock.released) || !navigator.wakeLock) return;
     try { this.lock = await navigator.wakeLock.request('screen'); if (this.hidden) this.leave(); } catch { /* low battery, or not allowed */ }
   }
 }

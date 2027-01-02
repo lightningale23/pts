@@ -51,6 +51,8 @@
   <link rel="modulepreload" href="js/game-view.js">
   <link rel="modulepreload" href="js/gestures.js">
   <link rel="modulepreload" href="js/gif.js">
+  <link rel="modulepreload" href="js/live-game.js">
+  <link rel="modulepreload" href="js/live.js">
   <link rel="modulepreload" href="js/mathval.js">
   <link rel="modulepreload" href="js/net.js">
   <link rel="modulepreload" href="js/picture.js">
@@ -273,30 +275,39 @@
     <section id="view-rooms" class="view" hidden>
       <div class="narrow">
         <h1>Rooms</h1>
-        <p class="lede">Play live with friends or your team. One person creates a room and shares the code; everyone hears the same question and races to buzz.</p>
+        <p class="lede">Play live with friends or your team. One person opens a room and shares its code; everyone else joins with it. pts can read the questions, or you can.</p>
         <div class="lobby">
           <label class="field">Your name
             <input id="lobby-name" maxlength="24" placeholder="e.g. Toby" autocomplete="off" autocorrect="off" spellcheck="false">
           </label>
           <!-- online --><p class="lobby-me" id="lobby-me"></p><!-- /online -->
           <div class="lobby-cards">
-            <div class="lobby-card">
-              <h2>Create a room</h2>
-              <p>You'll pick the subjects and reading speed; your next room starts with the settings from your last one. Keep this tab open — the room lives in your browser.</p>
-              <button class="btn primary" id="lobby-create" type="button">Create room</button>
-            </div>
-            <div class="lobby-card">
+            <div class="lobby-card lobby-join">
               <h2>Join a room</h2>
               <label class="field">Room code
                 <input id="lobby-code" maxlength="8" placeholder="ABCDE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
               </label>
               <button class="btn primary" id="lobby-join" type="button">Join room</button>
             </div>
+            <div class="lobby-card">
+              <h2>Create a room</h2>
+              <p>pts reads the questions and checks typed answers, and you play too. It starts with the settings from your last room.</p>
+              <button class="btn primary" id="lobby-create" type="button">Create room</button>
+            </div>
+            <div class="lobby-card">
+              <h2>Start a live room</h2>
+              <p>You read the questions out loud, in person or on a call. Players join a team and buzz on their own devices; you rule on answers and run the clocks and the score.</p>
+              <button class="btn primary" id="lobby-live" type="button">Start live room</button>
+            </div>
           </div>
+          <p class="lobby-again" id="lobby-again" hidden></p>
           <p class="status" id="lobby-status" role="status"></p>
         </div>
       </div>
     </section>
+
+    <!-- ───────── Live room, as a player (js/live.js fills it; the host gets the Read page) ───────── -->
+    <section id="view-live" class="view" hidden></section>
 
     <!-- ───────── Question database ───────── -->
     <section id="view-questions" class="view" hidden>
@@ -429,11 +440,20 @@
                 <dt><kbd>←</kbd></dt><dd>Back</dd>
                 <dt><kbd>1</kbd> <kbd>2</kbd>…</dt><dd>That team got it right (<kbd>Shift</kbd>: neg)</dd>
                 <dt><kbd>Space</kbd></dt><dd>Start or stop the clock</dd>
-                <dt><kbd>T</kbd></dt><dd>Time to answer, after a buzz</dd>
                 <dt><kbd>S</kbd></dt><dd>Skip the bonus</dd>
                 <dt><kbd>A</kbd></dt><dd>Show or hide the answer, when it starts hidden</dd>
                 <dt><kbd>B</kbd></dt><dd>Save the question</dd>
               </dl>
+              <!-- online --><h3>Hosting a live room</h3>
+              <dl class="keys">
+                <dt><kbd>Space</kbd></dt><dd>Start the clock: to buzz, to answer after a buzz, or for the bonus</dd>
+                <dt><kbd>Enter</kbd></dt><dd>Start, or next question</dd>
+                <dt><kbd>B</kbd></dt><dd>Read the bonus</dd>
+                <dt><kbd>C</kbd> <kbd>N</kbd> <kbd>I</kbd></dt><dd>Correct, neg, incorrect</dd>
+                <dt><kbd>X</kbd></dt><dd>Clear a buzz that doesn't count</dd>
+                <dt><kbd>O</kbd></dt><dd>Buzzers off or on</dd>
+                <dt><kbd>S</kbd> <kbd>←</kbd></dt><dd>Skip the bonus, go back</dd>
+              </dl><!-- /online -->
               <h3>Anywhere</h3>
               <dl class="keys">
                 <dt><kbd>?</kbd></dt><dd>Show these keys</dd>
@@ -592,12 +612,25 @@
             <li>To read only some subjects, press <b>Subjects</b> next to the packet. Pick a subject to read all of it, then pick any of its subcategories to read only those. A bonus from a subject or subcategory you didn't pick is left out too.</li>
             <li>Press <b>Right</b>, <b>Neg</b> or <b>Wrong</b> under a team and the score is kept for you. Press it again to take it back, or go <b>Back</b> to fix an earlier question.</li>
             <li>Whoever gets the toss-up gets its bonus next. If nobody does, <b>Next</b> goes to the next toss-up, and <b>Read its bonus</b> reads the bonus anyway.</li>
-            <li>The clock buttons count down the time to buzz and the time to answer, with a sound at the end. Long clocks also tick when 5 seconds are left.</li>
-            <li>Press a team's name to rename it, correct its score, or add more teams or single players.</li>
+            <li>The clock button counts down the time to buzz, or the time for a bonus, with a sound at the end. Long clocks also tick when 5 seconds are left.</li>
+            <li>Press a score to correct it. Press a team's name to rename it, or to add more teams or single players.</li>
           </ul>
           <p>This page has its own settings, with the same subjects, types and filters as practice, plus bigger text, hiding the answer until you ask for it, turning the score off, and giving a neg's points to the other team. The game is kept on this device, so closing the page doesn't lose the score. Questions you read don't count in your stats, but <b>Skip questions I've already heard</b> leaves them out.</p>
 
-          <!-- online --><h2 id="help-rooms">Rooms</h2>
+          <!-- online --><p>To have people buzz on their own devices while you read, start a <b>live room</b> instead (below).</p><!-- /online -->
+
+          <!-- online --><h2 id="help-live">Live rooms</h2>
+          <p>A live room is for a person reading the questions out loud, in person or on a call, with everyone else's phone or laptop as a buzzer. Press <b>Start live room</b> on the <b>Rooms</b> page and share the code. Players join with it like any room, then pick a team or play on their own.</p>
+          <ul>
+            <li><b>The host</b> gets the Read page: the whole question and its answer, which only they see. Whoever buzzes first shows up at once; press <b>Correct</b>, <b>Neg</b> or <b>Incorrect</b>. After a wrong answer that team is out and the others can buzz. Whoever gets the toss-up gets its bonus.</li>
+            <li><b>Players</b> see the buzzer, the clock, every score and who buzzed on each question. A question's text and answer show in that list once the host moves on. Pictures of visual bonuses show on everyone's screen.</li>
+            <li><b>Clocks</b>: the host starts them, and they run on every device. Players get 5 seconds to buzz, 2 to answer after buzzing and 20 for a bonus. When the time to buzz runs out the buzzers turn off; starting it again turns them back on. Change the times under <b>Scoring</b> in the room settings, where the time to answer can also start by itself on a buzz.</li>
+            <li><b>Fixing things</b>: press a score to type a new one. Press a question under <b>Who buzzed</b> to go back and change its ruling. <b>Rule by hand</b> marks a team without a buzz. <b>Move or remove</b> changes players' teams.</li>
+            <li>The first buzz is the one pressed first, even if that player's connection is slower. Anyone close behind is listed with how late they were.</li>
+            <li>If a phone goes to sleep or loses its connection, it gets back in by itself with the same team and score. If the host's page closes, <b>Open it again</b> on the Rooms page brings the room back with the same code and score.</li>
+          </ul>
+
+          <h2 id="help-rooms">Rooms where pts reads</h2>
           <p>Rooms connect browsers directly, so you don't need an account. Create a room and share its code; friends join with it on the <b>Rooms</b> page.</p>
           <p>With an <a href="#account">account</a> you can add a <b>picture or GIF</b> that everyone in the room sees next to your name. If you leave and rejoin the same room on another device, you get your score back. Tap someone's picture to see it bigger or hide it; the host can remove it for everyone.</p>
           <ul>
