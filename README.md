@@ -51,7 +51,7 @@ that isn't rated yet (a new import) shows NR (not rated).
 - **Stats** (the person button, with or without an account): accuracy, negs and buzz point by subject, recent questions, practice missed questions,
   CSV export. Kept in the browser, and in your account if you sign in.
 - **Read:** for someone reading the questions out loud to people in the same room: one packet or round in order,
-  or random, with the whole question and answer shown, buttons for who got it, scores for any number of teams, and clocks.
+  or random, all of it or only some subjects and subcategories, with the whole question and answer shown, buttons for who got it, scores for any number of teams, and clocks.
 - **Rooms:** create a room, share the code, everyone races to buzz on the same question. Scoreboard,
   chat, optional Team A vs B, host overrules, read-aloud with the host's voice.
 - **Account** (optional): sign in with a username or Google to have the same stats, saved questions and

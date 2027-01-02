@@ -470,6 +470,9 @@ others in person". Tab **Read** (`#read`, `#view-read`), its own view; it doesn'
 - `Reader` (`js/reader.js`) draws it. Settings: a second `SettingsPanel` with `reader: true` (`#read-settings`; input IDs start
   `rset-`, since both panels are on the page), stored in `pts.readerSettings.v1` (synced; default type Toss-ups, then bonuses). The
   Packets tab shows only for Random (`onePacket`); filters apply to a packet too and the page says how many they leave out.
+- **Subjects button** (owner, 2027-01-02: "only read specific subjects/subcategories ... when reading sets"; the filter worked on packets before, but only from
+  the settings, which phones hide behind the menu button): `subjects()` in `js/reader.js` edits the same `filters.subjects` / `subcats` as Settings (`pickSubject`,
+  `pickSubcat`, `pickedParts` in `js/reader-game.js`), counting what the packet or round has (`subjectCounts`). "Read Round N" skips rounds with nothing to read.
 - The game (teams, scores, place) is kept per device in `pts.reader.v1` (`.osb`). Nothing goes to Stats; IDs read are in
   `pts.readIds.v1` and count as heard for "Skip questions I've already heard", here and in practice.
 - `.rd-dock` (scores, clocks, buttons) is sticky at the bottom on every screen size. On phones the packet choices fold into one line

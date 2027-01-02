@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const ls = new Map();
 globalThis.localStorage = { getItem: k => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k) };
-const { ReaderGame, ReadIds } = await import('../js/reader-game.js');
+const { ReaderGame, ReadIds, pickSubject, pickSubcat, pickedParts } = await import('../js/reader-game.js');
 const { loadReaderSettings, DEFAULTS } = await import('../js/settings.js');
 const { assignStages } = await import('../js/rounds.js');
 const { SYNCED_KEYS } = await import('../js/sync.js');
@@ -138,6 +138,43 @@ test('filters apply to a packet too, and the page can tell how many they leave o
   assert.deepEqual([g.size, g.full], [5, 7]);
   assert.equal(g.q().id, 'A-1-2-t');        // what's up stays up
   assert.equal(next(), 'A-1-3-t');          // and reading goes on from there
+});
+
+test('the subject picker: a whole subject, parts of one, and back to everything', () => {
+  const f = s.filters;
+  assert.deepEqual(pickedParts(f), []);
+  pickSubject(f, 'Physics', true);
+  pickSubject(f, 'Biology', true);
+  assert.deepEqual(pickedParts(f), [['Biology', []], ['Physics', []]]);
+  pickSubcat(f, 'Physics', 'Optics', true);
+  assert.deepEqual(pickedParts(f), [['Biology', []], ['Physics', ['Optics']]]);
+  pickSubcat(f, 'Physics', 'Optics', false);          // the last one off: the whole subject again
+  assert.deepEqual(pickedParts(f), [['Biology', []], ['Physics', []]]);
+  f.subjects = []; f.subcats = ['Physics|Optics'];    // picked in Settings, without its subject
+  pickSubcat(f, 'Physics', 'Optics', false);
+  assert.deepEqual(pickedParts(f), [['Physics', []]]);
+  pickSubcat(f, 'Physics', 'Optics', true);
+  pickSubject(f, 'Physics', false);
+  assert.deepEqual([f.subjects, f.subcats], [[], []]);
+});
+
+test('subjects and subcategories narrow a packet, and the picker still counts the rest', () => {
+  const sub = { 'A-1-1-t': 'Optics', 'A-1-1-b': 'Fluids', 'A-1-3-t': 'Fluids', 'A-1-3-b': 'Optics' };
+  const mine = bank.map(x => ({ ...x, subcat: sub[x.id] || '' }));
+  const ids = new Map(mine.map(x => [x.id, x]));
+  pickSubcat(s.filters, 'Physics', 'Optics', true);
+  g = new ReaderGame();
+  g.choose({ how: 'packet', set: 'A', round: '1' });
+  const go = () => g.configure({ questions: mine, byId: ids, settings: s });
+  go();
+  assert.deepEqual(g.list.map(x => x.id), ['A-1-1-t', 'A-1-3-b']);
+  const c = g.subjectCounts();
+  assert.deepEqual(c.subjects, [['Biology', 2], ['Physics', 5]]);
+  assert.deepEqual(c.subcats, [['Physics', [['Fluids', 2], ['Optics', 2]]]]);
+  next(); g.mark(1, 'right');
+  assert.equal(next(), 'A-1-3-b');                    // its own bonus is another subcategory
+  assert.deepEqual(g.eligible(), [1, 2]);
+  assert.deepEqual([...new Set(g.matching({ set: 'A' }, true).map(x => x.round))], ['1']);
 });
 
 test('mixed: a bonus is anyone\'s, for toss-up points', () => {

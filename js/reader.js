@@ -8,7 +8,8 @@ import { play, wakeSound } from './sound.js';
 import { Bookmarks } from './bookmarks.js';
 import { starButton, visualFigure, reportButton, shareButton, googleButton, packetAnswerHtml, pictureCreditLine } from './game-view.js';
 import { SettingsPanel, loadReaderSettings, saveReaderSettings, textSize } from './settings.js';
-import { ReaderGame, MAX_SIDES } from './reader-game.js';
+import { ReaderGame, MAX_SIDES, pickSubject, pickSubcat, subcatsOf, pickedParts } from './reader-game.js';
+import { SUBJECT_SHORT, SUBCATEGORY_SHORT } from './questions.js';
 import { difficultyBadge, formatDifficulty, roundKey } from './difficulty.js';
 import { installGestures } from './gestures.js';
 import { openExport } from './export.js';
@@ -101,6 +102,7 @@ export class Reader {
     if (what === 'view') { this.draw(); return; }
     if (what !== 'filters') { this.drawSides(); this.drawClocks(); return; }
     this.ensure();
+    if (this.game.done) { this.game.choose({}); this.picking = true; this.save(); }   // read to the end: what matches now starts over
     const facets = this.bank().facets(s.filters);
     const redraw = facets !== this.facets;
     this.setUp();
@@ -254,17 +256,60 @@ export class Reader {
         el('option', { value: '' }, rounds.length ? `All ${plural(rounds.length, 'round')}` : 'All rounds'),
         rounds.map(([r, n]) => el('option', { value: r }, `${roundName(r)} (${n})${diff(b.ratings?.rounds.get(roundKey(g.pick.set, r)))}`)));
       round.value = g.pick.round;
-      parts.push(el('label', { class: 'field rd-set' }, 'Packet', set), el('label', { class: 'field' }, 'Round', round));
+      parts.push(el('label', { class: 'field rd-set' }, 'Packet', set), el('label', { class: 'field' }, 'Round', round), this.subjectField());
       if (g.list.length && (g.cur || g.done)) goTo = this.goToList();
     } else {
-      parts.push(el('p', { class: 'rd-random' }, g.size ? `From ${plural(g.size, 'question')}. ` : 'No questions match your settings. ',
-        el('button', { class: 'link-btn', type: 'button', onclick: () => this.openSettings() }, 'Choose subjects, packets and more')));
+      parts.push(this.subjectField(), el('p', { class: 'rd-random' }, g.size ? `From ${plural(g.size, 'question')}. ` : 'No questions match your settings. ',
+        el('button', { class: 'link-btn', type: 'button', onclick: () => this.openSettings() }, 'Choose packets and more')));
     }
     // phones: once reading, one line with where you are and a way back to the choices
-    const line = el('p', { class: 'rd-line' }, g.packet ? [el('b', {}, setNodes(g.pick.set)), el('span', {}, g.q()?.round || g.pick.round ? roundName(g.q()?.round || g.pick.round) : '')] : [el('b', {}, 'Random questions')]);
+    const only = pickedParts(f).length ? this.subjectText() : '', at = g.packet && (g.q()?.round || g.pick.round);
+    const line = el('p', { class: 'rd-line' }, el('b', {}, g.packet ? setNodes(g.pick.set) : 'Random questions'), el('span', {}, [at ? roundName(at) : '', only].filter(Boolean).join(' · ')));
     box.classList.toggle('slim', !this.picking);
     box.replaceChildren(el('div', { class: 'rd-choices' }, parts), line, ...(goTo ? [goTo] : []),
       el('button', { class: 'btn small rd-change', type: 'button', onclick: () => { this.picking = true; this.drawPick(); } }, 'Change'));
+  }
+
+  // ── Subjects ─────────────────────────────────────────────────────────
+  // "Physics, Biology: Genetics"; the same choice as Settings → Questions → Subjects, next to the packet.
+  subjectText() {
+    return pickedParts(this.settings.filters).map(([s, subs]) => `${SUBJECT_SHORT[s] || s}${subs.length > 2 ? `: ${subs.length} subcategories` : subs.length ? `: ${subs.map(x => SUBCATEGORY_SHORT[x] || x).join(', ')}` : ''}`).join(', ') || 'All subjects';
+  }
+  subjectField() {
+    const text = this.subjectText();
+    return el('div', { class: 'field rd-subjects' }, el('span', { id: 'rd-subjects-l' }, 'Subjects'),
+      el('button', { type: 'button', id: 'rd-subjects', title: text, 'aria-haspopup': 'dialog', 'aria-labelledby': 'rd-subjects-l rd-subjects', disabled: this.game.packet && !this.game.pick.set, onclick: () => this.subjects() }, el('span', {}, text)));
+  }
+  // Each subject with its number of questions in what's being read; a subject that's on lists its subcategories.
+  subjects() {
+    const g = this.game, f = this.settings.filters, d = $('#dialog');
+    const list = el('div', { class: 'rd-subject-list' }), count = el('p', { class: 'rd-subject-count', role: 'status' });
+    const from = g.packet ? g.subjectCounts() : this.facets;
+    const subcats = new Map(from.subcats);
+    const pick = fn => { fn(); this.changed(this.settings, 'filters'); this.drawPanel(); draw(); };
+    const chip = (attrs, checked, onPick, ...label) => el('label', { class: 'chip', ...attrs }, el('input', { type: 'checkbox', checked, onchange: e => pick(() => onPick(e.target.checked)) }), ...label);
+    const draw = () => {
+      const on = pickedParts(f).map(([s]) => s), at = document.activeElement?.closest?.('[data-k]')?.dataset.k;
+      const names = [...from.subjects, ...on.filter(s => !from.subjects.some(([x]) => x === s)).map(s => [s, 0])];
+      list.replaceChildren(
+        el('div', { class: 'chips', role: 'group', 'aria-label': 'Subjects' },
+          chip({ class: 'chip plain all-chip', dataset: { k: 'all' } }, !on.length, () => { f.subjects = []; f.subcats = []; }, 'All'),
+          names.map(([s, n]) => chip({ dataset: { subject: s, k: s } }, on.includes(s), v => pickSubject(f, s, v), el('span', { class: 'dot' }), SUBJECT_SHORT[s] || s, el('span', { class: 'n' }, n.toLocaleString())))),
+        ...on.map(s => {
+          const picked = subcatsOf(f, s), have = subcats.get(s) || [];
+          const all = [...have, ...picked.filter(x => !have.some(([y]) => y === x)).map(x => [x, 0])];
+          return all.length ? el('div', { class: 'subcat-group' }, el('p', { class: 'subcat-subject' }, s),
+            el('div', { class: 'chips', role: 'group', 'aria-label': `${s} subcategories` },
+              chip({ class: 'chip small', dataset: { subject: s, k: `${s}|` } }, !picked.length, () => pickSubject(f, s, true), `All of ${SUBJECT_SHORT[s] || s}`),
+              all.map(([x, n]) => chip({ class: 'chip small', title: x, dataset: { subject: s, k: `${s}|${x}` } }, picked.includes(x), v => pickSubcat(f, s, x, v), SUBCATEGORY_SHORT[x] || x, el('span', { class: 'n' }, n.toLocaleString()))))) : '';
+        }));
+      if (at) [...list.querySelectorAll('[data-k]')].find(x => x.dataset.k === at)?.querySelector('input').focus();
+      count.textContent = g.size ? `${plural(g.size, 'question')} to read.` : 'No questions match. Pick something else, or All.';
+    };
+    draw();
+    d.replaceChildren(el('h2', {}, 'Subjects to read'), el('p', {}, `${g.packet ? `From ${this.where()}. ` : ''}Pick a subject to see its subcategories.`), list,
+      el('div', { class: 'actions rd-subject-done' }, count, el('button', { class: 'btn primary', type: 'button', onclick: () => d.close() }, 'Done')));
+    d.showModal();
   }
 
   // Every question of the packet or round, to jump to one.
@@ -336,18 +381,26 @@ export class Reader {
     }
     if (g.cur) return p(b.loading ? `Loading ${b.loading}…` : "The question you were on isn't loaded. Press Next to go on.");
     if (g.packet && !g.pick.set) return el('div', {}, p('Read questions out loud to people in the room with you. You see the whole question and its answer, press who got it, and the score is kept here.'), p('Pick a packet above, or switch to Random.'));
+    if (!g.size && g.packet && g.full && !b.loading) {
+      const only = pickedParts(this.settings.filters).length && g.matching(g.pick).length;
+      return el('div', {}, p(only ? `${this.where()} has nothing in ${this.subjectText()}.` : `Your settings leave out all of ${this.where()}. `),
+        el('p', {}, el('button', { class: 'btn', type: 'button', onclick: () => this.wholePacket() }, 'Read all of it')));
+    }
     if (!g.size) return p(b.loading ? `Loading ${b.loading}…` : 'No questions match these settings. Drop some of the filters listed at the bottom of the settings.');
     const left = g.full - g.list.length;
     return el('div', {},
-      p(g.packet ? `${this.where()}: ${plural(g.list.length, 'question')}.` : `Random questions, from ${plural(g.size, 'question')}.`),
-      g.packet && left > 0 ? p(`Your settings leave out ${plural(left, 'question')} of it. `, el('button', { class: 'link-btn', type: 'button', onclick: () => this.wholePacket() }, 'Read all of it')) : null,
+      p(g.packet ? `${this.where()}: ${plural(g.list.length, 'question')}${pickedParts(this.settings.filters).length ? ` (${this.subjectText()})` : ''}.` : `Random questions, from ${plural(g.size, 'question')}.`),
+      g.packet && left > 0 ? p(`The subjects and settings you picked leave out ${plural(left, 'question')} of it. `, el('button', { class: 'link-btn', type: 'button', onclick: () => this.wholePacket() }, 'Read all of it')) : null,
       p(el('span', { class: 'keys-only' }, 'Press ', el('kbd', {}, 'N'), ' or '), el('span', { class: 'touch-only' }, 'Tap '), el('b', {}, 'Start'), ' for the first question.'));
   }
+  // The round after this one that has questions to read.
   nextRound() {
     const { set, round } = this.game.pick;
     const list = (round && this.facets.rounds?.get(set)) || [];
     const i = list.findIndex(([r]) => r === round);
-    return i >= 0 ? list[i + 1]?.[0] : null;
+    if (i < 0) return null;
+    const has = new Set(this.game.matching({ set }, true).map(q => q.round));
+    return list.slice(i + 1).find(([r]) => has.has(r))?.[0];
   }
   // The packet as printed: drops what else the settings filter by.
   wholePacket() {
@@ -377,7 +430,7 @@ export class Reader {
     const e = g.done ? null : g.cur, can = e ? g.eligible(e) : [];
     if (e?.kind === 'bonus') {
       const w = g.winner(g.byKey.get(e.of));
-      status.textContent = w != null ? `Bonus for ${g.sides.find(x => x.id === w).name}.` : 'Nobody earned this bonus: anyone can answer.';
+      status.textContent = w != null ? `Bonus for ${g.sides.find(x => x.id === w).name}.` : e.of ? 'Nobody earned this bonus: anyone can answer.' : 'This bonus is read without its toss-up: anyone can answer.';
     }
     const kinds = e?.kind === 'bonus' ? ['right', 'wrong'] : ['right', 'neg', 'wrong'];
     box.dataset.n = g.sides.length;

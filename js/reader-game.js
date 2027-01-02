@@ -2,7 +2,7 @@
 // so there's no buzzer, no typed answers and no word-by-word reading. This keeps which question is up, what comes
 // next (one packet in order, or random), who got what, and the scores. No page code: tested in tests/reader.test.js.
 import { store } from './util.js';
-import { QuestionSource, roundPickKey } from './questions.js';
+import { QuestionSource, roundPickKey, facets, pickedSubjects, subcatKey, SUBJECT_ORDER } from './questions.js';
 import { comparePacketOrder } from './rounds.js';
 
 export const MAX_SIDES = 8;
@@ -31,6 +31,27 @@ export function sourceSettings(s, pick) {
     ...s, order: 'packet', typeMode: s.typeMode === 'tb' ? 'mixed' : s.typeMode,
     filters: { ...s.filters, setMode: 'only', sets: [pick.set], notSets: [], stages: [], rounds: pick.round ? [roundPickKey(pick.set, pick.round)] : [] },
   };
+}
+
+// The subject picker (the Subjects button): a subject is off, whole, or narrowed to the subcategories picked in it.
+// f.subjects / f.subcats mean the same as in Settings (subjectAllowed in js/questions.js).
+export const subcatsOf = (f, subject) => (f.subcats || []).filter(k => k.startsWith(`${subject}|`)).map(k => k.slice(subject.length + 1));
+export function pickSubject(f, subject, on) {
+  f.subjects = (f.subjects || []).filter(x => x !== subject);
+  f.subcats = (f.subcats || []).filter(k => !k.startsWith(`${subject}|`));
+  if (on) f.subjects = [...f.subjects, subject];
+}
+export function pickSubcat(f, subject, name, on) {
+  const key = subcatKey(subject, name), had = pickedSubjects(f).has(subject);
+  f.subcats = (f.subcats || []).filter(k => k !== key);
+  if (on) f.subcats = [...f.subcats, key];
+  // taking off its last subcategory leaves the whole subject, not every subject
+  if ((on || had) && !f.subjects?.includes(subject)) f.subjects = [...(f.subjects || []), subject];
+}
+// What's picked: [[subject, [subcategory, ...]], ...] in subject order; [] = everything.
+export function pickedParts(f) {
+  const at = s => { const i = SUBJECT_ORDER.indexOf(s); return i < 0 ? 99 : i; };
+  return [...pickedSubjects(f)].sort((a, b) => at(a) - at(b)).map(s => [s, subcatsOf(f, s)]);
 }
 
 const samePair = (a, b) => a.set === b.set && a.round === b.round && a.num === b.num;
@@ -69,6 +90,7 @@ export class ReaderGame {
     const here = new Set(this.played.map(e => e.id));
     // this game's own questions stay in the list when questions already heard are skipped
     const seen = ctx.seen && new Set([...ctx.seen].filter(id => !here.has(id)));
+    this.ctx = { ...ctx, seen };
     if (!this.source || this.bank !== questions) {
       this.bank = questions;
       if (!this.source) this.source = new QuestionSource([], settings);
@@ -82,6 +104,14 @@ export class ReaderGame {
     this.full = this.packet ? questions.reduce((n, q) => n + (q.set === this.pick.set && (!this.pick.round || q.round === this.pick.round)
       && (want.typeMode === 'mixed' || (want.typeMode === 'visual' ? q.image : q.type === want.typeMode)) ? 1 : 0), 0) : 0;
   }
+
+  // A packet's (or round's) questions with every filter but the subjects: what the subject picker counts.
+  // subjects: with them too (which rounds have any).
+  matching({ set, round = '' }, subjects = false) {
+    const s = this.s, filters = subjects ? s.filters : { ...s.filters, subjects: [], subcats: [] };
+    return new QuestionSource(this.bank.filter(q => q.set === set), sourceSettings({ ...s, filters }, { how: 'packet', set, round }), this.ctx).pool;
+  }
+  subjectCounts() { const { subjects, subcats } = facets(this.matching(this.pick)); return { subjects, subcats }; }
 
   get size() { return this.packet ? this.list.length : this.source?.size || 0; }
 
