@@ -20,6 +20,24 @@
       Object.assign(bank, { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'low', href: comp === 'osb' ? 'data/osb-questions.csv' : 'data/questions.csv' });
       document.head.append(bank);
     })();
+    // The scripts didn't start (js/app.js sets ptsUp): most likely this page and they are from before and after an
+    // update. Get every file anew and load again, once; if that doesn't help, say so instead of staying blank.
+    addEventListener('DOMContentLoaded', async () => {
+      if (window.ptsUp) return;
+      let tried = true;
+      try { tried = Date.now() - sessionStorage.getItem('pts.reloaded') < 60e3; sessionStorage.setItem('pts.reloaded', Date.now()); } catch { /* no storage: don't risk reloading forever */ }
+      const again = async () => {
+        const files = [...document.querySelectorAll('link[rel="modulepreload"], link[href^="css/"], script[type="module"]')].map(e => e.href || e.src);
+        const all = [location.href.split('#')[0], ...files].map(f => fetch(f, { cache: 'reload' }).catch(() => {}));
+        await Promise.race([Promise.all(all), new Promise(done => setTimeout(done, 8000))]);
+        location.reload();
+      };
+      if (!tried) return again();
+      const box = document.getElementById('banner'), button = document.createElement('button');
+      Object.assign(button, { className: 'btn small', type: 'button', textContent: 'Try again', onclick: () => { button.disabled = true; again(); } });
+      box.replaceChildren("pts didn't load properly. ", button);
+      box.hidden = false;
+    });
   </script>
   <link rel="modulepreload" href="js/account.js">
   <link rel="modulepreload" href="js/bookmarks.js">

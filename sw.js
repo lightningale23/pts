@@ -144,9 +144,10 @@ async function networkFirst(event, key) {
   if (cached && self.navigator && self.navigator.onLine === false) return cached;
   try {
     // With a saved copy, don't wait long for a bad connection (headers only; the body streams).
-    // Every file is checked with the server each time (a cheap 304 when unchanged), so the browser's own
-    // cache can't hand out an old script next to a new page right after an update.
-    const res = await timeout(event.request.mode === 'navigate' ? fetch(event.request) : ifNewer(key, cached), cached ? 6000 : 120000);
+    // Every file, the page too, is checked with the server each time (a cheap 304 when unchanged), so the browser's
+    // own cache (10 minutes on GitHub Pages) can't hand out an old page next to new scripts right after an update:
+    // that left the site blank on 2027-01-02.
+    const res = await timeout(ifNewer(key, cached), cached ? 6000 : 120000);
     if (!res) return cached;
     const tag = res.headers.get('etag');
     if (res.ok && !(tag && cached?.headers.get('etag') === tag)) {

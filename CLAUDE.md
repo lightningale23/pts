@@ -915,7 +915,7 @@ reports (Reports tab, see Question reports), who's online (Online tab, see Onlin
 imports change; no changelog entries needed.
 
 Browser storage keys (`pts.*`): `settings.v2`, `roomSettings.v1`, `bookmarks.v1`, `reported.v1`,
-`account.v1` (signed-in account, unsent changes), `account.last`, `account.google`, `account.googleId`, `statsCleared`, `myReports.v1`, `reportName.v1`, `hiddenPics.v1`, `reports.issues.v1` (sessionStorage),
+`account.v1` (signed-in account, unsent changes), `account.last`, `account.google`, `account.googleId`, `statsCleared`, `myReports.v1`, `reportName.v1`, `hiddenPics.v1`, `reports.issues.v1` (sessionStorage), `reloaded` (sessionStorage),
 `voicePace.v1`, `settingsTab.v1` (open settings tab), `export.v1` (Download dialog's last choices), `gestures.v1` (touch shortcuts on/off), `readerSettings.v1`, `reader.v1` (Read page's game), `readerText.v1` (its text size), `readIds.v1`, `deviceId.v1` (online badge), `comp` (SB/OSB), `iceServers.v1`, `changelog.commits.v2` (sessionStorage), `dbPerPage`, `rate.v2` (rate.html grid; `rate.v1` the old rating page's),
 `dev.session.v1` (dev page session), `dev.*` (Edit tab: `dev.edits.v1` unsaved edits, `dev.editDrafts.v1`). Changing a stored format needs a new version suffix or a migration.
 
@@ -1085,7 +1085,11 @@ offline (Help → Without internet). Install caches `SHELL` (page, css, every js
 (the banks, ~36 MB raw, ~11 MB over the wire, only if not cached yet), KaTeX and Google Fonts CSS with their woff2 files, and
 every picture named in `data/visual-bonuses.csv` (~12 MB). Own files are network first (6 s timeout
 when a copy exists): `ifNewer` asks with the saved copy's ETag (`If-None-Match`, `cache: 'no-store'`) and a 304 means use the
-copy, so an unchanged 19 MB bank is never downloaded again and an old script can't mix with a new page; only a file that
+copy, so an unchanged 19 MB bank is never downloaded again and old and new files don't mix (the page itself included since 2027-01-02:
+it used to come from the browser's 10-minute cache, and new scripts on the old page left the site blank). Mixing can still happen with no
+worker yet or a slow connection, so **after changing `index.html`, try the new scripts with the page from before** (`$('#new')?.`), and if
+`js/app.js` doesn't get through `boot()` (`window.ptsUp`), the script in index.html's head fetches everything anew and reloads once
+(`pts.reloaded`, sessionStorage), then shows a "Try again" banner; only a file that
 changed is cloned and saved. The worker is registered once the questions are in, so a first visit isn't slowed by it; CDN files are cache first; rooms, presence, reports and GitHub
 aren't touched. **A new module in `js/` must be added to `SHELL`** (`tests/sw.test.js` checks the
 import graph, the bank files and index.html's CDN URLs). `CACHE` (`pts-offline-v1`) changes only if

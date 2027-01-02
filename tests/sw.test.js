@@ -60,12 +60,12 @@ function worker(server) {
   const handlers = {}, saved = new Map(), asked = [];
   const cache = { match: async k => saved.get(k)?.clone(), put: async (k, r) => { saved.set(k, new Response(await r.arrayBuffer(), { headers: r.headers })); } };
   const self = { addEventListener: (type, fn) => { handlers[type] = fn; }, registration: { scope: 'https://x.test/pts/' }, location: { origin: 'https://x.test' } };
-  const fetch = async (url, init = {}) => { asked.push([url, init.headers?.['If-None-Match']]); return server(url, init.headers?.['If-None-Match']); };
+  const fetch = async (url, init = {}) => { asked.push([url, init.headers?.['If-None-Match'], init.cache]); return server(url, init.headers?.['If-None-Match']); };
   new Function('self', 'caches', 'fetch', read('sw.js'))(self, { open: async () => cache }, fetch);
-  const get = async path => {
+  const get = async (path, mode = 'cors') => {
     let answer;
     const waits = [];
-    handlers.fetch({ request: { method: 'GET', url: `https://x.test/pts/${path}`, mode: 'cors' }, respondWith: p => { answer = p; }, waitUntil: p => waits.push(p) });
+    handlers.fetch({ request: { method: 'GET', url: `https://x.test/pts/${path}`, mode }, respondWith: p => { answer = p; }, waitUntil: p => waits.push(p) });
     const text = await (await answer).text();
     await Promise.all(waits);
     return text;
@@ -86,4 +86,15 @@ test('the worker asks for a file only if it changed, and keeps the new one when 
   assert.equal(await get('data/questions.csv'), 'two');
   up = false;
   assert.equal(await get('data/questions.csv'), 'two');   // no internet: the newest saved copy
+});
+
+test("the page is checked with the server like the scripts, never taken from the browser's own cache", async () => {
+  let tag = 'W/"1"';
+  const { get, asked } = worker((url, known) => (known === tag ? new Response(null, { status: 304 }) : new Response(tag, { headers: { etag: tag } })));
+  await get('', 'navigate');
+  tag = 'W/"2"';
+  assert.equal(await get('?room=ABCD', 'navigate'), 'W/"2"');
+  assert.equal(await get('', 'navigate'), 'W/"2"');
+  assert.deepEqual(asked.map(a => a[2]), ['no-cache', 'no-store', 'no-store']);
+  assert.ok(asked.every(a => a[0] === 'https://x.test/pts/index.html'));
 });

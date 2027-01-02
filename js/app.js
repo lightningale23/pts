@@ -1648,6 +1648,7 @@ function boot() {
 }
 
 boot();
+window.ptsUp = true;   // index.html loads everything again when this is missing
 
 // Exposed for debugging in the browser console.
 window.lockout = { state, Stats, DEFAULTS, matchesFilters };
